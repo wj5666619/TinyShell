@@ -132,6 +132,9 @@ h1 em::after{
 .cta{display:flex;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
 .cta .btn{height:48px;padding:0 21px;font-size:14px}
 .hero-meta{display:flex;align-items:center;gap:18px;margin-top:22px;color:var(--soft);font-size:11px;flex-wrap:wrap}
+.demo-link{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12px;color:#b9c7cd;transition:color .2s}
+.demo-link:hover{color:var(--accent)}
+.demo-link .play{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid rgba(101,230,214,.24);background:rgba(101,230,214,.055);color:var(--accent);font-size:9px}
 .hero-meta span{display:inline-flex;align-items:center;gap:7px}
 .hero-meta i{width:4px;height:4px;border-radius:50%;background:#53616a}
 .hero-visual{position:relative;min-width:0}
@@ -369,6 +372,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
       </div>
+      <a class="demo-link" href="demo-0.4.0.gif" target="_blank" rel="noreferrer">
+        <span class="play" aria-hidden="true">▶</span>
+        <span>30 秒完整演示：添加卡片、右键菜单、筛选与更新</span>
+      </a>
       <div class="hero-meta">
         <span><i></i>无需安装依赖</span>
         <span><i></i>WebView2 驱动</span>
