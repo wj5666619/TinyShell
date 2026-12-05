@@ -1,0 +1,135 @@
+# 打包与发布
+
+## 构建环境
+
+| 依赖 | 说明 |
+| --- | --- |
+| Windows 10/11 | 只能在 Windows 上构建 |
+| .NET SDK 10 | 编译 net48 工程；引用程序集由 NuGet 包提供，不需要装 VS |
+| PowerShell 7 | 运行 `build.ps1` |
+| WebView2 运行时 | 仅运行时需要；构建不需要 |
+
+## build.ps1 做了什么
+
+1. `dotnet restore`，确保 NuGet 包在本地缓存里。
+2. 把 `app/` 压成 `src/TinyShell/webapp.zip`（Deflate 压缩）。
+3. 从 NuGet 缓存里取 win-x64 的 `WebView2Loader.dll`，复制到 `src/TinyShell/native/`，供 csproj 作为资源嵌入。
+4. `dotnet publish -c Release`：
+   - Costura 把 `WebView2.Core`、`WebView2.WinForms`、`Newtonsoft.Json` 压缩织入 exe；
+   - 网页包、`tools.json`、`bridge.js`、原生 loader 作为嵌入资源；
+   - 剔除 `TinyShell.exe.config`，保持单文件。
+5. 把仓库根目录的 `tools.json` 复制到 `dist/`，输出 `dist/TinyShell.exe` 并打印体积。
+
+```
+pwsh -File .\build.ps1                 # 完整打包
+pwsh -File .\build.ps1 -SkipPublish    # 只更新内置网页包
+```
+
+## 为什么是 .NET Framework 4.8
+
+- Windows 10 1809 之后与 Windows 11 都自带 4.8，用户不需要装任何运行时。
+- 自包含的 .NET 10 单文件 exe 是 47 MB 量级，和“小壳”的定位冲突。
+- 代价：只能 Windows；没有 ARM64 原生构建；现代 API 需要用兼容层（`Compat.cs` 里补了 `IsExternalInit` 与 `Clamp`）。
+
+## 体积构成（v0.4.0，Release）
+
+| 项 | 大小 |
+| --- | --- |
+| 最终 exe | 1.12 MB（1,172,480 B） |
+| 其中网页包 zip | 约 119 KB |
+| 其中 WebView2 托管封装 | 压缩后约 600 KB |
+| 其中原生 loader | 约 130 KB |
+
+`tools.json` 不占 exe 主体积（同时也作为兜底打进了资源）；分发时放在 exe 旁边，用户仍可批量维护工具列表，界面里保存的卡片会优先写本机工具库。
+
+如果要继续压：
+
+- 网页包里的示例工具可以删掉，只留首页；
+- 不用 Newtonsoft，改成手写的小型 JSON 解析（配置结构很浅，收益约 300 KB）；
+- 用 `UPX` 之类再加壳（可能触发杀软误报，不建议）。
+
+## 代码签名（建议）
+
+未签名的 exe 第一次运行会被 SmartScreen 拦。正式发布建议买 OV/EV 代码签名证书：
+
+```powershell
+signtool sign /f cert.pfx /p <password> /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\TinyShell.exe
+```
+
+签名后体积不变，但用户体验会好很多。
+
+## 自动发布（GitHub Actions）
+
+仓库自带两条工作流：
+
+- `.github/workflows/ci.yml`：push / PR 时跑一次完整构建，产物作为 artifact 上传。
+- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe` 与 `tools.json`。
+
+发版前可以本地跑一遍：
+
+```powershell
+pwsh -File .\build.ps1
+Get-FileHash .\dist\TinyShell.exe -Algorithm SHA256
+```
+
+## 更新清单托管
+
+任意静态托管都行，例如 Cloudflare Pages / R2 / GitHub Release。`updateUrl` 指向清单，清单里的 `url` 指向 exe；两者都只允许 https（本机调试允许 `http://127.0.0.1` / `localhost`）。
+
+```
+https://example.com/tinyshell/latest.json
+https://example.com/tinyshell/TinyShell-0.4.0.exe
+```
+
+```json
+{
+  "version": "0.4.0",
+  "url": "https://example.com/tinyshell/TinyShell-0.4.0.exe",
+  "sha256": "填入 exe 的 64 位 SHA-256",
+  "size": 1172480,
+  "notes": "新增界面内卡片管理与自动更新"
+}
+```
+
+发版时生成清单：
+
+```powershell
+$exe = Get-Item .\dist\TinyShell.exe
+$sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+@{
+  version = '0.4.0'
+  url = 'https://example.com/tinyshell/TinyShell-0.4.0.exe'
+  sha256 = $sha
+  size = $exe.Length
+  notes = '新增界面内卡片管理与自动更新'
+} | ConvertTo-Json | Set-Content .\dist\latest.json -Encoding utf8
+```
+
+把 `latest.json` 的地址填进 `app.json` 的 `updateUrl`，并保持：
+
+```json
+{ "updateUrl": "https://example.com/tinyshell/latest.json", "autoUpdate": true }
+```
+
+清单与 exe 一起上传，避免版本号和文件不同步。`version` 必须大于当前 exe 的版本，`sha256`、`size` 必须和上传的 exe 完全一致，否则自动更新会拒绝安装。
+
+本机联调可以起一个静态 HTTP 服务，把 `updateUrl` 写成 `http://127.0.0.1:8123/manifest.json`；注意 `--dev` 会跳过更新检查，联调时不要带 `--dev`。
+
+## 发布检查清单
+
+- [ ] `build.ps1` 无报错，`dist\TinyShell.exe` 体积与预期一致，`dist\tools.json` 存在
+- [ ] 双击 exe，首页宫格正常加载，工具数与 `tools.json` 一致
+- [ ] 顶栏「添加工具」能保存并重绘；重启后卡片仍在，本机工具库写入 `%LOCALAPPDATA%\TinyShell\apps\<name>\tools.json`
+- [ ] 卡片右键能编辑、删除；删除后工具库同步；空状态能恢复内置列表
+- [ ] 页脚「检查更新」能触发检查；未配置 `updateUrl` 时有明确提示
+- [ ] 配置更新清单后，自动下载的文件大小与 SHA-256 正确；确认重启后 exe 被替换、`.bak` 存在
+- [ ] 点开在线工具能加载页面，点开本地页面能读写 `localStorage`
+- [ ] 两个工具标签来回切换不串会话，弹窗能变成新标签
+- [ ] 重复双击只唤回窗口，不开第二个进程
+- [ ] 关窗、托盘、热键、窗口记忆逐项过一遍
+- [ ] `--dev` 下改页面能热重载，开发者工具能打开
+- [ ] `README.md` 的体积、截图与版本号同步更新
+- [ ] `CHANGELOG.md` 记录本次变更
+- [ ] 打标签、签名（可选）、上传更新清单与 `tools.json`
+
+

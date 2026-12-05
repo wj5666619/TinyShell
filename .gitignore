@@ -1,0 +1,26 @@
+# 构建产物
+bin/
+obj/
+dist/
+dist-*/
+
+# 本地构建日志
+build.log
+
+# 生成的内置网页包（由 build.ps1 产生）
+src/TinyShell/webapp.zip
+
+# IDE
+.vs/
+*.user
+*.suo
+.idea/
+*.DotSettings.user
+
+# 系统
+Thumbs.db
+desktop.ini
+
+# Fody 生成
+src/TinyShell/FodyWeavers.xsd
+

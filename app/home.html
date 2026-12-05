@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小壳工作台</title>
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --rail: #0d1014;
+    --panel: #11151a;
+    --panel-hover: #151a21;
+    --panel-active: #171d24;
+    --line: #222831;
+    --line-strong: #313945;
+    --text: #f2f4f7;
+    --muted: #9aa3af;
+    --faint: #6d7785;
+    --accent: #2dd4bf;
+    --accent-bright: #5eead4;
+    --accent-soft: rgba(45, 212, 191, .12);
+    --danger: #f87171;
+    --radius: 12px;
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.6 var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .shell {
+    height: 100%;
+    display: flex;
+    min-height: 0;
+  }
+
+  /* ── 左侧导航 ── */
+  .rail {
+    flex: 0 0 216px;
+    width: 216px;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px 14px;
+    background: var(--rail);
+    border-right: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 8px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid #303844;
+    background: #12171d;
+    overflow: hidden;
+  }
+
+  .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .logo span { font-size: 16px; font-weight: 700; color: #cfe3e0; }
+
+  .brand-copy { min-width: 0; }
+  .brand-name {
+    display: block;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: .02em;
+    line-height: 1.3;
+  }
+  .brand-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--faint);
+    font: 10px/1.2 var(--font-mono);
+    letter-spacing: .16em;
+  }
+
+  .nav {
+    padding: 18px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-caption {
+    padding: 0 10px 7px;
+    color: var(--faint);
+    font: 10px/1 var(--font-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: color .16s ease, background .16s ease, border-color .16s ease;
+  }
+
+  .nav-item svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    opacity: .85;
+  }
+
+  .nav-item span { flex: 1 1 auto; min-width: 0; }
+  .nav-item b {
+    min-width: 18px;
+    color: var(--faint);
+    font: 500 10.5px/1 var(--font-mono);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nav-item:hover { background: #11151a; color: var(--text); }
+  .nav-item.is-active {
+    background: var(--panel-active);
+    border-color: var(--line-strong);
+    color: var(--text);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .nav-item.is-active svg { color: var(--accent); opacity: 1; }
+  .nav-item.is-active b { color: var(--muted); }
+
+  .rail-note {
+    margin-top: auto;
+    padding: 14px 13px 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  .note-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+  .note-title::after {
+    content: "";
+    height: 1px;
+    flex: 1 1 auto;
+    background: var(--line);
+  }
+
+  .hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--faint);
+    font-size: 11px;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 20px;
+    padding: 1px 6px;
+    border: 1px solid #2b333e;
+    border-bottom-color: #3a4451;
+    border-radius: 4px;
+    background: #0b0f13;
+    color: #b5bfcc;
+    font: 10px/1 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .rail-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 4px 0;
+    color: var(--faint);
+    font-size: 10.5px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, .1);
+  }
+
+  /* ── 右侧画布 ── */
+  .canvas {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .topbar {
+    flex: 0 0 64px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .crumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--faint);
+    font-size: 11.5px;
+  }
+  .crumb b { color: var(--text); font-weight: 500; }
+  .crumb-sep { color: #3d4652; }
+
+  .top-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .search {
+    position: relative;
+    width: min(292px, 35vw);
+  }
+
+  .search > svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--faint);
+    stroke-width: 1.7;
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 36px;
+    padding: 0 58px 0 34px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    outline: none;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+  }
+  .search input::placeholder { color: #626d7b; }
+  .search input:focus {
+    border-color: var(--accent);
+    background: #0f1418;
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .search kbd {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .add-btn {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 13px;
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    background: var(--accent);
+    color: #031412;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease;
+  }
+  .add-btn:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
+  .add-btn:active { background: #22b8a5; }
+  .add-btn:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+  .add-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .ghost-btn {
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid #333d48;
+    border-radius: 9px;
+    background: #11161c;
+    color: #aeb9c5;
+    font: inherit;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .ghost-btn:hover {
+    border-color: #46525f;
+    background: #161c23;
+    color: var(--text);
+  }
+  .ghost-btn:active { background: #1a2028; }
+  .ghost-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ghost-btn svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+
+  main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 24px 18px;
+    scrollbar-width: thin;
+    scrollbar-color: #2a323d transparent;
+  }
+  main::-webkit-scrollbar { width: 10px; }
+  main::-webkit-scrollbar-thumb {
+    background: #2a323d;
+    border: 3px solid var(--bg);
+    border-radius: 8px;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 26px 0 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 9px;
+    color: var(--faint);
+    font: 10px/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .eyebrow .sep { color: #3b444f; }
+
+  .hero h1 {
+    margin: 0;
+    font: 600 29px/1.25 var(--font-display);
+    letter-spacing: -.025em;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+
+  .lede {
+    max-width: 530px;
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.65;
+  }
+
+  .hero-stat {
+    flex: 0 0 auto;
+    min-width: 132px;
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+    text-align: right;
+  }
+  .hero-stat strong {
+    display: block;
+    color: var(--text);
+    font: 600 32px/1 var(--font-mono);
+    letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat > span {
+    display: block;
+    margin-top: 6px;
+    color: var(--faint);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+  }
+  .stat-split {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 9px;
+    color: var(--muted);
+    font: 9.5px/1 var(--font-mono);
+    letter-spacing: .04em;
+  }
+
+  section.group { padding-top: 21px; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 1px 10px;
+    min-height: 22px;
+  }
+  .section-index {
+    color: var(--faint);
+    font: 9.5px/1 var(--font-mono);
+    letter-spacing: .08em;
+  }
+  .section-head h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: .01em;
+  }
+  .section-count {
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--faint);
+    font: 9.5px/1.5 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .section-note {
+    margin-left: auto;
+    color: var(--faint);
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(296px, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1600px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    min-height: 82px;
+    padding: 13px 14px 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    animation: card-in .34s cubic-bezier(.2, .7, .2, 1) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    border-radius: 0 2px 2px 0;
+    background: var(--c);
+    opacity: .55;
+    transform: scaleY(.55);
+    transform-origin: center;
+    transition: transform .18s ease, opacity .18s ease;
+  }
+
+  .card:hover {
+    background: var(--panel-hover);
+    border-color: var(--line-strong);
+    transform: translateY(-1px);
+  }
+  .card:hover::before, .card:focus-visible::before {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tile {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #2a323c;
+    border-radius: 9px;
+    background: #0c1014;
+    color: var(--c);
+    font-size: 16px;
+    font-weight: 700;
+    overflow: hidden;
+  }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+
+  .meta { min-width: 0; }
+  .name {
+    margin: 0;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desc {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .side {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 2px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #0d1115;
+    color: var(--faint);
+    font: 10px/1.6 var(--font-mono);
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .badge-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+  .card:hover .badge { color: var(--muted); border-color: var(--line-strong); }
+
+  .go {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+    transition: color .16s ease, transform .16s ease;
+  }
+  .go svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+  .card:hover .go { color: var(--accent); transform: translate(1px, -1px); }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 48px 18px;
+    text-align: center;
+  }
+  .empty-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--faint);
+  }
+  .empty-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+  .empty strong { color: var(--text); font-size: 13px; font-weight: 600; }
+  .empty p { max-width: 420px; margin: 0; color: var(--faint); font-size: 11.5px; line-height: 1.6; }
+  .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
+  .footer {
+    flex: 0 0 39px;
+    height: 39px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 24px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 10.5px;
+  }
+  .footer .tip { color: #4e5865; }
+  .version-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    margin-right: -6px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--faint);
+    font: 9.5px/1 var(--font-mono);
+    cursor: pointer;
+  }
+  .version-btn:hover { color: var(--accent); background: #12171d; }
+  .version-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+  .version-btn .version-sep { color: #39424d; }
+
+  /* ── 浮层 ── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 56px;
+    z-index: 40;
+    max-width: min(460px, calc(100vw - 40px));
+    padding: 9px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: #151a20;
+    color: #dce3ec;
+    font-size: 12px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .42);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 8px);
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .ctx {
+    position: fixed;
+    z-index: 50;
+    min-width: 218px;
+    padding: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: #12171d;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .5);
+    animation: ctx-in .14s ease-out;
+  }
+  @keyframes ctx-in { from { opacity: 0; transform: translateY(-4px); } }
+
+  .ctx-head {
+    padding: 6px 8px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ctx button {
+    width: 100%;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #d7dee7;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ctx button svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    color: var(--faint);
+  }
+  .ctx button span { flex: 1 1 auto; }
+  .ctx button em {
+    color: var(--faint);
+    font: 9px/1 var(--font-mono);
+    font-style: normal;
+  }
+  .ctx button:hover, .ctx button:focus-visible {
+    background: #1a2028;
+    outline: none;
+  }
+  .ctx button:hover svg { color: var(--accent); }
+  .ctx button.danger { color: #e46a6a; }
+  .ctx button.danger:hover { background: rgba(228, 106, 106, .1); }
+  .ctx button.danger:hover svg { color: #e46a6a; }
+  .ctx-sep { height: 1px; margin: 5px 4px; background: var(--line); }
+
+  /* ── 卡片编辑弹层 ── */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(3, 6, 9, .68);
+    backdrop-filter: blur(3px);
+  }
+  .modal {
+    width: min(520px, 100%);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 20px 20px 16px;
+    border: 1px solid #2b3440;
+    border-radius: 14px;
+    background: #11161c;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .62);
+    animation: modal-in .18s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-head { display: flex; align-items: flex-start; gap: 12px; }
+  .modal-kicker {
+    color: var(--faint);
+    font: 9px/1 var(--font-mono);
+    letter-spacing: .14em;
+  }
+  .modal h2 {
+    margin: 6px 0 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .modal-sub {
+    margin: 6px 0 0;
+    color: var(--faint);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .modal-close {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--faint);
+    cursor: pointer;
+  }
+  .modal-close:hover { border-color: var(--line-strong); background: #171d24; color: var(--text); }
+  .modal-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+  .field label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .02em;
+  }
+  .field label em { color: var(--accent); font-style: normal; }
+  .field input {
+    width: 100%;
+    height: 36px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    background: #0c1116;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .field input::placeholder { color: #5c6774; }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .field .hint { margin: 0; color: #56616e; font-size: 10.5px; line-height: 1.55; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #0b1015;
+  }
+  .segmented button {
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .segmented button:hover { color: var(--text); }
+  .segmented button.is-active {
+    background: #17221f;
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(45, 212, 191, .22);
+  }
+  .segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 36px; }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid #2b3440;
+    border-radius: 50%;
+    background: var(--sw);
+    cursor: pointer;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.is-active { box-shadow: 0 0 0 2px #0b1015, 0 0 0 3px var(--accent); }
+  .swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .swatch-auto {
+    width: auto;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: #0f141a;
+    color: var(--muted);
+    font: 10px/1 var(--font-mono);
+  }
+
+  .modal-error {
+    margin-top: 12px;
+    padding: 8px 10px;
+    border: 1px solid rgba(228, 106, 106, .38);
+    border-radius: 7px;
+    background: rgba(228, 106, 106, .08);
+    color: #ffb4b4;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .modal-foot .spacer { flex: 1 1 auto; }
+  .modal-btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #333d48;
+    border-radius: 8px;
+    background: #151b22;
+    color: #cbd5e0;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .modal-btn:hover { border-color: #46525f; color: var(--text); }
+  .modal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .modal-btn:disabled { opacity: .5; cursor: default; }
+  .modal-primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #031412;
+    font-weight: 600;
+  }
+  .modal-primary:hover { border-color: var(--accent-bright); background: var(--accent-bright); color: #031412; }
+  .link-danger {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e46a6a;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .link-danger:hover { color: #ff8888; }
+  .link-danger:focus-visible { outline: 1px solid #e46a6a; outline-offset: 3px; }
+  body.modal-open { overflow: hidden; }
+
+  @media (max-width: 900px) {
+    .shell { flex-direction: column; }
+    .rail {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 12px 16px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { padding: 0 0 10px; border-bottom: 0; }
+    .nav {
+      flex-direction: row;
+      padding: 0;
+      gap: 6px;
+    }
+    .nav-caption, .rail-note, .rail-foot { display: none; }
+    .nav-item { width: auto; height: 34px; flex: 0 0 auto; padding: 0 10px; }
+    .nav-item b { display: none; }
+    .topbar { height: 58px; flex-basis: 58px; padding: 0 16px; }
+    .search { width: min(280px, 40vw); }
+    main { padding: 0 16px 16px; }
+    .hero { padding: 20px 0 18px; }
+    .hero-stat { display: none; }
+    .hero h1 { font-size: 25px; }
+    .footer { padding: 0 16px; }
+    .footer .tip { display: none; }
+  }
+
+  @media (max-width: 620px) {
+    .crumb { display: none; }
+    .topbar { gap: 10px; }
+    .top-actions { flex: 1 1 auto; }
+    .search { width: auto; flex: 1 1 auto; }
+    .grid { grid-template-columns: 1fr; }
+    .add-btn span, .ghost-btn span { display: none; }
+    .add-btn, .ghost-btn { width: 36px; justify-content: center; padding: 0; }
+    .field-row { grid-template-columns: 1fr; gap: 0; }
+    .modal { padding: 16px 16px 14px; }
+    .modal-foot .link-danger { font-size: 10.5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="logo"><img src="assets/logo.png" alt="小壳" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'壳'}))"></div>
+      <div class="brand-copy">
+        <span class="brand-name">小壳</span>
+        <span class="brand-sub">TINYSHELL</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="工具筛选">
+      <div class="nav-caption">WORKSPACE</div>
+      <button class="nav-item is-active" type="button" data-filter="all" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.4"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"></rect></svg>
+        <span>全部工具</span><b id="nav-all">0</b>
+      </button>
+      <button class="nav-item" type="button" data-filter="online" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.8 12h16.4M12 3.5c2.4 2.4 3.5 5.4 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.4-3.5-8.5S9.6 5.9 12 3.5z"></path></svg>
+        <span>在线工具</span><b id="nav-online">0</b>
+      </button>
+      <button class="nav-item" type="button" data-filter="local" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h7l5 5v11.4H6z"></path><path d="M13 3.8v5h5"></path><path d="M9 13h6M9 16.5h4"></path></svg>
+        <span>本地页面</span><b id="nav-local">0</b>
+      </button>
+    </nav>
+
+    <div class="rail-note">
+      <div class="note-title">快捷操作</div>
+      <div class="hint-row"><span>搜索工具</span><kbd>Ctrl K</kbd></div>
+      <div class="hint-row"><span>打开卡片</span><kbd>Enter</kbd></div>
+      <div class="hint-row"><span>桌面快捷方式</span><kbd>右键</kbd></div>
+    </div>
+
+    <div class="rail-foot"><span class="live-dot"></span><span>数据保存在本机</span></div>
+  </aside>
+
+  <div class="canvas">
+    <header class="topbar">
+      <div class="crumb"><span>工作台</span><span class="crumb-sep">/</span><b id="crumb-filter">全部工具</b></div>
+      <div class="top-actions">
+        <div class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="M15.7 15.7 21 21"></path></svg>
+          <input id="q" type="search" placeholder="搜索工具或功能" aria-label="搜索工具" autocomplete="off" spellcheck="false">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <button class="ghost-btn" id="new-tool" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span>添加工具</span>
+        </button>
+        <button class="add-btn" id="add" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span>新标签</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span id="today"></span><span class="sep">/</span><span>WEB TOOLS &amp; LOCAL PAGES</span></p>
+          <h1>网页工具，<em>一个窗口搞定</em></h1>
+          <p class="lede">在线站点与本地页面各自独立运行，登录状态、缓存和标签都留在这里。</p>
+        </div>
+        <div class="hero-stat" aria-hidden="true">
+          <strong id="hero-total">00</strong>
+          <span>个工具已就绪</span>
+          <div class="stat-split"><em id="hero-online">0 在线</em><em id="hero-local">0 本地</em></div>
+        </div>
+      </section>
+
+      <section class="group" data-group="online">
+        <div class="section-head">
+          <span class="section-index">01</span>
+          <h2>在线工具</h2>
+          <span class="section-count" id="count-online">0</span>
+          <span class="section-note">独立登录态与缓存</span>
+        </div>
+        <div class="grid" id="grid-online"></div>
+      </section>
+
+      <section class="group" data-group="local">
+        <div class="section-head">
+          <span class="section-index">02</span>
+          <h2>本地页面</h2>
+          <span class="section-count" id="count-local">0</span>
+          <span class="section-note">离线也能打开</span>
+        </div>
+        <div class="grid" id="grid-local"></div>
+      </section>
+
+      <div class="empty" id="empty" hidden>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v12H4z"></path><path d="M4 9.5h16"></path><path d="M7 6.5v3M10 6.5v3"></path></svg>
+        </div>
+        <strong id="empty-title">还没有工具</strong>
+        <p id="empty-text">点上方“添加工具”，把自己常用的网页收进来。</p>
+        <div class="empty-actions">
+          <button class="modal-btn modal-primary" id="empty-add" type="button">+ 添加工具</button>
+          <button class="modal-btn" id="empty-reset" type="button" hidden>恢复内置列表</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span id="count">正在读取工具列表…</span>
+      <span class="tip">右键卡片可编辑或创建快捷方式</span>
+      <button class="version-btn" id="check-update" type="button" title="检查更新">
+        <span id="version">v0.4.0</span>
+        <span class="version-sep">·</span>
+        <span id="version-source">工具列表</span>
+        <span class="version-sep">·</span>
+        <span class="version-action">检查更新</span>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="tool-modal" hidden>
+  <form class="modal" id="tool-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">TOOL CARD</div>
+        <h2 id="modal-title">添加工具</h2>
+        <p class="modal-sub" id="modal-sub">把常用网页收进工作台，保存后立即出现在首页。</p>
+      </div>
+      <button class="modal-close" id="modal-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="tool-name">名称 <em>*</em></label>
+      <input id="tool-name" maxlength="40" placeholder="例如：Figma、公司后台" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label>类型</label>
+      <div class="segmented" role="radiogroup" aria-label="卡片类型">
+        <button type="button" data-kind="online" role="radio" aria-checked="true">在线网站</button>
+        <button type="button" data-kind="local" role="radio" aria-checked="false">本地页面</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="tool-location" id="location-label">网页地址 <em>*</em></label>
+      <input id="tool-location" placeholder="https://..." autocomplete="off" spellcheck="false">
+      <p class="hint" id="location-hint">支持 http / https 地址，每个网站会保留自己的登录状态。</p>
+    </div>
+
+    <div class="field">
+      <label for="tool-description">说明</label>
+      <input id="tool-description" maxlength="160" placeholder="一句话说明它是做什么的" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="tool-icon">图标地址</label>
+        <input id="tool-icon" placeholder="留空则自动生成首字母" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>颜色</label>
+        <div class="swatches" id="color-swatches" role="radiogroup" aria-label="卡片颜色">
+          <button type="button" class="swatch swatch-auto is-active" data-color="" role="radio" aria-checked="true">自动</button>
+          <button type="button" class="swatch" data-color="#4F9BFF" style="--sw:#4F9BFF" role="radio" aria-checked="false" aria-label="蓝色"></button>
+          <button type="button" class="swatch" data-color="#3DBE8B" style="--sw:#3DBE8B" role="radio" aria-checked="false" aria-label="绿色"></button>
+          <button type="button" class="swatch" data-color="#E8A33D" style="--sw:#E8A33D" role="radio" aria-checked="false" aria-label="琥珀色"></button>
+          <button type="button" class="swatch" data-color="#B07CFF" style="--sw:#B07CFF" role="radio" aria-checked="false" aria-label="紫色"></button>
+          <button type="button" class="swatch" data-color="#E46A6A" style="--sw:#E46A6A" role="radio" aria-checked="false" aria-label="红色"></button>
+          <button type="button" class="swatch" data-color="#3FB6C8" style="--sw:#3FB6C8" role="radio" aria-checked="false" aria-label="青色"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-error" id="modal-error" hidden></div>
+
+    <div class="modal-foot">
+      <button class="link-danger" id="tool-delete" type="button" hidden>删除这张卡片</button>
+      <span class="spacer"></span>
+      <button class="modal-btn" id="modal-cancel" type="button">取消</button>
+      <button class="modal-btn modal-primary" id="modal-save" type="submit">保存</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  var api = window.tiny;
+  var allTools = [];
+  var appConfig = null;
+  var toastTimer = 0;
+  var ctxMenu = null;
+  var state = { filter: 'all', query: '' };
+  var editor = { id: '', kind: 'online', color: '', lastFocus: null };
+
+  function pad2(n) {
+    n = Number(n) || 0;
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function todayText() {
+    var now = new Date();
+    var week = ['日', '一', '二', '三', '四', '五', '六'];
+    return (now.getMonth() + 1) + '月' + now.getDate() + '日 · 星期' + week[now.getDay()];
+  }
+
+  function toast(text) {
+    var el = document.getElementById('toast');
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  function closeCtx() {
+    if (ctxMenu) {
+      ctxMenu.remove();
+      ctxMenu = null;
+    }
+  }
+
+  function openTool(tool) {
+    if (!api) return;
+    api.openTool(tool.id).catch(function (err) { toast(err.message); });
+  }
+
+  function makeShortcut(tool) {
+    if (!api) return;
+    toast('正在创建快捷方式…');
+    api.createShortcut(tool.id).then(function (res) {
+      var file = String((res && res.path) || '').split(/[\\/]/).pop();
+      toast(file ? '已创建 ' + file : '已创建桌面快捷方式');
+    }).catch(function (err) {
+      toast('创建失败：' + err.message);
+    });
+  }
+
+  function svgIcon(kind) {
+    if (kind === 'open') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 12h6M12 9l3 3-3 3"></path></svg>';
+    }
+    if (kind === 'shortcut') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14.5 19 5.5M14.5 5.5H19v4.5"></path><path d="M9 6H5.5v12.5H18V15"></path></svg>';
+    }
+    if (kind === 'edit') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>';
+    }
+    if (kind === 'trash') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 12.5h8L17 7"></path><path d="M10 10.5v6M14 10.5v6"></path></svg>';
+    }
+    return '';
+  }
+
+  function showCtx(tool, x, y) {
+    closeCtx();
+
+    var menu = document.createElement('div');
+    menu.className = 'ctx';
+    menu.setAttribute('role', 'menu');
+
+    var head = document.createElement('div');
+    head.className = 'ctx-head';
+    head.textContent = tool.name;
+    menu.appendChild(head);
+
+    var open = document.createElement('button');
+    open.type = 'button';
+    open.setAttribute('role', 'menuitem');
+    open.innerHTML = svgIcon('open') + '<span>打开</span><em>Enter</em>';
+    open.addEventListener('click', function () { closeCtx(); openTool(tool); });
+
+    var shortcut = document.createElement('button');
+    shortcut.type = 'button';
+    shortcut.setAttribute('role', 'menuitem');
+    shortcut.innerHTML = svgIcon('shortcut') + '<span>创建桌面快捷方式</span>';
+    shortcut.addEventListener('click', function () { closeCtx(); makeShortcut(tool); });
+
+    var edit = document.createElement('button');
+    edit.type = 'button';
+    edit.setAttribute('role', 'menuitem');
+    edit.innerHTML = svgIcon('edit') + '<span>编辑卡片</span>';
+    edit.addEventListener('click', function () { closeCtx(); openEditor(tool); });
+
+    var sep = document.createElement('div');
+    sep.className = 'ctx-sep';
+
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.setAttribute('role', 'menuitem');
+    del.className = 'danger';
+    del.innerHTML = svgIcon('trash') + '<span>删除卡片</span>';
+    del.addEventListener('click', function () { closeCtx(); removeTool(tool); });
+
+    menu.appendChild(open);
+    menu.appendChild(edit);
+    menu.appendChild(shortcut);
+    menu.appendChild(sep);
+    menu.appendChild(del);
+    document.body.appendChild(menu);
+
+    var rect = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)) + 'px';
+    ctxMenu = menu;
+    open.focus();
+  }
+
+  function byId(id) { return document.getElementById(id); }
+
+  function openEditor(tool) {
+    editor.lastFocus = document.activeElement;
+    editor.id = tool ? tool.id : '';
+    editor.kind = tool && tool.kind === 'local' ? 'local' : 'online';
+    editor.color = tool ? (tool.colorValue || '') : '';
+
+    byId('tool-name').value = tool ? tool.name : '';
+    byId('tool-location').value = tool ? (tool.location || '') : '';
+    byId('tool-description').value = tool ? (tool.description || '') : '';
+    byId('tool-icon').value = tool ? (tool.iconRaw || '') : '';
+
+    setToolKind(editor.kind);
+    selectColor(editor.color);
+
+    byId('modal-title').textContent = tool ? '编辑卡片' : '添加工具';
+    byId('modal-sub').textContent = tool
+      ? '修改后立即写回本机工具库，正在打开的旧标签会按新地址重建。'
+      : '把常用网页收进工作台，保存后立即出现在首页。';
+    byId('modal-error').hidden = true;
+    byId('modal-error').textContent = '';
+    byId('modal-save').disabled = false;
+    byId('tool-delete').hidden = !tool;
+    byId('tool-modal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { byId('tool-name').focus(); }, 30);
+  }
+
+  function closeEditor(skipFocus) {
+    var modal = byId('tool-modal');
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    var target = editor.lastFocus;
+    editor.lastFocus = null;
+    if (!skipFocus && target && typeof target.focus === 'function') {
+      try { target.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function setToolKind(kind) {
+    editor.kind = kind === 'local' ? 'local' : 'online';
+    document.querySelectorAll('.segmented [data-kind]').forEach(function (btn) {
+      var active = btn.dataset.kind === editor.kind;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+
+    var local = editor.kind === 'local';
+    byId('location-label').innerHTML = local ? '网页文件路径 <em>*</em>' : '网页地址 <em>*</em>';
+    byId('tool-location').placeholder = local ? '例如 notes/index.html' : 'https://...';
+    byId('location-hint').textContent = local
+      ? '填写网页目录内的相对路径，例如 notes/index.html；保存时会检查文件是否存在。'
+      : '支持 http / https 地址，每个网站会保留自己的登录状态。';
+  }
+
+  function selectColor(color) {
+    color = (color || '').trim();
+    editor.color = color;
+
+    var box = byId('color-swatches');
+    box.querySelectorAll('.swatch-custom').forEach(function (btn) { box.removeChild(btn); });
+
+    var found = false;
+    box.querySelectorAll('.swatch').forEach(function (btn) {
+      var hit = (btn.dataset.color || '').toLowerCase() === color.toLowerCase();
+      btn.classList.toggle('is-active', hit);
+      btn.setAttribute('aria-checked', hit ? 'true' : 'false');
+      if (hit) found = true;
+    });
+
+    if (color && !found) {
+      var custom = document.createElement('button');
+      custom.type = 'button';
+      custom.className = 'swatch swatch-custom is-active';
+      custom.dataset.color = color;
+      custom.style.setProperty('--sw', color);
+      custom.title = color;
+      custom.setAttribute('role', 'radio');
+      custom.setAttribute('aria-checked', 'true');
+      custom.setAttribute('aria-label', '当前颜色 ' + color);
+      box.appendChild(custom);
+    }
+  }
+
+  function showModalError(message) {
+    var box = byId('modal-error');
+    box.textContent = String(message || '保存失败').replace(/^Error:\s*/i, '');
+    box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
+  }
+
+  function validateTool(input) {
+    if (!input.name) return '请填写卡片名称。';
+    if (input.name.length > 40) return '卡片名称不能超过 40 个字符。';
+    if (!input.location) return input.kind === 'online' ? '请填写网页地址。' : '请填写网页文件路径。';
+
+    if (input.kind === 'online') {
+      var parsed = null;
+      try { parsed = new URL(input.location); } catch (e) { parsed = null; }
+      if (!parsed || parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return '网页地址必须是 http:// 或 https:// 开头的完整链接。';
+      }
+    } else {
+      if (/^[A-Za-z]:[\\/]/.test(input.location) || input.location.indexOf('\\\\') === 0 ||
+          input.location.charAt(0) === '/') {
+        return '本地页面请填写网页目录内的相对路径，不要用盘符或绝对路径。';
+      }
+      if (input.location.indexOf('..') >= 0) {
+        return '本地路径不能包含 “..”，请留在网页目录内。';
+      }
+    }
+
+    if (input.description.length > 160) return '说明不能超过 160 个字符。';
+    if (input.color && !/^#[0-9A-Fa-f]{6}$/.test(input.color)) return '颜色必须是 #RRGGBB 格式。';
+    return '';
+  }
+
+  function submitTool(e) {
+    e.preventDefault();
+    if (!api) return;
+
+    var input = {
+      id: editor.id,
+      name: byId('tool-name').value.trim(),
+      kind: editor.kind,
+      location: byId('tool-location').value.trim(),
+      description: byId('tool-description').value.trim(),
+      icon: byId('tool-icon').value.trim(),
+      color: editor.color
+    };
+
+    var problem = validateTool(input);
+    if (problem) {
+      showModalError(problem);
+      return;
+    }
+
+    byId('modal-error').hidden = true;
+    byId('modal-save').disabled = true;
+
+    api.saveTool(input).then(function (res) {
+      var tools = res && res.tools ? res.tools : [];
+      render(tools);
+      closeEditor(true);
+      toast(res && res.created ? '已添加“' + input.name + '”' : '已保存“' + input.name + '”');
+
+      var saved = null;
+      document.querySelectorAll('.card').forEach(function (card) {
+        if (card.dataset.toolId === (res && res.id)) saved = card;
+      });
+      if (saved) {
+        saved.focus();
+        saved.scrollIntoView({ block: 'nearest' });
+      }
+    }, function (err) {
+      byId('modal-save').disabled = false;
+      showModalError(err);
+    });
+  }
+
+  function removeTool(tool, fromEditor) {
+    if (!api) return;
+    if (!window.confirm('删除“' + tool.name + '”这张卡片？\n\n只会移除卡片，不会清除这个网站的登录数据。')) return;
+
+    api.deleteTool(tool.id).then(function (res) {
+      render(res && res.tools ? res.tools : []);
+      if (fromEditor) closeEditor(true);
+      toast('已删除“' + tool.name + '”');
+    }, function (err) {
+      var message = err && err.message ? err.message : String(err);
+      if (fromEditor) showModalError(message);
+      else toast(message);
+    });
+  }
+
+  function resetTools() {
+    if (!api || !appConfig || !appConfig.canResetTools) return;
+    if (!window.confirm('恢复内置的 6 张工具卡片？\n\n当前本机工具库会被覆盖，自己添加的卡片会丢失。')) return;
+
+    api.resetTools().then(function (res) {
+      render(res && res.tools ? res.tools : []);
+      closeEditor(true);
+      toast('已恢复内置工具列表');
+    }, function (err) {
+      toast(err && err.message ? err.message : String(err));
+    });
+  }
+
+  function checkForUpdate() {
+    if (!api) return;
+    var btn = byId('check-update');
+    if (btn.dataset.busy === '1') return;
+    btn.dataset.busy = '1';
+    api.checkUpdate().then(function () {
+      toast(appConfig && appConfig.autoUpdate ? '正在检查更新，发现新版本会自动下载。' : '正在检查更新…');
+    }, function (err) {
+      toast(err && err.message ? err.message : String(err));
+    }).then(function () {
+      setTimeout(function () { btn.dataset.busy = '0'; }, 600);
+    });
+  }
+
+  function makeCard(tool, index) {
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', tool.name + '，' + (tool.kind === 'online' ? '在线工具' : '本地页面'));
+    card.style.setProperty('--c', tool.color || '#2dd4bf');
+    card.style.setProperty('--i', String(index));
+    card.dataset.kind = tool.kind === 'online' ? 'online' : 'local';
+    card.dataset.toolId = tool.id || '';
+    card.dataset.name = (tool.name + ' ' + (tool.description || '')).toLowerCase();
+
+    var tile = document.createElement('div');
+    tile.className = 'tile';
+    if (tool.icon) {
+      var img = document.createElement('img');
+      img.src = tool.icon;
+      img.alt = '';
+      tile.appendChild(img);
+    } else {
+      tile.textContent = (tool.name || '?').trim().charAt(0);
+    }
+
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+
+    var name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = tool.name;
+
+    var desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.textContent = tool.description || (tool.kind === 'online' ? '网页工具' : '本地页面');
+
+    meta.appendChild(name);
+    meta.appendChild(desc);
+
+    var side = document.createElement('div');
+    side.className = 'side';
+
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    var dot = document.createElement('span');
+    dot.className = 'badge-dot';
+    badge.appendChild(dot);
+    badge.appendChild(document.createTextNode(tool.badge || (tool.kind === 'online' ? '在线' : '本地')));
+    side.appendChild(badge);
+
+    var go = document.createElement('span');
+    go.className = 'go';
+    go.setAttribute('aria-hidden', 'true');
+    go.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"></path></svg>';
+    side.appendChild(go);
+
+    card.appendChild(tile);
+    card.appendChild(meta);
+    card.appendChild(side);
+
+    function open() { openTool(tool); }
+
+    card.addEventListener('click', open);
+    card.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      showCtx(tool, e.clientX, e.clientY);
+    });
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+        e.preventDefault();
+        var rect = card.getBoundingClientRect();
+        showCtx(tool, rect.left + 24, rect.top + 44);
+      }
+    });
+
+    return card;
+  }
+
+  function setFilter(filter) {
+    state.filter = filter;
+    document.querySelectorAll('.nav-item').forEach(function (btn) {
+      var active = btn.dataset.filter === filter;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    document.getElementById('crumb-filter').textContent =
+      filter === 'online' ? '在线工具' : (filter === 'local' ? '本地页面' : '全部工具');
+    applyFilter();
+  }
+
+  function applyFilter() {
+    var q = state.query;
+    var filter = state.filter;
+    var visible = 0;
+    var byGroup = { online: 0, local: 0 };
+
+    document.querySelectorAll('.card').forEach(function (card) {
+      var kind = card.dataset.kind;
+      var categoryHit = filter === 'all' || kind === filter;
+      var queryHit = !q || card.dataset.name.indexOf(q) >= 0 || q.split(/\s+/).every(function (part) {
+        return part && card.dataset.name.indexOf(part) >= 0;
+      });
+      var hit = categoryHit && queryHit;
+      card.hidden = !hit;
+      if (hit) {
+        visible++;
+        byGroup[kind] = (byGroup[kind] || 0) + 1;
+      }
+    });
+
+    document.querySelectorAll('section.group').forEach(function (section) {
+      var group = section.dataset.group;
+      section.hidden = (byGroup[group] || 0) === 0;
+    });
+
+    var count = document.getElementById('count');
+    if (allTools.length === 0) {
+      count.textContent = '0 个工具';
+    } else if (q || filter !== 'all') {
+      count.textContent = '显示 ' + visible + ' 个 · 共 ' + allTools.length + ' 个工具';
+    } else {
+      count.textContent = '共 ' + allTools.length + ' 个工具：' + byGroup.online + ' 在线 · ' + byGroup.local + ' 本地';
+    }
+
+    var empty = document.getElementById('empty');
+    var emptyAdd = document.getElementById('empty-add');
+    var emptyReset = document.getElementById('empty-reset');
+    var canReset = !!(appConfig && appConfig.canResetTools);
+    if (allTools.length === 0) {
+      empty.hidden = false;
+      emptyAdd.hidden = false;
+      emptyReset.hidden = !canReset;
+      document.getElementById('empty-title').textContent = '还没有工具';
+      document.getElementById('empty-text').textContent =
+        '点上方“添加工具”，把自己常用的网页收进来；也可以右键卡片随时编辑。';
+    } else if (visible === 0) {
+      empty.hidden = false;
+      emptyAdd.hidden = true;
+      emptyReset.hidden = true;
+      document.getElementById('empty-title').textContent = '没有找到工具';
+      document.getElementById('empty-text').textContent = q
+        ? '没有匹配“' + q + '”的结果。换个关键词，或切回全部工具。'
+        : '这个分类暂时没有工具，切回“全部工具”看看。';
+    } else {
+      empty.hidden = true;
+      emptyAdd.hidden = true;
+      emptyReset.hidden = true;
+    }
+  }
+
+  function render(tools) {
+    allTools = tools || [];
+    var online = allTools.filter(function (t) { return t.kind === 'online'; });
+    var local = allTools.filter(function (t) { return t.kind !== 'online'; });
+
+    var gridOnline = document.getElementById('grid-online');
+    var gridLocal = document.getElementById('grid-local');
+    gridOnline.innerHTML = '';
+    gridLocal.innerHTML = '';
+
+    online.forEach(function (t, i) { gridOnline.appendChild(makeCard(t, i)); });
+    local.forEach(function (t, i) { gridLocal.appendChild(makeCard(t, i + online.length)); });
+
+    document.getElementById('nav-all').textContent = allTools.length;
+    document.getElementById('nav-online').textContent = online.length;
+    document.getElementById('nav-local').textContent = local.length;
+    document.getElementById('count-online').textContent = online.length;
+    document.getElementById('count-local').textContent = local.length;
+    document.getElementById('hero-total').textContent = pad2(allTools.length);
+    document.getElementById('hero-online').textContent = online.length + ' 在线';
+    document.getElementById('hero-local').textContent = local.length + ' 本地';
+
+    applyFilter();
+  }
+
+  function firstVisible() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+    for (var i = 0; i < cards.length; i++) {
+      if (!cards[i].hidden) return cards[i];
+    }
+    return null;
+  }
+
+  async function boot() {
+    document.getElementById('today').textContent = todayText();
+
+    if (!api) {
+      document.getElementById('count').textContent = '浏览器预览模式';
+      document.getElementById('empty').hidden = false;
+      document.getElementById('empty-title').textContent = '在浏览器里预览';
+      document.getElementById('empty-text').textContent =
+        '读不到工具列表。请从 小壳工作台 打开这个页面。';
+      return;
+    }
+
+    try {
+      var tools = await api.listTools();
+      render(tools);
+      var cfg = await api.getConfig();
+      appConfig = cfg;
+      document.getElementById('version').textContent = 'v' + cfg.version;
+      document.getElementById('version-source').textContent = cfg.toolsSource || '工具列表';
+      document.getElementById('check-update').title = cfg.autoUpdate
+        ? '检查更新 · 自动更新已开启'
+        : (cfg.updateConfigured ? '检查更新' : '检查更新 · 尚未配置更新地址');
+      document.title = '小壳工作台';
+      applyFilter();
+    } catch (err) {
+      toast(err.message);
+      document.getElementById('count').textContent = '工具列表读取失败';
+    }
+  }
+
+  document.getElementById('q').addEventListener('input', function () {
+    state.query = this.value.trim().toLowerCase();
+    applyFilter();
+  });
+
+  document.getElementById('q').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var card = firstVisible();
+      if (card) card.click();
+    } else if (e.key === 'Escape') {
+      this.value = '';
+      state.query = '';
+      applyFilter();
+      this.blur();
+    }
+  });
+
+  document.querySelectorAll('.nav-item').forEach(function (btn) {
+    btn.addEventListener('click', function () { setFilter(btn.dataset.filter); });
+  });
+
+  document.getElementById('add').addEventListener('click', function () {
+    if (!api) return;
+    api.openUrlDialog().catch(function (err) { toast(err.message); });
+  });
+
+  byId('new-tool').addEventListener('click', function () { openEditor(null); });
+  byId('empty-add').addEventListener('click', function () { openEditor(null); });
+  byId('empty-reset').addEventListener('click', resetTools);
+  byId('check-update').addEventListener('click', checkForUpdate);
+
+  byId('modal-close').addEventListener('click', function () { closeEditor(); });
+  byId('modal-cancel').addEventListener('click', function () { closeEditor(); });
+  byId('tool-form').addEventListener('submit', submitTool);
+
+  byId('tool-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeEditor();
+  });
+
+  document.querySelectorAll('.segmented [data-kind]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setToolKind(btn.dataset.kind); });
+  });
+
+  byId('color-swatches').addEventListener('click', function (e) {
+    var swatch = e.target.closest('.swatch');
+    if (swatch) selectColor(swatch.dataset.color || '');
+  });
+
+  byId('tool-delete').addEventListener('click', function () {
+    var tool = null;
+    allTools.forEach(function (t) { if (t.id === editor.id) tool = t; });
+    if (tool) removeTool(tool, true);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var modal = byId('tool-modal');
+    if (modal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeEditor();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+
+    var focusable = Array.prototype.slice.call(
+      modal.querySelectorAll('button:not([disabled]), input:not([disabled])')
+    ).filter(function (el) { return !el.hidden && el.offsetParent !== null; });
+    if (focusable.length === 0) return;
+
+    var first = focusable[0];
+    var last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      var q = document.getElementById('q');
+      q.focus();
+      q.select();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (ctxMenu && !ctxMenu.contains(e.target)) closeCtx();
+  });
+
+  document.addEventListener('scroll', closeCtx, true);
+  window.addEventListener('blur', closeCtx);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeCtx();
+  });
+
+  if (api) boot();
+  else window.addEventListener('tiny-ready', boot);
+</script>
+</body>
+</html>

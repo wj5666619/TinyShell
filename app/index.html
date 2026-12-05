@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小壳 TinyShell</title>
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg: #0f1115;
+    --surface: rgba(255, 255, 255, 0.035);
+    --surface-strong: rgba(255, 255, 255, 0.06);
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #e9edf5;
+    --muted: #9aa4b5;
+    --accent: #4fc3f7;
+    --accent-soft: rgba(79, 195, 247, 0.14);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(79, 195, 247, 0.16), transparent 60%),
+      radial-gradient(700px 420px at 95% 8%, rgba(140, 108, 255, 0.12), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei UI", "PingFang SC", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 34px 32px 56px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 26px;
+  }
+
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+  }
+
+  .brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+
+  .brand-name { font-size: 17px; font-weight: 600; letter-spacing: 0.02em; }
+
+  .brand-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.16em; text-transform: uppercase; }
+
+  .version {
+    margin-left: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid rgba(79, 195, 247, 0.28);
+    white-space: nowrap;
+  }
+
+  .status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #7a8494;
+    box-shadow: 0 0 0 3px rgba(122, 132, 148, 0.14);
+  }
+
+  .status.online .dot {
+    background: #47d18c;
+    box-shadow: 0 0 0 3px rgba(71, 209, 140, 0.16), 0 0 12px rgba(71, 209, 140, 0.6);
+  }
+
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(28px, 4.4vw, 42px);
+    line-height: 1.28;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(96deg, #8fe3ff, #4fc3f7 52%, #9d8cff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 34px;
+  }
+
+  button {
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-strong);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  button:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(79, 195, 247, 0.45); }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(180deg, rgba(79, 195, 247, 0.2), rgba(79, 195, 247, 0.12));
+    border-color: rgba(79, 195, 247, 0.45);
+    color: #cfeeff;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(232px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    padding: 18px 18px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .card:hover { border-color: rgba(255, 255, 255, 0.16); transform: translateY(-2px); }
+
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card h3 span {
+    width: 20px; height: 20px;
+    display: grid; place-items: center;
+    font-size: 11px;
+    border-radius: 6px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 500;
+  }
+
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .panel {
+    margin-top: 26px;
+    padding: 20px 20px 18px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .panel-title h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
+  .panel-title small { color: var(--muted); font-size: 12px; }
+
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(0, 0, 0, 0.28);
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #c8d3e3;
+    overflow: auto;
+  }
+
+  pre .k { color: #8fe3ff; }
+  pre .s { color: #b9e6a5; }
+  pre .c { color: #6b7689; }
+
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px 24px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .meta b { color: var(--text); font-weight: 500; }
+
+  .meta code {
+    font-family: "Cascadia Code", "Consolas", ui-monospace, monospace;
+    font-size: 12px;
+    color: #a9b8cc;
+    word-break: break-all;
+  }
+
+  footer {
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .clock { margin-left: auto; font-variant-numeric: tabular-nums; color: #7f8b9e; }
+
+  @media (max-width: 560px) {
+    .page { padding: 22px 18px 40px; }
+    .status { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="brand-mark">
+      <img src="assets/logo.png" alt="小壳">
+    </div>
+    <div>
+      <div class="brand-name">小壳 TinyShell</div>
+      <div class="brand-sub">html · webview2 · portable</div>
+    </div>
+    <span class="version" id="version">v0.1.0</span>
+    <span class="status" id="status">
+      <i class="dot"></i><span id="statusText">检测外壳中…</span>
+    </span>
+  </header>
+
+  <main>
+    <h1>把一张网页，装进一个<br><em>独立的 Windows 程序</em></h1>
+    <p class="lede">
+      没有 Electron，也没有 Node 构建链。页面还是普通的 HTML、CSS、JavaScript，
+      外面套一层 C# + WebView2 的壳，出来就是一个能双击运行的 exe。
+    </p>
+
+    <div class="actions">
+      <button class="primary" id="btnTitle">改一下窗口标题</button>
+      <button id="btnLink">在浏览器里打开链接</button>
+      <button id="btnTop">切换窗口置顶</button>
+      <button id="btnQuit">退出应用</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3><span>01</span>托盘与热键</h3>
+        <p>关掉窗口可以缩到托盘，全局热键随时唤回。热键写在 app.json 里，被占用时只跳过、不报错。</p>
+      </div>
+      <div class="card">
+        <h3><span>02</span>单实例</h3>
+        <p>重复双击不会开出第二个进程，而是把已经在运行的那个窗口提到前面。</p>
+      </div>
+      <div class="card">
+        <h3><span>03</span>窗口记忆</h3>
+        <p>位置、大小、是否最大化都存在本地，下次打开还是你离开时的样子；换显示器也会自动校正。</p>
+      </div>
+      <div class="card">
+        <h3><span>04</span>内置网页包</h3>
+        <p>页面被打进 exe 资源里，分发就一个文件；旁边放个 app 目录又能直接覆盖，方便改。</p>
+      </div>
+      <div class="card">
+        <h3><span>05</span>外链拦截</h3>
+        <p>页面里跳到外部的链接不会把窗口带跑，一律交给系统默认浏览器。</p>
+      </div>
+      <div class="card">
+        <h3><span>06</span>更新提示</h3>
+        <p>指向一份静态 JSON 清单即可检查新版本。只提示、不偷偷替换你的 exe。</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <h2>页面能调用的接口</h2>
+        <small>window.tiny · 全部返回 Promise</small>
+      </div>
+      <pre><code><span class="c">// 改窗口标题</span>
+<span class="k">await</span> window.tiny.setTitle(<span class="s">'下载完成 · 3 个文件'</span>);
+
+<span class="c">// 版本、路径等运行信息</span>
+<span class="k">const</span> info = <span class="k">await</span> window.tiny.getConfig();
+
+<span class="c">// 交给系统浏览器打开，不在窗口里跳走</span>
+<span class="k">await</span> window.tiny.openExternal(<span class="s">'https://github.com/'</span>);
+
+<span class="c">// 置顶 / 刷新 / 最小化 / 退出</span>
+<span class="k">await</span> window.tiny.setAlwaysOnTop(<span class="k">true</span>);
+</code></pre>
+
+      <div class="meta">
+        <div>外壳版本 <b id="metaVersion">—</b></div>
+        <div>网页目录 <code id="metaRoot">—</code></div>
+        <div>数据目录 <code id="metaData">—</code></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>改 app/ 里的页面，运行 build.ps1，得到新的单文件 exe。</span>
+    <a href="https://github.com/" id="repoLink">GitHub</a>
+    <span>MIT License</span>
+    <span class="clock" id="clock"></span>
+  </footer>
+
+</div>
+
+<script>
+  const statusEl = document.getElementById('status');
+  const statusText = document.getElementById('statusText');
+  const buttons = ['btnTitle', 'btnLink', 'btnTop', 'btnQuit'].map(id => document.getElementById(id));
+
+  function toast(text) {
+    window.tiny.setTitle(text);
+  }
+
+  async function boot() {
+    const hasShell = typeof window.chrome !== 'undefined'
+      && window.chrome.webview
+      && window.tiny;
+
+    if (!hasShell) {
+      statusText.textContent = '浏览器预览模式';
+      buttons.forEach(b => (b.disabled = true));
+      return;
+    }
+
+    statusEl.classList.add('online');
+    statusText.textContent = '外壳已连接';
+
+    try {
+      const info = await window.tiny.getConfig();
+      document.getElementById('version').textContent = 'v' + info.version;
+      document.getElementById('metaVersion').textContent = info.version;
+      document.getElementById('metaRoot').textContent = info.webRoot;
+      document.getElementById('metaData').textContent = info.dataDir;
+    } catch (error) {
+      statusText.textContent = '接口读取失败';
+      console.warn(error);
+    }
+
+    document.getElementById('btnTitle').addEventListener('click', async () => {
+      const now = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      await window.tiny.setTitle('标题改过了 · ' + now);
+    });
+
+    document.getElementById('btnLink').addEventListener('click', () => {
+      window.tiny.openExternal('https://github.com/');
+    });
+
+    let onTop = false;
+    document.getElementById('btnTop').addEventListener('click', async () => {
+      onTop = !onTop;
+      await window.tiny.setAlwaysOnTop(onTop);
+      toast(onTop ? '窗口已置顶' : '窗口已取消置顶');
+    });
+
+    document.getElementById('btnQuit').addEventListener('click', async () => {
+      if (confirm('确定退出小壳吗？')) await window.tiny.quit();
+    });
+
+    document.getElementById('repoLink').addEventListener('click', event => {
+      event.preventDefault();
+      window.tiny.openExternal('https://github.com/');
+    });
+  }
+
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toLocaleDateString('zh-CN') + ' · ' + now.toLocaleTimeString('zh-CN');
+  }
+
+  tick();
+  setInterval(tick, 1000);
+  boot();
+</script>
+</body>
+</html>

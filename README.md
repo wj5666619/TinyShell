@@ -1,0 +1,282 @@
+# 小壳工作台 TinyShell
+
+> 把网页工具收进一个 1 MB 的 Windows 窗口。
+
+![小壳工作台](docs/home-0.4.0.png)
+
+[下载 0.4.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell)
+
+小壳工作台是一个极小的 Windows 桌面容器：**首页是工具工作台，点开就是标签页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里，共用一个程序、一个托盘图标、一套窗口记忆，而每个在线工具各自保留登录状态与缓存。
+
+打包出来是 **1.12 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+
+```
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.12 MB) + tools.json
+```
+
+## 界面
+
+- **工作台布局**：左侧分类导航（全部 / 在线 / 本地），右侧是两列工具卡片；顶部搜索、`+ 添加工具`、`+ 新标签` 与状态统计在同一视线内。
+- **首页宫格**：按「在线工具 / 本地页面」分组，支持搜索（`Ctrl+K`），卡片显示图标、说明和来源角标。
+- **卡片管理**：顶栏「添加工具」打开表单；卡片右键「编辑卡片 / 删除卡片」。保存后立即重绘首页，并写入本机工具库。
+- **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动。
+- **一个工具一个会话**：每个在线工具独立 WebView2 profile，Cookie、登录、缓存互不干扰；本地页面也各自独立存储。
+- **弹窗留在应用内**：网页里的 `window.open` 会变成新标签，而不是丢给系统浏览器。
+- **独立桌面快捷方式**：卡片右键即可为单个工具生成带自己图标的 `.lnk`，双击直接进入该工具。
+- **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
+- **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、深色标题栏。
+
+![本地页面：便签](docs/tool-notes.png)
+
+## 快速开始
+
+**直接用**：双击 `TinyShell.exe`。首次启动用内置的 6 张卡片；需要加自己的工具时，点顶栏「添加工具」即可，不必先准备 `tools.json`。
+
+**从源码构建**：
+
+```powershell
+git clone https://github.com/wj5666619/TinyShell.git
+cd TinyShell
+pwsh -File .\build.ps1
+```
+
+需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
+
+## 在界面里管理工具
+
+首页顶栏的「添加工具」会打开一张表单：
+
+- **名称**：必填，最多 40 个字符；没有图标时用首字母色块。
+- **类型**：在线网站填 `https://…`，本地页面填网页目录内的相对路径（如 `tools/notes/index.html`）。
+- **说明**：可选，最多 160 个字符。
+- **图标 / 颜色**：图标可填图片地址，留空自动生成；颜色可自动，也可以选一个主题色。
+- **保存**：宿主先校验、再写入 `%LOCALAPPDATA%\TinyShell\apps\<appId>\tools.json`，首页立即重绘。
+- **编辑 / 删除**：卡片右键选择「编辑卡片」或「删除卡片」；删除只移除卡片，不清除该网站的登录数据。
+- **恢复内置列表**：把卡片全部删完后，空状态会出现「恢复内置列表」，确认后回到内置的 6 张卡片。
+
+自己的工具库优先于 exe 旁边的 `tools.json`；如果本机工具库损坏，启动时会记日志并回退到内置列表，避免应用直接打不开。
+
+![添加工具](docs/tool-editor-0.4.0.png)
+
+## 用 tools.json 批量维护
+
+`tools.json` 仍在，适合批量导入、版本管理和脚本生成。改完在托盘菜单点「重新加载工具列表」即可，不需要重启；之后在界面里的增删改会写进本机工具库。
+
+注意：本机工具库一旦存在，就以它为准。想重新用 exe 旁边的 `tools.json` 接管，先删除 `%LOCALAPPDATA%\TinyShell\apps\<name>\tools.json`，或用 `--tools` 指定另一份列表。
+
+```json
+{
+  "tools": [
+    {
+      "id": "tinypng",
+      "name": "TinyPNG",
+      "description": "在线压缩 PNG / JPG",
+      "url": "https://tinypng.com/",
+      "color": "#3DBE8B",
+      "partition": "tinypng"
+    },
+    {
+      "id": "notes",
+      "name": "便签",
+      "description": "随手记，自动保存在本机",
+      "path": "tools/notes/index.html",
+      "color": "#E8B84B",
+      "partition": "notes"
+    }
+  ]
+}
+```
+
+- `url` 和 `path` 二选一：前者是在线网站，后者是网页目录里的本地页面。
+- `partition` 决定登录状态跟谁共享：同一个 `partition` 的工具共用 Cookie，不写则按 `id` 隔离。
+- `icon` 可选，相对 `tools.json` 或网页目录；没有图标就用首字母色块。
+- `inject` 可选，给这个工具单独注入 CSS / JS，用来去广告、改深色、补快捷键；只在本机生效。
+- 完整字段与校验规则见 [docs/tools.md](docs/tools.md)。
+
+## 桌面快捷方式
+
+在首页卡片上右键 →「创建桌面快捷方式」，会在桌面生成 `便签.lnk` 这样的入口：
+
+- 图标取该工具的 `icon`；没有图片就按名字和主题色画一个首字母色块，256×256。
+- 目标是 `TinyShell.exe --open <id>`，双击直接进入那个工具，不再停在首页。
+- 小壳已经在运行时，双击快捷方式只会切到对应标签，不会再多开一个进程。
+- 自定义 `--config` / `--app` / `--tools` 启动的实例，快捷方式会把这些路径一并写进去。
+
+也可以手动执行：
+
+```powershell
+TinyShell.exe --open notes
+```
+
+## 检查与自动更新
+
+更新是配置驱动的：没有 `updateUrl` 时，页脚「检查更新」和托盘菜单仍可点，但只会提示“还没有配置更新地址”。
+
+在 exe 旁边放一份 `app.json`：
+
+```json
+{
+  "updateUrl": "https://example.com/tinyshell/latest.json",
+  "autoUpdate": true
+}
+```
+
+清单里必须有新版本号和文件地址；自动安装还要求 `sha256` 与 `size` 对得上：
+
+```json
+{
+  "version": "0.4.1",
+  "url": "https://example.com/tinyshell/TinyShell-0.4.1.exe",
+  "sha256": "64 位小写十六进制",
+  "size": 1172480,
+  "notes": "本次更新说明"
+}
+```
+
+- 下载与清单地址只允许 `https`；本机调试可用 `http://127.0.0.1` 或 `http://localhost`。
+- `autoUpdate: true`：下载到 `%LOCALAPPDATA%\TinyShell\apps\<name>\updates\`，校验通过后弹窗询问是否重启安装；替换前备份 `.bak`，失败会回滚。
+- `autoUpdate: false`：只弹窗询问是否打开下载页，不自动替换 exe。
+- 程序目录不可写（例如放在 `Program Files`）时会退回手动下载提示；`--dev` 启动会跳过更新检查。
+- 页脚版本号、托盘「检查更新」和启动后台检查走同一套逻辑。
+
+清单托管、发版时生成 `latest.json` 的写法见 [docs/packaging.md](docs/packaging.md)，字段细节见 [docs/app-config.md](docs/app-config.md)。
+
+## 页面 API
+
+页面（包括本地工具页）通过 `window.tiny` 与外壳通信，全部返回 Promise：
+
+| 方法 | 说明 |
+| --- | --- |
+| `setTitle(title)` | 修改当前标签标题 |
+| `getVersion()` | 当前外壳版本，如 `0.4.0` |
+| `getConfig()` | 应用名、网页目录、数据目录、工具列表来源/保存路径、自动更新状态等 |
+| `listTools()` | 工具数组：`id`、`name`、`description`、`kind`、`badge`、`color`、`colorValue`、`icon`、`iconRaw`、`location` |
+| `saveTool(tool)` | 新增或更新卡片，返回 `{ id, created, tools }` |
+| `deleteTool(id)` | 删除卡片，返回 `{ tools }` |
+| `resetTools()` | 恢复内置列表（仅未使用 `--tools` 时），返回 `{ tools }` |
+| `checkUpdate()` | 触发一次更新检查，由宿主用原生提示展示结果 |
+| `openTool(id)` | 打开某个工具，已打开则切过去 |
+| `createShortcut(id)` | 给该工具创建桌面快捷方式，返回 `{ path }` |
+| `openUrl(url, title?)` | 用新标签打开任意 http/https 网址 |
+| `openUrlDialog()` | 弹出输入框让用户填网址 |
+| `getTool()` | 当前标签的工具信息，首页返回 `kind: "home"` |
+| `closeTab()` | 关闭当前标签（首页不可关） |
+| `openExternal(url)` | 用系统浏览器打开链接，只接受 http / https / mailto |
+| `minimize()` / `toggleMaximize()` | 窗口最小化 / 最大化还原 |
+| `setAlwaysOnTop(bool)` | 切换置顶 |
+| `reload()` / `quit()` | 重新加载当前标签 / 退出应用 |
+
+```js
+const tools = await window.tiny.listTools();
+await window.tiny.openTool('notes');
+await window.tiny.openUrl('https://example.com', '示例');
+```
+
+调用失败会抛出带中文原因的 `Error`，宿主同时写一行日志。
+
+## 配置
+
+`app.json` 放在 exe 旁边即可，全部字段可省略。常用几项：
+
+| 字段 | 默认 | 说明 |
+| --- | --- | --- |
+| `name` | `小壳` | 应用名，同时决定数据目录与注册表启动项 |
+| `title` | `小壳工作台` | 窗口标题 |
+| `entry` | `home.html` | 首页文件，相对网页根目录 |
+| `width` / `height` | `1040` / `720` | 初始窗口尺寸 |
+| `resizable` | `true` | 是否允许缩放 |
+| `alwaysOnTop` | `false` | 窗口置顶 |
+| `hideOnClose` | `false` | 点关闭按钮缩到托盘 |
+| `tray` | `true` | 显示托盘图标 |
+| `singleInstance` | `true` | 只允许一个进程，重复双击会唤回已有窗口 |
+| `rememberWindow` | `true` | 记住位置、大小与最大化状态 |
+| `autoStart` | `false` | 写入当前用户的开机启动项 |
+| `hotkey` | 空 | 全局热键，如 `Ctrl+Alt+T` |
+| `zoom` | `1.0` | 页面缩放 |
+| `backgroundColor` | `#0A0C0F` | 窗口底色，避免加载白闪 |
+| `updateUrl` | 空 | 版本清单地址；为空时只能手动检查，不能自动更新 |
+| `autoUpdate` | `true` | 发现新版且清单带 `sha256` 时，自动下载并在用户确认后重启安装 |
+
+完整字段、热键写法和更新清单格式见 [docs/app-config.md](docs/app-config.md)。
+
+## 外壳能力
+
+- **单实例**：命名互斥量判重，命名管道把“show”传给已运行实例，并借助 `AllowSetForegroundWindow` 把窗口提到前台。
+- **托盘与热键**：关闭到托盘、双击唤回、全局热键；被占用时只跳过，不报错。
+- **工具列表热加载**：托盘菜单「重新加载工具列表」不用重启；优先读本机工具库，没有时才读 `--tools` / exe 旁边的 `tools.json`。
+- **界面内卡片管理**：添加、编辑、删除都会先校验再原子写入本机工具库；改名或换地址后，已打开的旧标签会关闭并按新配置重建。
+- **检查与自动更新**：静态 JSON 清单支持 `version / url / sha256 / size / notes`。手动检查可从页脚或托盘触发；`autoUpdate` 开启时自动下载到 `updates` 目录，校验大小与 SHA-256，再由隐藏的 PowerShell 助手等主进程退出后替换 exe、保留 `.bak` 并重启。替换失败会回滚。
+- **窗口记忆**：位置大小存本地，换显示器时自动校正，不会把窗口丢到屏幕外。
+- **导航边界**：在线工具只在 http/https 内跳转；本地页面的外链交给系统浏览器，`file:` 只能读网页目录内的文件。
+- **内置网页包**：首页与示例工具被打进 exe；旁边放 `app/` 目录又能直接覆盖，方便改。
+- **深色标题栏**：按窗口底色自动切换，Windows 11 下不会出现白条。
+
+## 体积是怎么来的
+
+| 组成 | 处理方式 |
+| --- | --- |
+| .NET 运行时 | 用 Windows 自带的 .NET Framework 4.8，不随包分发 |
+| 浏览器内核 | 用系统 WebView2 运行时，不随包分发 |
+| WebView2 托管封装、Newtonsoft.Json | Costura 压缩织入 exe |
+| 原生 `WebView2Loader.dll` | 作为资源内置，启动时释放到数据目录并加入 DLL 搜索路径 |
+| 首页与示例工具 | 压成 zip 作为资源内置 |
+
+代价也要说清楚：只支持 Windows；依赖 .NET Framework 4.8 与 WebView2 运行时（Win10 1809+ / Win11 都自带）；没有 ARM64 原生构建。
+
+## 已知限制
+
+- 未做代码签名，首次运行可能触发 SmartScreen 提示；自动更新也没有签名校验，只校验 SHA-256。
+- 每个在线工具一个 profile，首次打开会多占一点磁盘与内存；同时开十几个重站点仍会吃内存。
+- 自动替换要求 exe 所在目录可写；放在 `Program Files` 时会退回“打开下载页”的提示。
+- 卡片可以在界面里增删改，但还不能拖拽排序。
+- 托盘菜单文字目前是中文，尚未做多语言。
+
+## 路线图
+
+- [ ] 界面内拖拽排序、置顶常用工具
+- [ ] 工具级快捷键（`Ctrl+1` 直达某个工具）
+- [ ] 启动时恢复上次打开的标签
+- [ ] `tinyshell pack` CLI：把任意 HTML 目录打成工具包
+- [ ] 给更新清单增加代码签名校验
+- [ ] 更多本地示例：剪贴板历史、下载器、颜色取色器
+
+## 目录结构
+
+```
+app/                    首页与示例工具（也是你的起点）
+  home.html             工具宫格首页
+  tools/notes/          本地便签
+  tools/timer/          番茄钟
+src/TinyShell/          C# 外壳
+  Program.cs            启动、运行时检查、单实例
+  ShellWindow.cs        窗口、标签栏、托盘、热键、WebView2、JS 桥
+  TabStrip.cs           自绘标签栏
+  ToolCatalog.cs        tools.json 映射、校验、内置默认列表、保存
+  AppConfig.cs          app.json 映射与校验
+  UpdateChecker.cs      版本清单读取与 URL / SHA-256 校验
+  UpdateService.cs      下载、校验、替换 exe、回滚与重启助手
+  ShellPaths.cs         路径约定、内置包解压
+  SingleInstance.cs     互斥量 + 命名管道
+  NativeBootstrap.cs    原生 loader 释放
+  bridge.js             注入页面的 window.tiny
+  UrlPrompt.cs          “新建网页标签”对话框
+tools.json              默认工具列表（构建时复制到 dist）
+docs/                   截图与文档
+build.ps1               打包脚本
+```
+
+## 开发
+
+```powershell
+.\dist\TinyShell.exe --dev --app .\app
+```
+
+`--dev` 会打开开发者工具、右键菜单，并监听 `app/` 目录，改完保存页面自动刷新（首页与本地工具会一起重新加载）。
+
+架构、消息协议与安全边界见 [docs/architecture.md](docs/architecture.md)；
+打包、体积拆解与发布流程见 [docs/packaging.md](docs/packaging.md)。
+
+## 许可
+
+[MIT](LICENSE)
+

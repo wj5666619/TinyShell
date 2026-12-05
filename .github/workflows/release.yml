@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 打包
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: 校验产物
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/TinyShell.exe)) { throw "没有产物" }
+          if (-not (Test-Path dist/tools.json)) { throw "缺少 tools.json" }
+          $size = (Get-Item dist/TinyShell.exe).Length / 1MB
+          Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/TinyShell.exe
+            dist/tools.json
+          generate_release_notes: true
+          body: |
+            下载 `TinyShell.exe` 和 `tools.json`，放在同一个目录，双击 exe 即可运行。
+            `tools.json` 决定首页有哪些工具，可以直接编辑。
+
+            首次使用请阅读 [README](https://github.com/${{ github.repository }}/blob/main/README.md)。

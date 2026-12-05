@@ -1,0 +1,35 @@
+name: build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: 打包
+        shell: pwsh
+        run: ./build.ps1
+
+      - name: 记录体积与哈希
+        shell: pwsh
+        run: |
+          $size = (Get-Item dist/TinyShell.exe).Length / 1MB
+          Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
+          Get-FileHash dist/TinyShell.exe -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinyShell
+          path: |
+            dist/TinyShell.exe
+            dist/tools.json

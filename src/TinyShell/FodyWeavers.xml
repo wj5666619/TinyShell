@@ -1,0 +1,5 @@
+<Weavers xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="FodyWeavers.xsd">
+  <!-- 把托管依赖塞进 exe，得到真正意义上的单文件 -->
+  <Costura DisableCompression="false"
+           CreateTemporaryAssemblies="false" />
+</Weavers>

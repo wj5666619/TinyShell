@@ -1,0 +1,77 @@
+/*
+ * 小壳工作台注入给每个页面的 API，在页面脚本之前执行，直接用 window.tiny 即可。
+ * 所有调用都返回 Promise；外壳拒绝时会抛出带中文原因的 Error。
+ */
+(function () {
+  if (window.tiny) return;
+
+  var seq = 0;
+  var pending = Object.create(null);
+
+  function call(method, args) {
+    return new Promise(function (resolve, reject) {
+      var id = ++seq;
+      pending[id] = { resolve: resolve, reject: reject };
+      // 直接发对象：WebView2 会序列化成 JSON，宿主收到的就是 JSON 对象
+      window.chrome.webview.postMessage({ id: id, method: method, args: args || [] });
+    });
+  }
+
+  window.chrome.webview.addEventListener('message', function (event) {
+    var message = event.data;
+    if (!message || typeof message !== 'object' || !message.id) return;
+
+    var entry = pending[message.id];
+    if (!entry) return;
+    delete pending[message.id];
+
+    if (message.ok) {
+      entry.resolve(message.result);
+    } else {
+      entry.reject(new Error(message.error || 'tiny: 调用失败'));
+    }
+  });
+
+  window.tiny = {
+    /** 当前标签的标题（首页调用无效） */
+    setTitle: function (title) { return call('setTitle', [title]); },
+    /** 外壳版本，例如 "0.3.0" */
+    getVersion: function () { return call('getVersion'); },
+    /** 应用名、网页目录、数据目录、工具列表路径等 */
+    getConfig: function () { return call('getConfig'); },
+    /** 工具列表：[{ id, name, description, kind, badge, color, icon, colorValue, iconRaw, location }] */
+    listTools: function () { return call('listTools'); },
+    /** 新增或更新一张卡片，返回 { id, created, tools } */
+    saveTool: function (tool) { return call('saveTool', [tool]); },
+    /** 删除一张卡片，返回 { tools } */
+    deleteTool: function (id) { return call('deleteTool', [id]); },
+    /** 恢复内置工具列表，返回 { tools } */
+    resetTools: function () { return call('resetTools'); },
+    /** 检查更新；宿主会用原生提示展示结果 */
+    checkUpdate: function () { return call('checkUpdate'); },
+    /** 打开某个工具（已经打开就直接切过去） */
+    openTool: function (id) { return call('openTool', [id]); },
+    /** 给某个工具创建桌面快捷方式，返回 { path } */
+    createShortcut: function (id) { return call('createShortcut', [id]); },
+    /** 用新标签打开任意 http/https 网址，第二个参数是标题（可选） */
+    openUrl: function (url, title) { return call('openUrl', [url, title]); },
+    /** 弹出一个输入框让用户填网址 */
+    openUrlDialog: function () { return call('openUrlDialog'); },
+    /** 当前标签对应的工具信息；首页返回 kind: "home" */
+    getTool: function () { return call('getTool'); },
+    /** 关闭当前标签（首页不可关闭） */
+    closeTab: function () { return call('closeTab'); },
+    /** 用系统浏览器打开 http/https/mailto 链接 */
+    openExternal: function (url) { return call('openExternal', [url]); },
+    minimize: function () { return call('minimize'); },
+    toggleMaximize: function () { return call('toggleMaximize'); },
+    /** 置顶开关 */
+    setAlwaysOnTop: function (value) { return call('setAlwaysOnTop', [value]); },
+    /** 重新加载当前标签 */
+    reload: function () { return call('reload'); },
+    /** 退出整个应用（托盘里也会消失） */
+    quit: function () { return call('quit'); }
+  };
+
+  window.dispatchEvent(new Event('tiny-ready'));
+})();
