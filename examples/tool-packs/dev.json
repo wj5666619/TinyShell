@@ -1,0 +1,36 @@
+{
+  "tools": [
+    {
+      "id": "excalidraw-pack",
+      "name": "Excalidraw",
+      "description": "手绘风白板，草图与流程图",
+      "url": "https://excalidraw.com/",
+      "color": "#B07CFF",
+      "partition": "pack-dev-excalidraw"
+    },
+    {
+      "id": "jsoncrack",
+      "name": "JSON Crack",
+      "description": "把 JSON 一键转成可折叠图",
+      "url": "https://jsoncrack.com/",
+      "color": "#00A3A3",
+      "partition": "pack-dev-jsoncrack"
+    },
+    {
+      "id": "regex101",
+      "name": "Regex101",
+      "description": "正则调试、解释与测试用例",
+      "url": "https://regex101.com/",
+      "color": "#6AA84F",
+      "partition": "pack-dev-regex101"
+    },
+    {
+      "id": "codepen",
+      "name": "CodePen",
+      "description": "前端代码片段与在线预览",
+      "url": "https://codepen.io/",
+      "color": "#8A8F98",
+      "partition": "pack-dev-codepen"
+    }
+  ]
+}

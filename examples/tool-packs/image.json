@@ -1,0 +1,36 @@
+{
+  "tools": [
+    {
+      "id": "tinypng-pack",
+      "name": "TinyPNG",
+      "description": "在线压缩 PNG / JPG，几乎不损画质",
+      "url": "https://tinypng.com/",
+      "color": "#3DBE8B",
+      "partition": "pack-image-tinypng"
+    },
+    {
+      "id": "photopea-pack",
+      "name": "Photopea",
+      "description": "在线 PS，能打开 PSD",
+      "url": "https://www.photopea.com/",
+      "color": "#E46A6A",
+      "partition": "pack-image-photopea"
+    },
+    {
+      "id": "removebg",
+      "name": "remove.bg",
+      "description": "一键去背景，适合商品图和头像",
+      "url": "https://www.remove.bg/",
+      "color": "#5B8DEF",
+      "partition": "pack-image-removebg"
+    },
+    {
+      "id": "squoosh",
+      "name": "Squoosh",
+      "description": "Google 的图片压缩与格式转换",
+      "url": "https://squoosh.app/",
+      "color": "#F4B740",
+      "partition": "pack-image-squoosh"
+    }
+  ]
+}

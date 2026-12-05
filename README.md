@@ -4,7 +4,7 @@
 
 ![小壳工作台](docs/home-0.4.0.png)
 
-[下载 0.4.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell)
+[下载 0.4.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的 Windows 桌面容器：**首页是工具工作台，点开就是标签页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里，共用一个程序、一个托盘图标、一套窗口记忆，而每个在线工具各自保留登录状态与缓存。
 
@@ -63,6 +63,8 @@ pwsh -File .\build.ps1
 `tools.json` 仍在，适合批量导入、版本管理和脚本生成。改完在托盘菜单点「重新加载工具列表」即可，不需要重启；之后在界面里的增删改会写进本机工具库。
 
 注意：本机工具库一旦存在，就以它为准。想重新用 exe 旁边的 `tools.json` 接管，先删除 `%LOCALAPPDATA%\TinyShell\apps\<name>\tools.json`，或用 `--tools` 指定另一份列表。
+
+想直接换一套卡片，可以先用 [工具包示例](examples/tool-packs/) 里的 `office.json`、`image.json`、`dev.json` 试一下。
 
 ```json
 {

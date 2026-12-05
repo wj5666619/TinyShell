@@ -1,0 +1,36 @@
+{
+  "tools": [
+    {
+      "id": "tencent-docs",
+      "name": "腾讯文档",
+      "description": "在线文档、表格、收集表",
+      "url": "https://docs.qq.com/",
+      "color": "#4F9BFF",
+      "partition": "pack-office-tencent"
+    },
+    {
+      "id": "feishu-docs",
+      "name": "飞书文档",
+      "description": "协作文档、知识库与多维表格",
+      "url": "https://www.feishu.cn/product/docs",
+      "color": "#3370FF",
+      "partition": "pack-office-feishu"
+    },
+    {
+      "id": "processon",
+      "name": "ProcessOn",
+      "description": "流程图、思维导图、原型图",
+      "url": "https://www.processon.com/",
+      "color": "#6C8CFF",
+      "partition": "pack-office-processon"
+    },
+    {
+      "id": "mubu",
+      "name": "幕布",
+      "description": "大纲笔记，一键转思维导图",
+      "url": "https://mubu.com/",
+      "color": "#7B61FF",
+      "partition": "pack-office-mubu"
+    }
+  ]
+}
