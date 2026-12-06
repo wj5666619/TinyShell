@@ -1,18 +1,18 @@
 {
   "schema": 3,
-  "version": "1.0.1",
-  "updatedAt": "2026-12-06T10:02:59Z",
-  "notes": "Windows 1.0.1 发布；其他平台按 platforms 中的独立版本更新。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
-  "sha256": "e1f2c5fc99e59a8795a6ac70dbd55a5cf2a250110d735f15734b5e9fc84d7eaf",
-  "size": 1204224,
+  "version": "1.1.0",
+  "updatedAt": "2026-12-06T10:15:16Z",
+  "notes": "Windows 1.1.0 发布；其他平台按 platforms 中的独立版本更新。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.1.0/TinyShell-1.1.0.exe",
+  "sha256": "eadf4d137a650454a6e3c84c02b6e6716098b65de0561ad11c95c5150b4261b3",
+  "size": 1212928,
   "platforms": {
     "windows-x64": {
-      "version": "1.0.1",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
-      "sha256": "e1f2c5fc99e59a8795a6ac70dbd55a5cf2a250110d735f15734b5e9fc84d7eaf",
-      "size": 1204224,
-      "notes": "Windows 1.0.1：修复无参数时更新助手替换失败；保留全部 1.0 功能。"
+      "version": "1.1.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.1.0/TinyShell-1.1.0.exe",
+      "sha256": "eadf4d137a650454a6e3c84c02b6e6716098b65de0561ad11c95c5150b4261b3",
+      "size": 1212928,
+      "notes": "Windows 1.1.0：多标签、工具快捷键、退出恢复标签、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
     },
     "android-arm64": {
       "version": "0.6.2",
