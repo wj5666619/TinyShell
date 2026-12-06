@@ -70,7 +70,18 @@
 3. 优先使用 GitHub 资产摘要，没有摘要时下载后本地算 SHA-256；
 4. 写出顶层兼容字段和 `platforms`。
 
-发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.4、Android 0.6.4、桌面 0.7.2，各平台独立比较版本。
+发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.5、Android 0.6.4、桌面 0.7.2，各平台独立比较版本。
+
+## 发布后刷新 jsDelivr
+
+Windows 1.4.5 起，Pages 主源失败时会尝试 jsDelivr。jsDelivr 的 `@main` 分支解析有缓存，发布新清单后需要主动刷新一次：
+
+```powershell
+Invoke-RestMethod 'https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest.json'
+```
+
+返回 `status: finished` 后，再请求 `https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/latest.json` 确认版本号已更新。未刷新时，镜像可能仍返回上一版清单，导致只读镜像的客户端看不到新版本。
+
 
 ## 各客户端接入顺序
 
