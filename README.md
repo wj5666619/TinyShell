@@ -4,7 +4,7 @@
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.4](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.4) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.4](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.4) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.4 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 

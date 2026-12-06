@@ -1,0 +1,196 @@
+# 同类开源项目对比
+
+> 数据截至 2026-12-06。Star 数取自 GitHub API；功能优先依据各项目 README、官网和实际发布物。对比范围是「把网页变成桌面/移动应用」和「多服务工作台」，不把 Electron、Tauri 这类底层框架本身算作同类产品。
+
+## 先说结论
+
+| 你的需求 | 更合适的选择 |
+| --- | --- |
+| 只把一个网站变成独立的桌面窗口，越小越好 | Pake |
+| 想要图形界面、云端打包，同时出桌面和手机安装包 | PakePlus |
+| 在 Linux 上用系统已有浏览器做零体积网页应用 | WebApp Manager |
+| 把消息、邮箱、待办等服务收进一个工作台 | Ferdium |
+| 多个网页工具 + 本地 HTML 页面 + 独立登录态 + 配置同步 | TinyShell |
+| 想研究老式 Electron 打包参数 | Nativefier，但只建议作为历史参考 |
+
+## 对比矩阵
+
+| 项目 | 产品形态 | 运行时 | 平台 | 典型体积 | 多工具工作台 | 本地 HTML | 配置同步 | 移动端 | 维护状态 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 1.22 MB；Android APK 2.61 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
+| **Pake** | 单站点打包 CLI | 系统 WebView（Tauri） | macOS、Windows、Linux | 通常小于 10 MB | 否 | 支持本地静态构建 | 无 | 无 | 活跃，社区大 |
+| **PakePlus** | 单站点打包 GUI | Tauri 2 + 原生移动壳 | 桌面三平台 + Android/iOS | 声称小于 5 MB | 否 | 支持静态 dist | 无 | Android、iOS | 活跃 |
+| **Nativefier** | 单站点打包 CLI | Electron / Chromium | macOS、Windows、Linux | 常见 100 MB 以上 | 否 | 非主要场景 | 无 | 无 | 2023-09 归档 |
+| **WebApp Manager** | 单站点启动器 | 系统已安装的浏览器 | Linux | 接近 0，不含浏览器 | 否 | 否 | 无 | 无 | 活跃，Linux Mint 维护 |
+| **Ferdium** | 服务聚合工作台 | Electron / Chromium | macOS、Windows、Linux | Electron 级，通常上百 MB | 是，按服务组织 | 否 | 官方云或自托管 | 无原生移动端 | 活跃 |
+| **Rambox CE** | 服务聚合工作台 | Electron / Chromium | macOS、Windows、Linux | Electron 级 | 是 | 否 | 云同步 | 无 | 2022-04 归档 |
+
+## Pake
+
+**优点**
+
+- 极轻：复用系统 WebView，不捆绑 Chromium，安装包通常不到 10 MB。
+- 一条命令产出 macOS、Windows、Linux 安装包，也支持 GitHub Actions 云端构建。
+- 定制项实用：图标、窗口、全局快捷键、沉浸式标题栏、拖拽、CSS/JS 注入、去广告、代理、多窗口。
+- 既能打包在线 URL，也能打包本地 HTML 或静态目录；CLI 免费，图形版是付费产品，提供现成站点配方和一键更新。
+- 社区规模大，活跃度高，GPL-3.0 带有「输出例外」，用 Pake 生成的应用可以自由分发。
+
+**不足**
+
+- 一个网站一个应用，没有多工具工作台，也没有统一的工具库和配置同步。
+- 单个应用只有一个会话；同一服务要同时登两个账号，通常得做两个应用。
+- 浏览器扩展不会跟着走；macOS/Linux 用 WebKit，和 Chromium 偶有渲染差异。
+- 打包在线 URL 时没有离线缓存；断网就打不开，除非改成本地静态构建。
+- 本地从源码打包需要 Node.js 和 Rust；Google 等登录方也可能拒绝内嵌 WebView 的 OAuth。
+
+**对 TinyShell 的参照**：Pake 把「单站点、极小、跨平台」做到了很高完成度；TinyShell 没必要在这一层重复竞争，价值应放在工作台、独立会话和跨端配置同步上。
+
+## PakePlus
+
+**优点**
+
+- 图形界面，不用本地装 Rust/Node，云端 GitHub Actions 打包，适合不想碰命令行的人。
+- 同一套配置能出桌面三平台和 Android/iOS，覆盖比 Pake 更广。
+- 支持静态 dist、本地打包、JS 注入和系统级 API 调用，做内部工具或轻客户端很方便。
+- 体积控制得很好，官方口径是生成应用小于 5 MB。
+- 中文界面和中文应用名支持较完整，对国内用户友好。
+
+**不足**
+
+- 仍然是一个网站一个应用，没有多工具工作台、统一卡片库或配置同步。
+- 官方明确说明打包工具不做签名，生成应用只建议个人使用，不适合直接商用分发。
+- 云端构建依赖 GitHub Token、Actions 和模板仓库；GitHub 不可用或被限流时，打包链路会受影响。
+- iOS 最终安装仍要 Apple 证书和描述文件，工具本身不能替代签名流程。
+- 仓库虽标 MIT，但 README 已说明因滥用问题「前端代码不再开源」，并把产物限定为个人使用；把它当作完全开源方案前需要确认当前源码范围。
+
+**对 TinyShell 的参照**：PakePlus 证明了「GUI + 云打包 + 桌面/手机一起出」的需求真实存在；TinyShell 已经用自己的原生壳覆盖同类场景，但发布工程（签名、iOS 安装包）仍是短板。
+
+## Nativefier
+
+**优点**
+
+- 老牌、成熟，MIT 许可证，参数非常全：图标、名称、User-Agent、JS/CSS 注入、托盘、内部/外部链接规则等。
+- 一条命令把任意网页包成 Electron 应用，macOS、Windows、Linux 都能出。
+- 有 Docker 镜像，跨平台构建和 CI 集成曾经很方便。
+- 大量项目用过，遇到问题时历史资料多。
+
+**不足**
+
+- 仓库自 2023-09 起归档，README 明确写「unmaintained」，不再跟进 Electron/Chromium 安全更新。
+- 每个应用都捆绑完整 Chromium，体积常见 100 MB 以上，内存占用也高。
+- 生成的应用停留在打包时的 Electron 版本，浏览器漏洞不会自动修复。
+- 一个网站一个应用，没有工作台、同步、移动端或统一更新链路。
+- 本地构建依赖 Node.js；在非 Windows 平台构建 Windows 包还要 Wine。
+
+**对 TinyShell 的参照**：Nativefier 是「不要重复造 Electron 壳」的反面教材；TinyShell 用系统 WebView 和原生壳，体积和维护成本都更低。
+
+## WebApp Manager
+
+**优点**
+
+- 几乎不增加安装体积，直接复用系统里已装的 Firefox、Chromium、Chrome 或 Vivaldi。
+- 每个网页应用可以选独立浏览器 profile，登录态互不干扰。
+- 自动抓取图标、选择分类、生成应用菜单入口，使用路径非常短。
+- Linux Mint 维护，GPL-3.0，和桌面环境结合自然。
+- 没有自带浏览器引擎，启动和内存表现接近「另开一个浏览器窗口」。
+
+**不足**
+
+- 只支持 Linux，没有 Windows、macOS 或移动端。
+- 依赖用户已安装的浏览器；浏览器升级、配置损坏会直接影响应用。
+- 没有多工具工作台、配置同步、自动更新或单文件导出。
+- 只适合网页 URL，不是本地 HTML 工作台。
+- 不同浏览器对「独立窗口」的支持不一致，行为会随浏览器变化。
+
+**对 TinyShell 的参照**：WebApp Manager 是「零体积」的极限方案，但它把运行时完全交给浏览器；TinyShell 选择自带壳，换来了跨平台和可控的会话隔离。
+
+## Ferdium
+
+**优点**
+
+- 一个窗口聚合大量消息、邮箱和生产力服务，支持工作区、多个账号、未读角标、勿扰和 Todo。
+- 支持自定义服务，找不到现成 recipe 也能自己加 URL。
+- 可以匿名使用，也可以官方云同步或自托管 Ferdium Server。
+- 服务 hibernation 能降低长期开着多个服务时的资源占用。
+- Apache-2.0，社区活跃，桌面三平台都有包。
+
+**不足**
+
+- Electron 架构，安装包和内存占用都明显高于系统 WebView 方案。
+- 产品定位偏消息/邮箱聚合，不是通用网页工具工作台；本地 HTML、单页 EXE、卡片快捷方式不是它的能力。
+- 没有原生移动端，手机端仍需各服务自己的 App。
+- 服务兼容性依赖 recipe 和 User-Agent，个别站点会显示异常。
+- 多服务长期开启时，资源开销仍然存在，hibernation 只是缓解。
+
+**对 TinyShell 的参照**：Ferdium 证明了「工作台 + 多账号 + 同步」的产品价值，但也说明 Electron 聚合方案的体积代价；TinyShell 的卡片模型更轻，但服务深度和生态远不如 Ferdium。
+
+## Rambox Community Edition
+
+**优点**
+
+- 早期最知名的开源多服务 workspace 之一，工作区、多账号、扩展、Focus Mode 等概念完整。
+- GPL-3.0，社区曾积累大量用户和文档。
+- 对理解「把多个 Web 服务收进一个桌面窗口」的产品结构有参考价值。
+
+**不足**
+
+- 仓库 2022-04 归档，已停止维护；继续使用会积累 Electron 和浏览器安全风险。
+- Electron 体积和内存开销大。
+- 商业版转向闭源/付费，社区版没有后续更新。
+- 没有本地 HTML 工作台、单页 EXE 或跨端统一更新。
+
+**对 TinyShell 的参照**：Rambox CE 说明「工作台」不是新概念，难的是长期维护、跨端一致和更新安全；这正好是 TinyShell 需要持续补的工程能力。
+
+## TinyShell 自身
+
+**优势**
+
+- 一个窗口管理多张工具卡，在线网站和本地 HTML 页面可以混排，不需要在浏览器标签里翻找。
+- 每个工具独立 WebView2 profile / Android partition，登录态、Cookie、缓存互不串。
+- Windows exe 约 1.22 MB，Android APK 约 2.61 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
+- 单工具桌面快捷方式、单页 EXE 导出、WebDAV 配置同步、托盘/全局热键/开机启动，都是围绕「常用工具」做的。
+- 更新清单带版本、大小和 SHA-256，下载后校验再安装；Windows 1.4.4 起补了 TLS 1.2。
+- Windows、Android、iOS 三端都有自己的原生壳，macOS/Linux 用 Tauri 接入，不依赖一套 Electron 打天下。
+
+**不足**
+
+- 社区规模小，基本是单维护者项目，bus factor 明显低于 Pake、Ferdium。
+- Windows 发布 exe 目前没有 Authenticode 签名，SmartScreen 可能提示未知发布者。
+- iOS 只有 Simulator 构建，没有 `.ipa`、TestFlight 或 App Store 包；仓库也没有 Apple 开发者证书和描述文件。
+- Android 受 WebView 单数据目录限制，一次只能打开一个工具页，没有桌面版的多标签。
+- macOS/Linux 的 Tauri 0.7.2 与 Windows 1.4.4 不是完全同权，部分桌面能力仍以 Windows 为主。
+- 更新默认依赖 GitHub Pages 单一地址；网络或 DNS 异常时，检查更新会失败（1.4.4 已修 TLS，但没有多源回退）。
+- 没有浏览器扩展生态、没有应用目录/配方市场、没有国际化、没有崩溃上报；工具库仍以手动添加为主。
+
+**边界**
+
+TinyShell 不适合「只想要一个网站、一个独立窗口」的极简需求，那种场景 Pake 更直接；它也不适合需要代码签名、商用分发和完整售后的团队。它的位置是「个人或小团队的常用网页工具工作台」。
+
+## 选型建议
+
+1. **单站点、桌面、极致小体积**：选 Pake。CLI 免费，功能成熟，社区大。
+2. **单站点、要 GUI、要手机包**：选 PakePlus，但接受「不签名、个人使用」的限制。
+3. **Linux、零安装体积、用现有浏览器**：选 WebApp Manager。
+4. **消息/邮箱/待办聚合**：选 Ferdium；Rambox CE 已归档，不建议新装。
+5. **多工具卡片、本地页面、独立会话、WebDAV 同步、Windows/Android/iOS**：TinyShell 是目前少数同时覆盖这些点的开源方案。
+6. **需要商用签名和正式分发**：以上项目都不直接解决，应该走 Tauri/Electron 自建并配 Windows Authenticode、Apple Developer 和 Google Play 签名。
+
+## 对 TinyShell 的维护建议
+
+按现有产品策略，以下只作为维护、发布和兼容性工作，不作为新增功能承诺：
+
+- 补 Windows Authenticode 签名和 iOS `.ipa`/TestFlight 流水线，降低「未知发布者」和「只有模拟器包」带来的信任成本。
+- 更新源增加 GitHub Release API 或镜像回退，保留 Pages 主源，避免单点 DNS/网络故障。
+- 建立兼容矩阵：WebView2 版本、Android OEM 启动器遮罩、iOS 系统版本、Tauri 桌面三平台各跑一遍冒烟。
+- 定期跟进 Tauri、WebView2、Android SDK/Kotlin 和依赖库的安全更新；清单签名与 SHA-256 校验继续保持。
+- 补可复现构建说明、发布 runbook、issue 模板和故障排查文档，降低单维护者风险。
+
+## 参考
+
+- [Pake GitHub](https://github.com/tw93/Pake) · [Pake 官方说明](https://pake.run/zh)
+- [PakePlus GitHub](https://github.com/Sjj1024/PakePlus) · [PakePlus 文档](https://sjj1024.github.io/PakePlus/zh/guide/)
+- [Nativefier GitHub（已归档）](https://github.com/nativefier/nativefier)
+- [WebApp Manager GitHub](https://github.com/linuxmint/webapp-manager)
+- [Ferdium GitHub](https://github.com/ferdium/ferdium-app) · [Ferdium 官网](https://ferdium.org/)
+- [Rambox Community Edition（已归档）](https://github.com/ramboxapp/community-edition)
+- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 1.4.4 校验](windows-1.4.4-verification.md) · [Android 0.6.4 校验](android-0.6.4-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)

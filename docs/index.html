@@ -335,6 +335,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     </a>
     <nav class="links" aria-label="主导航">
       <a href="#why">为什么</a>
+      <a href="#compare">对比</a>
       <a href="#features">能力</a>
       <a href="#android">Android</a>
       <a href="#ios">iOS 0.8</a>
@@ -433,6 +434,54 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，实测记录见 <a href="windows-1.4.4-verification.md" style="color:#6ee7d8">Windows 1.4.4 校验</a>。</p>
       </article>
     </div>
+  </section>
+
+  <section class="section" id="compare">
+    <div class="section-head">
+      <div>
+        <span class="kicker">OPEN SOURCE LANDSCAPE</span>
+        <h2>同类项目，<br>各自解决了什么。</h2>
+      </div>
+      <p>把网页变成应用不是一条路。有人做单站点极简外壳，有人做服务聚合工作台；小壳选的是「多工具卡片 + 独立会话 + 本地页面 + 跨端配置同步」。优点和不足都摊开写。</p>
+    </div>
+    <div class="bento">
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">PAKE / PAKEPLUS</span></div>
+        <h3>单站点，极小</h3>
+        <p>一条命令或一个界面把任意网站包成独立应用，复用系统 WebView，体积通常不到 10 MB；PakePlus 还能同时出桌面和手机包。</p>
+        <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7">不足：一个网站一个应用，没有多工具工作台、统一卡片库或配置同步；PakePlus 不签名，产物仅建议个人使用。</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 8h10M7 12h6" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">NATIVEFIER / RAMBOX CE</span></div>
+        <h3>老牌 Electron 方案</h3>
+        <p>Nativefier 参数全、资料多；Rambox CE 曾把多服务 workspace 做得很完整，两者都影响过一批同类产品。</p>
+        <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7">不足：Nativefier 2023 年归档，Rambox CE 2022 年归档；Electron 体积大，且不再跟进浏览器安全更新。</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">WEBAPP MANAGER</span></div>
+        <h3>Linux 零体积</h3>
+        <p>直接复用系统里已装的 Firefox / Chromium，生成独立 profile 的网页应用；安装体积接近零，和 Linux Mint 桌面结合自然。</p>
+        <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7">不足：只支持 Linux；依赖浏览器本身，没有工作台、同步、移动端或单文件导出。</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">FERDIUM</span></div>
+        <h3>服务聚合工作台</h3>
+        <p>把消息、邮箱、待办收进一个窗口，支持工作区、多账号、未读角标、勿扰、服务休眠和云/自托管同步，生态成熟。</p>
+        <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7">不足：Electron 架构较重；定位偏消息/邮箱，不是通用网页工具工作台，也没有原生移动端。</p>
+      </article>
+      <article class="bcard wide">
+        <div class="bcard-inner">
+          <div>
+            <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">TINYSHELL</span></div>
+            <h3>一个工作台，不是一堆单站点应用</h3>
+            <p>多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，Windows / Android / iOS 都有自己的原生壳。Windows exe 约 1.22 MB，Android APK 约 2.61 MB。</p>
+            <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7">不足：社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 一次只能开一个工具页；更新默认依赖 GitHub Pages 单源。</p>
+          </div>
+          <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名、IPA、更新回退仍是短板<br><b>许可证</b> MIT</div>
+        </div>
+      </article>
+    </div>
+    <p style="margin:18px 0 0"><a href="comparison.md" style="color:#6ee7d8;font-size:13px">完整对比：Pake、PakePlus、Nativefier、WebApp Manager、Ferdium、Rambox CE →</a></p>
   </section>
 
   <section class="section" id="features">
