@@ -29,6 +29,8 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.22 MB)
 - **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
 - **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、退出恢复标签、深色标题栏。
 
+![内置工具图标](docs/tool-icons.png)
+
 ![本地页面：便签](docs/tool-notes.png)
 
 ## 快速开始
@@ -52,6 +54,8 @@ Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView
 - **安装**：从 [0.6.3 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.3-android) 下载 `TinyShell-0.6.3.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
+
+<img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
@@ -226,8 +230,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.4.1",
-  "url": "https://example.com/tinyshell/TinyShell-1.4.1.exe",
+  "version": "1.4.2",
+  "url": "https://example.com/tinyshell/TinyShell-1.4.2.exe",
   "sha256": "64 位小写十六进制",
   "size": 1203712,
   "notes": "本次更新说明"
@@ -239,15 +243,15 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.4.1",
+  "version": "1.4.2",
   "platforms": {
     "windows-x64": {
-      "version": "1.4.1",
-      "url": "https://example.com/tinyshell/TinyShell-1.4.1.exe",
+      "version": "1.4.2",
+      "url": "https://example.com/tinyshell/TinyShell-1.4.2.exe",
       "sha256": "64 位小写十六进制",
       "size": 1203712
     },
-    "android-arm64": { "version": "0.6.2", "url": "https://…apk", "sha256": "…", "size": 2392070 }
+    "android-arm64": { "version": "0.6.3", "url": "https://…apk", "sha256": "…", "size": 2733548 }
   }
 }
 ```
@@ -369,7 +373,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
 - [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0：Windows 稳定版 1.4.1 + 多平台统一更新清单
+- [x] 1.0：Windows 稳定版 1.4.2 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签
 - [x] 1.2：卡片拖动排序与置顶
 - [x] 1.3：`TinyShell.exe pack` 命令行单页 EXE

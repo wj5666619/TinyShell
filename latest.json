@@ -1,18 +1,18 @@
 {
   "schema": 3,
-  "version": "1.4.1",
-  "updatedAt": "2026-12-06T11:05:00Z",
-  "notes": "Windows 1.4.1 发布；其他平台按 platforms 中的独立版本更新。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.1/TinyShell-1.4.1.exe",
-  "sha256": "6a6aba9f816a34dfb1723ccd615cc2aeb7c7e5d91ebc38a2f08a4c370343c255",
-  "size": 1227776,
+  "version": "1.4.2",
+  "updatedAt": "2026-12-06T11:52:50Z",
+  "notes": "Windows 1.4.2 与 Android 0.6.3：补齐 6 张工具卡片图标和安卓启动图标。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
+  "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+  "size": 1284608,
   "platforms": {
     "android-arm64": {
-      "version": "0.6.2",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.2-android/TinyShell-0.6.2.apk",
-      "sha256": "3dfd13b568d14c8cc411529574b51e9def9555d7a21ffc233de6b48f5b39d81b",
-      "size": 2392070,
-      "notes": "Android 0.6.2：应用内更新，读取统一清单并校验 APK"
+      "version": "0.6.3",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.3-android/TinyShell-0.6.3.apk",
+      "sha256": "cfed3e0545782cbf626573b6c3be51fc4b89d9cd2b6afe3e9fece72f01f2617b",
+      "size": 2733548,
+      "notes": "Android 0.6.3：6 张内置卡片彩色图标，启动图标改为自适应图标，旧工具库按 id 自动补图标。"
     },
     "macos-x64": {
       "version": "0.7.2",
@@ -36,11 +36,11 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.1",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.1/TinyShell-1.4.1.exe",
-      "sha256": "6a6aba9f816a34dfb1723ccd615cc2aeb7c7e5d91ebc38a2f08a4c370343c255",
-      "size": 1227776,
-      "notes": "Windows 1.4.1：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、离线整包、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+      "version": "1.4.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
+      "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+      "size": 1284608,
+      "notes": "Windows 1.4.2：6 张内置卡片彩色图标，旧工具库按 id 自动补图标；多标签、命令行 pack、离线整包、独立会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
     }
   }
 }
