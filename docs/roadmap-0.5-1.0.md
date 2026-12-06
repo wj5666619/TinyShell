@@ -1,0 +1,251 @@
+# 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
+
+> 状态：提案，待确认。本文只定义范围、架构和验收标准，不代表这些能力已经实现。
+
+## 先说结论
+
+这三个目标不能塞进同一个 0.5 版本：
+
+- **跨平台**是客户端架构问题，Windows 的 WinForms + WebView2 不能直接搬到 Android / iOS。
+- **配置同步**是数据模型和冲突合并问题，必须先定义“同步什么、不同步什么”。
+- **网页转 EXE**是 Windows 构建器问题，可以独立于跨平台先做。
+
+建议按下面的顺序落地，先统一数据层，再统一界面：
+
+| 版本 | 范围 | 目标 |
+| --- | --- | --- |
+| 0.5.0 | Windows | 配置同步 + 单页 EXE 导出 |
+| 0.6.0 | Android | 共享工具库、手机 WebView、同步 |
+| 0.7.0 | macOS / Linux | 独立桌面壳，复用同步协议 |
+| 0.8.0 | iOS | TestFlight 版本，按 App Store 规则收敛 |
+| 1.0.0 | 全平台 | 统一更新清单、统一发布流程、稳定同步 |
+
+不推荐一上来把 Windows 壳重写成 Tauri 2 全平台。那会同时改动窗口、标签、WebView、托盘、更新器和安装包，回归面太大。更稳的做法是：**保留 Windows 壳，新增移动端和 macOS/Linux 壳，共用一套 `tools.json` / `sync.json` 协议**。
+
+## 平台矩阵
+
+| 能力 | Windows | Android | macOS / Linux | iOS |
+| --- | --- | --- | --- | --- |
+| 工具卡片工作台 | 已有 | 新增 | 新增 | 新增 |
+| 多标签 WebView | 已有 | 新增 | 新增 | 新增 |
+| 每工具独立会话 | WebView2 profile | Android WebView 独立 Cookie 管理 | 系统 WebView 分区 | WKWebView 数据存储 |
+| 配置同步 | 0.5 | 0.6 | 0.7 | 0.8 |
+| 导出单页 EXE | 0.5 | 不支持 | 不支持 | 不支持 |
+| 自动更新 | 已有，扩展多平台清单 | APK 下载/跳转 | 应用内下载 | App Store |
+| 桌面快捷方式 | 已有 | 无 | 可做 | 无 |
+
+移动端不能承诺“和桌面共用登录态”。Cookie、证书、WebView 实现都不同，能同步的是**工具定义和设置**，不是登录会话。
+
+## 一、配置同步
+
+### 同步什么
+
+同步包只放可迁移数据：
+
+- 工具卡片：名称、说明、URL / 相对路径、颜色、图标、分组、排序。
+- 应用设置：主题、启动页、更新通道、是否自动检查更新。
+- 工具包引用：只存来源和版本，不重复存大文件。
+- 图标：小于 64 KB 的图标转成 data URL；大图标存独立资源。
+
+不同步：
+
+- WebView Cookie、登录态、缓存、`localStorage`。
+- 窗口位置、窗口大小、最近标签、托盘状态。
+- 本机绝对路径、桌面快捷方式、WebView profile 目录。
+- 更新包和日志。
+
+### 同步包格式
+
+```json
+{
+  "schema": 2,
+  "deviceId": "win-9f2c",
+  "updatedAt": "2026-12-06T10:00:00Z",
+  "tools": [
+    {
+      "id": "mermaid",
+      "updatedAt": "2026-12-06T09:58:00Z",
+      "deleted": false,
+      "name": "Mermaid 图表",
+      "kind": "online",
+      "location": "https://mermaid.live/",
+      "locations": {
+        "windows": "https://mermaid.live/",
+        "android": "https://mermaid.live/"
+      },
+      "color": "#3FB6C8",
+      "order": 7
+    }
+  ],
+  "settings": {
+    "theme": "matte-dark",
+    "autoUpdate": true
+  }
+}
+```
+
+### 冲突规则
+
+- 以工具为最小单位合并，不整包覆盖。
+- 每张卡带 `updatedAt`，同一 id 取更新时间较新的版本。
+- 删除写 `deleted: true` 墓碑，保留 30 天，避免另一台设备把旧卡同步回来。
+- 先写本地 `.tmp`，成功后再替换；同步前保留一份 `sync-backup.json`。
+- 服务端返回 `412 Precondition Failed` 时，重新拉取、合并、再提交，最多重试 2 次。
+
+### 后端优先级
+
+1. **WebDAV（推荐）**：坚果云、Nextcloud、群晖等。用户自带存储，跨平台稳定。
+2. **GitHub Gist**：上手快，但需要 token，国内网络可能不稳。
+3. **自建 TinyShell 同步服务**：账号、审计、冲突都可控，但需要服务器和运维。
+4. **本地加密导入导出**：不做云同步时的兜底。
+
+0.5 先做 WebDAV + 本地导出。凭据放 Windows 凭据管理器，不进 `tools.json`；同步包可选 AES-GCM 加密，密码不落盘。
+
+### 0.5 验收
+
+- 两台 Windows 设备用同一 WebDAV 目录，5 秒内看到对方新增的卡片。
+- 同时修改同一张卡，不丢数据，冲突按 `updatedAt` 解决。
+- 删除卡片后另一台设备不会把它复活。
+- 断网、401、412、磁盘只读都有明确提示，旧配置不丢。
+- 同步包中搜不到 Cookie、密码、窗口坐标。
+
+## 二、网页转单页 EXE
+
+### 两种产物，不要混在一起
+
+**A. 在线网页外壳 EXE**
+
+- 输入一个 http/https URL，生成一个独立 exe。
+- 运行时用 WebView2 打开该 URL，窗口标题、图标、初始尺寸可配置。
+- 体积约 1–2 MB，但目标机器需要 WebView2 运行时。
+- 适合公司后台、内部工具、单页应用入口。
+
+**B. 离线网页整包 EXE**
+
+- 把 HTML、JS、CSS、图片打成 zip，嵌进 exe。
+- 用 WebView2 的虚拟主机映射读取，断网可用。
+- 体积 = 网页素材 + 外壳；大图和大视频会让 exe 迅速变大。
+- 只适合静态页面、文档、简单工具；依赖后端 API 的网站离线打不开。
+
+不建议把“生成安装包”叫成“网页转 EXE”。安装包是安装器，不是单文件应用。
+
+### 实现方式
+
+0.5 先做在线外壳，采用**通用宿主 + 追加配置**，避免每张卡都调用编译器：
+
+1. 仓库提供一个预编译的 `TinyShell.Single.exe` 宿主。
+2. 导出时生成 `payload.json`，追加到宿主末尾，并写入固定 footer（magic + 长度 + SHA-256）。
+3. 宿主启动时读自己的尾部，校验后加载 URL、标题、图标、窗口尺寸。
+4. 输出 `xxx.exe` 和 `xxx.exe.sha256`；图标和标题先支持自定义，资源替换失败就退回默认图标。
+5. 离线整包放到 0.6/0.7，用同一套 footer，只是 payload 里多一个 zip。
+
+### 安全边界
+
+- 只允许 http/https；拒绝 `file:`、`javascript:`、`data:` 和自定义协议。
+- 导出前让用户确认“这是我有权打包的页面”，并显示“未签名 exe，首次运行可能触发 SmartScreen”。
+- 不把 Cookie、登录态、WebView profile 打进 exe。
+- 不在 exe 里内置自动更新；单页 EXE 是静态入口。
+- 后续如要公开分发，必须做 Authenticode 签名；没有签名就明确标注。
+
+### 0.5 验收
+
+- 输入一个 URL，10 秒内生成可双击运行的 exe。
+- 目标机器没有 WebView2 时给出下载提示，不白屏。
+- 生成的 exe 不包含源机器的 Cookie、用户名、路径。
+- 修改标题/图标/窗口尺寸后重新导出，旧文件不被覆盖。
+- 输出 SHA-256；文件被改动一位，宿主拒绝启动。
+
+## 三、跨平台客户端
+
+### Android（0.6）
+
+- Kotlin + Android WebView，不引入 React Native / Flutter，保持体积。
+- 首页复用卡片式信息架构，但按手机宽度改单列。
+- 每个工具独立 Cookie 管理；`partition` 映射为 WebView 数据目录。
+- 只读/编辑工具库，支持 WebDAV 同步；不支持导出 EXE。
+- 处理返回键、后台冻结、下载文件、外部浏览器跳转。
+
+### macOS / Linux（0.7）
+
+- 优先 Tauri 2（Rust + 系统 WebView），或 Avalonia + WebView；二选一在 0.6 结束前做技术验证。
+- 复用首页 HTML/CSS 和 `bridge` 协议，减少 UI 重写。
+- 托盘、全局热键、单实例、窗口记忆按平台重做。
+- 更新包按 `macos-arm64` / `macos-x64` / `linux-x64` 分资产。
+
+### iOS（0.8）
+
+- SwiftUI + WKWebView；App Store 审核对“网页聚合器”较敏感，需要准备审核说明。
+- 只同步工具定义，不承诺共享登录态。
+- 不做 EXE 导出，不做任意代码执行。
+- 先 TestFlight，再决定是否公开上架。
+
+## 四、更新清单升级
+
+当前 `latest.json` 只有单文件 `url`。多平台后改成：
+
+```json
+{
+  "version": "0.5.0",
+  "notes": "配置同步与单页 EXE",
+  "platforms": {
+    "windows-x64": {
+      "url": "https://.../TinyShell-0.5.0.exe",
+      "sha256": "...",
+      "size": 1234567
+    },
+    "android-arm64": {
+      "url": "https://.../TinyShell-0.5.0.apk",
+      "sha256": "...",
+      "size": 2345678
+    },
+    "macos-arm64": {
+      "url": "https://.../TinyShell-0.5.0.dmg",
+      "sha256": "...",
+      "size": 3456789
+    }
+  }
+}
+```
+
+- Windows 客户端优先读 `platforms.windows-x64`，读不到时回退旧 `url`。
+- 每个资产独立 SHA-256 和大小；清单本身仍不签名，信任边界写进 `SECURITY.md`。
+- Release workflow 改为矩阵构建；先跑 Windows，Android/macOS 逐个接入，避免一次全红。
+
+## 五、版本与优先级
+
+### 0.5.0（Windows，建议先做）
+
+1. `SyncService`：WebDAV、ETag、合并、墓碑、备份。
+2. 同步设置页：地址、账号、远程目录、立即同步、冲突提示。
+3. `SingleExeExporter`：在线外壳、payload footer、SHA-256、图标/标题。
+4. 单元测试：合并、删除、412、断网、损坏 payload。
+5. 文档：同步格式、EXE 导出边界、安全说明。
+
+### 0.6.0（Android）
+
+1. 工具库读取与同步。
+2. WebView 标签/卡片。
+3. 手机端设置与冲突提示。
+4. 不碰 EXE 导出。
+
+### 0.7.0 / 0.8.0
+
+1. macOS/Linux 壳。
+2. iOS TestFlight。
+3. 多平台更新清单与发布流水线。
+
+## 六、明确不做
+
+- 不把 WebView Cookie 同步到其他设备。
+- 不承诺所有网站都能离线打包。
+- 不在 Android/iOS 上生成 Windows EXE。
+- 不在没有代码签名的情况下宣称“安全无毒”。
+- 不为跨平台把现有 Windows 0.4.0 直接推倒重来。
+
+## 七、需要确认的三件事
+
+1. 平台顺序：`Windows + Android 先落地`，还是三桌面 + 双移动一次全上。
+2. 同步后端：WebDAV、GitHub Gist、自建服务，先选一个主路径。
+3. EXE 形态：先在线外壳，还是在线 + 离线整包一起做。
+
+默认建议：**0.5 先做 WebDAV 同步 + 在线单页 EXE；0.6 做 Android；macOS/Linux/iOS 后置。**
