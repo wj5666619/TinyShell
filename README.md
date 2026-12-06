@@ -59,11 +59,15 @@ Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView
 
 <img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
 
+Android 15 模拟器实际界面：6 张卡片图标正常渲染，页脚「检查更新」返回 `已是最新版本 v0.6.4`。
+
+<img src="docs/android-0.6.4-home.png" width="180" alt="Android 0.6.4 应用首页"> <img src="docs/android-0.6.4-update-check.png" width="180" alt="Android 检查更新结果">
+
 Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher，其余三种用 Lawnchair 15 的 Icon shape 设置。
 
 ![小壳图标在圆形、圆角方形、方形和 Squircle 遮罩下的实际截图](docs/android-icon-masks-actual.png)
 
-四格均为实际截图。安装包签名、zipalign、资源映射与图标哈希的检查结果见 [Android 0.6.4 校验](docs/android-0.6.4-verification.md)。
+四格均为实际截图。应用首页、更新检查、安装包签名、zipalign、资源映射与图标哈希的检查结果见 [Android 0.6.4 校验](docs/android-0.6.4-verification.md)。
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。

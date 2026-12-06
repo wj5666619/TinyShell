@@ -31,6 +31,22 @@
 - 6 张 PNG 与仓库 `assets/tool-icons/` 源文件 SHA-256 全部一致，大小分别为 10,585 / 10,547 / 10,346 / 7,620 / 7,573 / 10,725 B。
 - 更新地址已编译进 `classes.dex`：`https://wj5666619.github.io/TinyShell/latest.json`；包内不再包含 `raw.githubusercontent.com`。
 
+## 应用内界面与更新检查
+
+在模拟器启动 0.6.4，6 张内置卡片的彩色图标全部正常渲染，页脚显示 `本机工具库 · v0.6.4`：
+
+![Android 0.6.4 应用首页](android-0.6.4-home.png)
+
+点击页脚「检查更新」，返回 Toast：
+
+```
+已是最新版本 v0.6.4
+```
+
+说明应用确实请求了 `https://wj5666619.github.io/TinyShell/latest.json`，JSON 解析和版本比较均完成；不是只编译进了 URL 字符串。
+
+![Android 检查更新结果](android-0.6.4-update-check.png)
+
 ## 遮罩实测（2026-12-06）
 
 在 Android 15（API 35，Pixel 6，1080×2400 / 420dpi）模拟器安装 0.6.4 release APK，逐一切换四种启动器遮罩并截图：
