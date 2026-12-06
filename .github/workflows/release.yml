@@ -26,6 +26,7 @@ jobs:
         run: |
           if (-not (Test-Path dist/TinyShell.exe)) { throw "没有产物" }
           if (-not (Test-Path dist/tools.json)) { throw "缺少 tools.json" }
+          if (-not (Test-Path dist/app.json)) { throw "缺少 app.json" }
           $size = (Get-Item dist/TinyShell.exe).Length / 1MB
           Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
 
@@ -34,9 +35,10 @@ jobs:
           files: |
             dist/TinyShell.exe
             dist/tools.json
+            dist/app.json
           generate_release_notes: true
           body: |
-            下载 `TinyShell.exe` 和 `tools.json`，放在同一个目录，双击 exe 即可运行。
-            `tools.json` 决定首页有哪些工具，可以直接编辑。
+            下载 `TinyShell.exe`、`tools.json` 和 `app.json`，放在同一个目录，双击 exe 即可运行。
+            `tools.json` 决定首页有哪些工具，`app.json` 控制窗口尺寸、热键和更新地址，都可以直接编辑。
 
             首次使用请阅读 [README](https://github.com/${{ github.repository }}/blob/main/README.md)。

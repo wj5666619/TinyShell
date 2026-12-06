@@ -63,6 +63,7 @@ internal sealed class ShellWindow : Form
     private readonly string _userToolsPath;
     private readonly string _toolsSavePath;
     private readonly bool _canResetTools;
+    private readonly SyncService _sync;
     private readonly Panel _host;
     private readonly TabStrip _tabBar;
     private readonly List<Tab> _tabs = new();
@@ -101,6 +102,7 @@ internal sealed class ShellWindow : Form
             ? Path.GetFullPath(_options.ToolsPath!)
             : _userToolsPath;
         _canResetTools = string.IsNullOrWhiteSpace(_options.ToolsPath);
+        _sync = new SyncService(_dataDir);
 
         Text = config.DisplayTitle;
         AutoScaleMode = AutoScaleMode.None;
@@ -734,7 +736,7 @@ internal sealed class ShellWindow : Form
 
     // ───────────────────────── JS 桥 ─────────────────────────
 
-    private void OnWebMessage(Tab tab, CoreWebView2WebMessageReceivedEventArgs e)
+    private async void OnWebMessage(Tab tab, CoreWebView2WebMessageReceivedEventArgs e)
     {
         long id = 0;
         try
@@ -787,6 +789,53 @@ internal sealed class ShellWindow : Form
                         ["activeTool"] = tab.Tool?.Id
                     };
                     break;
+                case "getSyncConfig":
+                    result = _sync.GetConfigView();
+                    break;
+                case "saveSyncConfig":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页修改同步设置");
+                    result = _sync.SaveConfig(
+                        ArgString(args, 0),
+                        ArgString(args, 1),
+                        ArgString(args, 2));
+                    break;
+                }
+                case "syncNow":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页触发同步");
+                    if (!_canResetTools)
+                        throw new InvalidOperationException("当前使用 --tools 指定的外部工具列表，不能在这里同步");
+                    var outcome = await _sync.SyncAsync(_catalog, _toolsSavePath);
+                    _catalog = ToolCatalog.Load(_toolsSavePath);
+                    RefreshHomeAfterSync();
+                    result = new Dictionary<string, object?>
+                    {
+                        ["added"] = outcome.Added,
+                        ["updated"] = outcome.Updated,
+                        ["deleted"] = outcome.Deleted,
+                        ["total"] = outcome.Total,
+                        ["lastSyncAt"] = outcome.LastSyncAt,
+                        ["tools"] = _catalog.ToClientArray(IconDataUri)
+                    };
+                    break;
+                }
+                case "exportExe":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页导出 EXE");
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("exportExe 需要一个工具 id");
+                    var tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                    if (tool == null)
+                        throw new InvalidOperationException("没有这个工具：" + toolId);
+                    result = ExportSingleExe(tool);
+                    break;
+                }
                 case "listTools":
                     result = _catalog.ToClientArray(IconDataUri);
                     break;
@@ -1258,6 +1307,63 @@ internal sealed class ShellWindow : Form
         CloseAllToolTabs();
         Log.Write("tools reset to built-in list");
         return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
+    }
+
+    private void RefreshHomeAfterSync()
+    {
+        // 不在同步回复前刷新首页，否则页面会先被销毁，调用方收不到结果。
+        CloseAllToolTabs();
+        UpdateWindowTitle();
+    }
+
+    private JObject ExportSingleExe(ToolDefinition tool)
+    {
+        if (!tool.IsOnline || string.IsNullOrWhiteSpace(tool.Url))
+            throw new InvalidOperationException("0.5 先支持在线网页；本地页面导出留到后续版本");
+
+        var answer = MessageBox.Show(this,
+            $"将把「{tool.Name}」打包成一个单页 Windows 程序。\n\n" +
+            "· 生成的是未签名 exe，首次运行可能出现 SmartScreen 提示\n" +
+            "· 请只导出你有权打包的网页\n" +
+            "· 目标电脑需要 WebView2 运行时（Windows 10/11 通常已有）\n\n继续吗？",
+            "导出单页 EXE", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+        if (answer != DialogResult.Yes)
+            return new JObject { ["canceled"] = true };
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "导出单页 EXE",
+            Filter = "Windows 可执行文件 (*.exe)|*.exe",
+            DefaultExt = "exe",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = SafeFileName(tool.Name) + ".exe",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return new JObject { ["canceled"] = true };
+
+        var payload = new SinglePagePayload
+        {
+            Url = tool.Url!,
+            Title = tool.Name,
+            Width = 1100,
+            Height = 800
+        };
+        var hash = SinglePageStore.Build(payload, dialog.FileName);
+        return new JObject
+        {
+            ["canceled"] = false,
+            ["path"] = dialog.FileName,
+            ["sha256"] = hash
+        };
+    }
+
+    private static string SafeFileName(string value)
+    {
+        var clean = Regex.Replace(value ?? "", "[\\\\/:*?\"<>|]", "_").Trim().TrimEnd('.');
+        if (clean.Length == 0) clean = "单页";
+        return clean.Length > 60 ? clean.Substring(0, 60).Trim() : clean;
     }
 
     private static string ToolText(JObject input, string key)

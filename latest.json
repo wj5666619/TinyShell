@@ -1,7 +1,7 @@
 {
-  "version": "0.4.0",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.4.0/TinyShell.exe",
-  "sha256": "0146f0cdc72cb2986dad51a26c7e7b5208fec38016ee1e83d7f58cc4e802757d",
-  "size": 1172480,
-  "notes": "小壳工作台 0.4.0：界面内添加、编辑、删除工具卡片；工具库持久化；检查更新、自动下载、SHA-256 校验与重启安装。"
+  "version": "0.5.0",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
+  "sha256": "1e844cbbafdae91cfca8da0f846f02caf3fa9216a415d9391ca854d15b8e3078",
+  "size": 1202176,
+  "notes": "小壳工作台 0.5.0：WebDAV 配置同步（卡片合并、墓碑删除、DPAPI 加密密码）与在线网页单页 EXE 导出。"
 }

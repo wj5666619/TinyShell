@@ -80,8 +80,11 @@ if (Test-Path $exeConfig) { Remove-Item $exeConfig -Force }
 # 工具列表放在 exe 旁边，用户可以直接编辑；exe 里也内置了一份同样的列表
 Copy-Item (Join-Path $root 'tools.json') (Join-Path $dist 'tools.json') -Force
 
+# 发布配置也放一份，用户改窗口尺寸/热键/更新地址时不用拆 exe
+Copy-Item (Join-Path $root 'app.json.example') (Join-Path $dist 'app.json') -Force
+
 $leftovers = Get-ChildItem $dist -File |
-    Where-Object { $_.Name -notin @('TinyShell.exe', 'tools.json') }
+    Where-Object { $_.Name -notin @('TinyShell.exe', 'tools.json', 'app.json') }
 if ($leftovers) {
     Write-Warning "发布目录里还有其他文件，说明 Costura 没有把它们织进 exe：$($leftovers.Name -join ', ')"
 }

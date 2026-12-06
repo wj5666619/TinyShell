@@ -674,6 +674,40 @@
     font-size: 10.5px;
   }
   .footer .tip { color: #4e5865; }
+  .sync-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--faint);
+    font: 9.5px/1 var(--font-mono);
+    cursor: pointer;
+  }
+  .sync-btn:hover { border-color: var(--line); color: var(--accent); background: #12171d; }
+  .sync-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+  .sync-dot {
+    width: 5px;
+    height: 5px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #3a434e;
+  }
+  .sync-btn.is-on .sync-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(45, 212, 191, .1); }
+  .sync-btn.is-busy { opacity: .6; pointer-events: none; }
+  .sync-note {
+    margin: 12px 0 0;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #0d1217;
+    color: var(--faint);
+    font: 10.5px/1.7 var(--font-mono);
+  }
+  .sync-note.on { border-color: rgba(45, 212, 191, .28); color: #9fded6; }
   .version-btn {
     margin-left: auto;
     display: inline-flex;
@@ -1130,9 +1164,13 @@
 
     <footer class="footer">
       <span id="count">正在读取工具列表…</span>
-      <span class="tip">右键卡片可编辑或创建快捷方式</span>
+      <span class="tip">右键卡片可编辑、创建快捷方式或导出 EXE</span>
+      <button class="sync-btn" id="sync-config" type="button" title="WebDAV 配置同步">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="sync-label">配置同步</span>
+      </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v0.4.0</span>
+        <span id="version">v0.5.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1211,6 +1249,49 @@
   </form>
 </div>
 
+<div class="modal-backdrop" id="sync-modal" hidden>
+  <form class="modal" id="sync-form" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">CONFIG SYNC</div>
+        <h2 id="sync-title">配置同步</h2>
+        <p class="modal-sub">用 WebDAV 在两台电脑之间同步工具卡片。Cookie、登录态和窗口位置不会上传。</p>
+      </div>
+      <button class="modal-close" id="sync-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="sync-url">WebDAV 文件地址 <em>*</em></label>
+      <input id="sync-url" placeholder="https://dav.example.com/tinyshell/sync.json" autocomplete="off" spellcheck="false">
+      <p class="hint">填完整文件地址，例如坚果云 WebDAV 里的 <code>sync.json</code>；只允许 https 或本机 http。</p>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="sync-user">用户名</label>
+        <input id="sync-user" autocomplete="username" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="sync-pass">密码</label>
+        <input id="sync-pass" type="password" autocomplete="current-password" spellcheck="false">
+      </div>
+    </div>
+    <p class="hint" id="sync-pass-hint">密码用 Windows DPAPI 加密后只保存在本机；留空表示不修改已保存的密码。</p>
+
+    <div class="sync-note" id="sync-note">尚未同步。</div>
+    <div class="modal-error" id="sync-error" hidden></div>
+
+    <div class="modal-foot">
+      <button class="modal-btn" id="sync-save" type="button">只保存设置</button>
+      <span class="spacer"></span>
+      <button class="modal-btn" id="sync-cancel" type="button">关闭</button>
+      <button class="modal-btn modal-primary" id="sync-now" type="submit">立即同步</button>
+    </div>
+  </form>
+</div>
+
 <script>
   var api = window.tiny;
   var allTools = [];
@@ -1219,6 +1300,7 @@
   var ctxMenu = null;
   var state = { filter: 'all', query: '' };
   var editor = { id: '', kind: 'online', color: '', lastFocus: null };
+  var syncing = false;
 
   function pad2(n) {
     n = Number(n) || 0;
@@ -1272,10 +1354,28 @@
     if (kind === 'edit') {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path></svg>';
     }
+    if (kind === 'exe') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="M8 9h8M8 12h5"></path><path d="M15 15l2 2-2 2"></path></svg>';
+    }
     if (kind === 'trash') {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 12.5h8L17 7"></path><path d="M10 10.5v6M14 10.5v6"></path></svg>';
     }
     return '';
+  }
+
+  function exportSingle(tool) {
+    if (!api) return;
+    toast('正在生成单页 EXE…');
+    api.exportExe(tool.id).then(function (res) {
+      if (!res || res.canceled) {
+        toast('已取消导出');
+        return;
+      }
+      var file = String((res.path || '').split(/[\\/]/).pop());
+      toast(file ? '已导出 ' + file : '单页 EXE 已生成');
+    }).catch(function (err) {
+      toast('导出失败：' + (err && err.message ? err.message : String(err)));
+    });
   }
 
   function showCtx(tool, x, y) {
@@ -1311,6 +1411,15 @@
     var sep = document.createElement('div');
     sep.className = 'ctx-sep';
 
+    var exportBtn = null;
+    if (tool.kind === 'online') {
+      exportBtn = document.createElement('button');
+      exportBtn.type = 'button';
+      exportBtn.setAttribute('role', 'menuitem');
+      exportBtn.innerHTML = svgIcon('exe') + '<span>导出为单页 EXE</span>';
+      exportBtn.addEventListener('click', function () { closeCtx(); exportSingle(tool); });
+    }
+
     var del = document.createElement('button');
     del.type = 'button';
     del.setAttribute('role', 'menuitem');
@@ -1321,6 +1430,7 @@
     menu.appendChild(open);
     menu.appendChild(edit);
     menu.appendChild(shortcut);
+    if (exportBtn) menu.appendChild(exportBtn);
     menu.appendChild(sep);
     menu.appendChild(del);
     document.body.appendChild(menu);
@@ -1424,6 +1534,148 @@
     box.hidden = false;
     box.scrollIntoView({ block: 'nearest' });
   }
+
+  function syncTimeText(value) {
+    if (!value) return '尚未同步。';
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return '上次同步：' + value;
+    return '上次同步：' + date.toLocaleString('zh-CN', {
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function updateSyncView(cfg) {
+    cfg = cfg || {};
+    var btn = byId('sync-config');
+    var configured = !!(cfg.url || '').trim();
+    btn.classList.toggle('is-on', configured);
+    byId('sync-label').textContent = configured ? '同步已配置' : '配置同步';
+    byId('sync-note').textContent = configured
+      ? '已保存配置。' + syncTimeText(cfg.lastSyncAt)
+      : '尚未配置 WebDAV。保存后点“立即同步”即可开始。';
+    byId('sync-note').classList.toggle('on', configured);
+    byId('sync-pass').placeholder = cfg.hasPassword
+      ? '已保存，留空不修改'
+      : '密码（留空表示匿名访问）';
+    byId('sync-pass-hint').textContent = cfg.hasPassword
+      ? '密码已用 Windows DPAPI 加密保存在本机；留空表示继续使用旧密码。'
+      : '密码会用 Windows DPAPI 加密后只保存在本机。';
+    return cfg;
+  }
+
+  function showSyncError(message) {
+    var box = byId('sync-error');
+    box.textContent = String(message || '同步失败').replace(/^Error:\s*/i, '');
+    box.hidden = false;
+    box.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openSync() {
+    if (!api) return;
+    api.getSyncConfig().then(function (cfg) {
+      byId('sync-url').value = (cfg && cfg.url) || '';
+      byId('sync-user').value = (cfg && cfg.userName) || '';
+      byId('sync-pass').value = '';
+      byId('sync-error').hidden = true;
+      byId('sync-error').textContent = '';
+      updateSyncView(cfg);
+      byId('sync-modal').hidden = false;
+      document.body.classList.add('modal-open');
+      setTimeout(function () { byId('sync-url').focus(); }, 30);
+    }).catch(function (err) {
+      toast(err && err.message ? err.message : String(err));
+    });
+  }
+
+  function closeSync() {
+    var modal = byId('sync-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (byId('tool-modal').hidden) document.body.classList.remove('modal-open');
+  }
+
+  function syncFormValues() {
+    return {
+      url: byId('sync-url').value.trim(),
+      user: byId('sync-user').value.trim(),
+      pass: byId('sync-pass').value
+    };
+  }
+
+  function setSyncBusy(busy) {
+    syncing = busy;
+    byId('sync-config').classList.toggle('is-busy', busy);
+    byId('sync-now').disabled = busy;
+    byId('sync-save').disabled = busy;
+    byId('sync-close').disabled = busy;
+    byId('sync-cancel').disabled = busy;
+    byId('sync-now').textContent = busy ? '同步中…' : '立即同步';
+  }
+
+  function saveSyncSettings() {
+    var values = syncFormValues();
+    if (!values.url) {
+      showSyncError('请先填写 WebDAV 文件地址。');
+      return Promise.reject(new Error('请先填写 WebDAV 文件地址。'));
+    }
+    return api.saveSyncConfig(values.url, values.user, values.pass).then(function (cfg) {
+      byId('sync-error').hidden = true;
+      byId('sync-pass').value = '';
+      updateSyncView(cfg);
+      return cfg;
+    });
+  }
+
+  function saveSyncOnly() {
+    if (!api || syncing) return;
+    setSyncBusy(true);
+    saveSyncSettings().then(function () {
+      toast('同步设置已保存');
+    }).catch(function (err) {
+      showSyncError(err && err.message ? err.message : String(err));
+    }).then(function () {
+      setSyncBusy(false);
+    });
+  }
+
+  function runSync(e) {
+    if (e) e.preventDefault();
+    if (!api || syncing) return;
+    var values = syncFormValues();
+    if (!values.url) {
+      showSyncError('请先填写 WebDAV 文件地址。');
+      return;
+    }
+
+    setSyncBusy(true);
+    byId('sync-error').hidden = true;
+    byId('sync-note').textContent = '正在同步…';
+
+    saveSyncSettings().then(function () {
+      return api.syncNow();
+    }).then(function (res) {
+      res = res || {};
+      render(res.tools || []);
+      applyFilter();
+      var total = Number(res.total) || 0;
+      var changed = (Number(res.added) || 0) + (Number(res.updated) || 0) + (Number(res.deleted) || 0);
+      byId('sync-note').textContent = '同步完成 · ' + syncTimeText(res.lastSyncAt) +
+        ' · 新增 ' + (res.added || 0) + ' / 更新 ' + (res.updated || 0) +
+        ' / 删除 ' + (res.deleted || 0) + ' · 共 ' + total + ' 张';
+      byId('sync-note').classList.add('on');
+      toast(changed ? '同步完成，已更新 ' + changed + ' 张卡片' : '同步完成，已经是最新');
+      api.getSyncConfig().then(updateSyncView).catch(function () { /* ignore */ });
+    }).catch(function (err) {
+      var message = err && err.message ? err.message : String(err);
+      showSyncError(message);
+      byId('sync-note').textContent = '同步失败。';
+      toast('同步失败：' + message);
+    }).then(function () {
+      setSyncBusy(false);
+    });
+  }
+
 
   function validateTool(input) {
     if (!input.name) return '请填写卡片名称。';
@@ -1744,6 +1996,7 @@
         : (cfg.updateConfigured ? '检查更新' : '检查更新 · 尚未配置更新地址');
       document.title = '小壳工作台';
       applyFilter();
+      api.getSyncConfig().then(updateSyncView).catch(function () { /* 同步是可选功能 */ });
     } catch (err) {
       toast(err.message);
       document.getElementById('count').textContent = '工具列表读取失败';
@@ -1780,6 +2033,14 @@
   byId('empty-add').addEventListener('click', function () { openEditor(null); });
   byId('empty-reset').addEventListener('click', resetTools);
   byId('check-update').addEventListener('click', checkForUpdate);
+  byId('sync-config').addEventListener('click', openSync);
+  byId('sync-close').addEventListener('click', closeSync);
+  byId('sync-cancel').addEventListener('click', closeSync);
+  byId('sync-save').addEventListener('click', saveSyncOnly);
+  byId('sync-form').addEventListener('submit', runSync);
+  byId('sync-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeSync();
+  });
 
   byId('modal-close').addEventListener('click', function () { closeEditor(); });
   byId('modal-cancel').addEventListener('click', function () { closeEditor(); });
@@ -1827,6 +2088,15 @@
     } else if (!e.shiftKey && document.activeElement === last) {
       e.preventDefault();
       first.focus();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var modal = byId('sync-modal');
+    if (!modal || modal.hidden) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSync();
     }
   });
 

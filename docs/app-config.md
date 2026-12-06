@@ -58,11 +58,11 @@
 
 ```json
 {
-  "version": "0.4.1",
+  "version": "0.5.0",
   "url": "https://example.com/tinyshell/TinyShell.exe",
   "sha256": "64位小写十六进制",
-  "size": 1172480,
-  "notes": "新增界面内卡片管理与自动更新"
+  "size": 1202176,
+  "notes": "WebDAV 配置同步与单页 EXE 导出"
 }
 ```
 

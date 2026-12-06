@@ -53,6 +53,16 @@
     openTool: function (id) { return call('openTool', [id]); },
     /** 给某个工具创建桌面快捷方式，返回 { path } */
     createShortcut: function (id) { return call('createShortcut', [id]); },
+    /** 读取配置同步设置：{ url, userName, hasPassword, lastSyncAt } */
+    getSyncConfig: function () { return call('getSyncConfig'); },
+    /** 保存同步设置；密码留空表示保留本机已加密的旧密码 */
+    saveSyncConfig: function (url, userName, password) {
+      return call('saveSyncConfig', [url, userName, password]);
+    },
+    /** 立即执行 WebDAV 同步，返回 { added, updated, deleted, total, lastSyncAt } */
+    syncNow: function () { return call('syncNow'); },
+    /** 把在线工具导出为单页 exe，返回 { canceled, path, sha256 } */
+    exportExe: function (id) { return call('exportExe', [id]); },
     /** 用新标签打开任意 http/https 网址，第二个参数是标题（可选） */
     openUrl: function (url, title) { return call('openUrl', [url, title]); },
     /** 弹出一个输入框让用户填网址 */

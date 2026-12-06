@@ -33,3 +33,4 @@ jobs:
           path: |
             dist/TinyShell.exe
             dist/tools.json
+            dist/app.json

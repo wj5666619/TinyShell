@@ -11,8 +11,8 @@
     <RootNamespace>TinyShell</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.4.0</Version>
-    <FileVersion>0.4.0.0</FileVersion>
+    <Version>0.5.0</Version>
+    <FileVersion>0.5.0.0</FileVersion>
     <Product>小壳工作台 TinyShell</Product>
     <Description>把网页工具收进一个 Windows 窗口</Description>
     <Copyright>MIT License</Copyright>
@@ -30,6 +30,7 @@
 
   <ItemGroup>
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
     <Reference Include="Microsoft.CSharp" />
     <EmbeddedResource Include="bridge.js" LogicalName="TinyShell.bridge.js" />
     <EmbeddedResource Include="..\..\tools.json" LogicalName="TinyShell.tools.json"

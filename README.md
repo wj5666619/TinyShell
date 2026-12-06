@@ -1,17 +1,17 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1 MB 的 Windows 窗口。
+> 把网页工具收进一个 1.15 MB 的 Windows 窗口。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载 0.4.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载 0.5.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的 Windows 桌面容器：**首页是工具工作台，点开就是标签页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里，共用一个程序、一个托盘图标、一套窗口记忆，而每个在线工具各自保留登录状态与缓存。
+小壳工作台是一个极小的 Windows 桌面容器：**首页是工具工作台，点开就是标签页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里，共用一个程序、一个托盘图标、一套窗口记忆，而每个在线工具各自保留登录状态与缓存。0.5 起还可以把在线工具导出成独立的单页 exe，或用 WebDAV 在两台电脑之间同步卡片。
 
-打包出来是 **1.12 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **1.15 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.12 MB) + tools.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.15 MB) + tools.json + app.json
 ```
 
 ## 界面
@@ -23,6 +23,8 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.12 MB)
 - **一个工具一个会话**：每个在线工具独立 WebView2 profile，Cookie、登录、缓存互不干扰；本地页面也各自独立存储。
 - **弹窗留在应用内**：网页里的 `window.open` 会变成新标签，而不是丢给系统浏览器。
 - **独立桌面快捷方式**：卡片右键即可为单个工具生成带自己图标的 `.lnk`，双击直接进入该工具。
+- **配置同步**：在页脚「配置同步」里填 WebDAV 文件地址、用户名和密码，工具卡片会按 id 合并到两台电脑；密码用 Windows DPAPI 加密，只存本机。Cookie、登录态、窗口位置不会上传。
+- **单页 EXE**：在线工具右键「导出为单页 EXE」，会生成一个只打开该网页的独立 Windows 程序，旁边同时写一份 `.sha256`。
 - **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
 - **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、深色标题栏。
 
@@ -110,6 +112,27 @@ pwsh -File .\build.ps1
 TinyShell.exe --open notes
 ```
 
+## 配置同步（0.5）
+
+页脚「配置同步」使用 WebDAV，在几台 Windows 电脑之间同步**工具卡片**：
+
+- 填 WebDAV 的完整文件地址，例如 `https://dav.jianguoyun.com/dav/tinyshell/sync.json`。
+- 用户名 / 密码用 Windows DPAPI（CurrentUser）加密，保存到 `%LOCALAPPDATA%\TinyShell\apps\<appId>\sync-secret.bin`，不会上传明文。
+- 同步包只包含卡片字段和工具级更新时间；删除会写墓碑并保留 30 天，不会因为另一台电脑没更新就把卡片“复活”。
+- 工具按 `id` 合并，时间新的胜出；写入带 ETag / `If-Match`，遇到 412 会重新拉取并重试。
+- 不上传 Cookie、登录态、窗口位置；本机绝对图标路径会被丢弃，远端回退首字母色块。本地页面的 HTML 文件本身也不会同步，只同步路径。
+
+首次同步以远端已有卡片为准；没有远端文件时会先把本机卡片写上去。同步成功后首页会按返回的工具列表重绘，已打开的工具标签会关闭，避免旧配置残留。
+
+## 导出单页 EXE（0.5）
+
+在线工具卡片右键 →「导出为单页 EXE」：
+
+- 选择保存位置后，会把当前 `TinyShell.exe` 复制一份，在文件尾部追加带 SHA-256 的网页说明；启动时读到自己有单页尾部，就直接进入单页窗口，不再显示工作台。
+- 生成的 exe 旁边同时写一份同名 `.sha256`；默认窗口 1100×800，标题取工具名。
+- 只导出在线网页；本地页面和离线整包留到后续版本。
+- 生成的是**未签名 exe**，首次运行可能出现 SmartScreen 提示；请只导出你有权打包的网页。目标电脑仍需要 WebView2 运行时（Windows 10/11 通常已有）。
+
 ## 检查与自动更新
 
 更新是配置驱动的：没有 `updateUrl` 时，页脚「检查更新」和托盘菜单仍可点，但只会提示“还没有配置更新地址”。
@@ -130,7 +153,7 @@ TinyShell.exe --open notes
   "version": "0.4.1",
   "url": "https://example.com/tinyshell/TinyShell-0.4.1.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1172480,
+  "size": 1202176,
   "notes": "本次更新说明"
 }
 ```
@@ -150,7 +173,7 @@ TinyShell.exe --open notes
 | 方法 | 说明 |
 | --- | --- |
 | `setTitle(title)` | 修改当前标签标题 |
-| `getVersion()` | 当前外壳版本，如 `0.4.0` |
+| `getVersion()` | 当前外壳版本，如 `0.5.0` |
 | `getConfig()` | 应用名、网页目录、数据目录、工具列表来源/保存路径、自动更新状态等 |
 | `listTools()` | 工具数组：`id`、`name`、`description`、`kind`、`badge`、`color`、`colorValue`、`icon`、`iconRaw`、`location` |
 | `saveTool(tool)` | 新增或更新卡片，返回 `{ id, created, tools }` |
@@ -159,6 +182,10 @@ TinyShell.exe --open notes
 | `checkUpdate()` | 触发一次更新检查，由宿主用原生提示展示结果 |
 | `openTool(id)` | 打开某个工具，已打开则切过去 |
 | `createShortcut(id)` | 给该工具创建桌面快捷方式，返回 `{ path }` |
+| `getSyncConfig()` | 读取 WebDAV 同步设置，返回 `{ url, userName, hasPassword, lastSyncAt }` |
+| `saveSyncConfig(url, userName, password)` | 保存同步设置；`password` 留空表示保留本机已加密的旧密码 |
+| `syncNow()` | 立即同步，返回 `{ added, updated, deleted, total, lastSyncAt, tools }` |
+| `exportExe(id)` | 把在线工具导出为单页 exe，返回 `{ canceled, path, sha256 }` |
 | `openUrl(url, title?)` | 用新标签打开任意 http/https 网址 |
 | `openUrlDialog()` | 弹出输入框让用户填网址 |
 | `getTool()` | 当前标签的工具信息，首页返回 `kind: "home"` |
@@ -230,11 +257,18 @@ await window.tiny.openUrl('https://example.com', '示例');
 - 未做代码签名，首次运行可能触发 SmartScreen 提示；自动更新也没有签名校验，只校验 SHA-256。
 - 每个在线工具一个 profile，首次打开会多占一点磁盘与内存；同时开十几个重站点仍会吃内存。
 - 自动替换要求 exe 所在目录可写；放在 `Program Files` 时会退回“打开下载页”的提示。
+- 同步只覆盖工具卡片，不同步 Cookie、登录态、本地 HTML 文件和窗口位置；本地路径跨机器需要自己拷贝对应文件。
+- 单页 exe 目前只支持在线网页，未做图标替换和离线整包；生成物未签名，SmartScreen 可能拦截。
 - 卡片可以在界面里增删改，但还不能拖拽排序。
 - 托盘菜单文字目前是中文，尚未做多语言。
 
 ## 路线图
 
+- [x] 0.5：WebDAV 配置同步 + 在线网页单页 EXE
+- [ ] 0.6：Android 客户端（Kotlin + WebView）
+- [ ] 0.7：macOS / Linux 客户端（Tauri 2 或 Avalonia）
+- [ ] 0.8：iOS 客户端（SwiftUI + WKWebView）
+- [ ] 1.0：多平台统一更新清单与发布流程
 - [ ] 界面内拖拽排序、置顶常用工具
 - [ ] 工具级快捷键（`Ctrl+1` 直达某个工具）
 - [ ] 启动时恢复上次打开的标签
@@ -254,6 +288,8 @@ src/TinyShell/          C# 外壳
   ShellWindow.cs        窗口、标签栏、托盘、热键、WebView2、JS 桥
   TabStrip.cs           自绘标签栏
   ToolCatalog.cs        tools.json 映射、校验、内置默认列表、保存
+  SyncService.cs        WebDAV 同步、ETag/412、墓碑合并、DPAPI 凭据
+  SinglePageMode.cs     单页 exe 尾部读写与单页窗口
   AppConfig.cs          app.json 映射与校验
   UpdateChecker.cs      版本清单读取与 URL / SHA-256 校验
   UpdateService.cs      下载、校验、替换 exe、回滚与重启助手

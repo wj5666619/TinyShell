@@ -22,6 +22,12 @@ internal static class Program
             ShowError("界面线程出现异常：\n" + e.Exception.Message);
         };
 
+        var singlePayload = SinglePageStore.ReadSelf();
+        if (singlePayload != null)
+        {
+            return RunSinglePage(singlePayload);
+        }
+
         LaunchOptions options;
         try
         {
@@ -161,6 +167,41 @@ internal static class Program
         finally
         {
             single?.Dispose();
+        }
+    }
+
+    private static int RunSinglePage(SinglePagePayload payload)
+    {
+        var appId = "single-" + payload.Key;
+        try
+        {
+            Log.UseDirectory(Path.Combine(ShellPaths.AppData(appId), "logs"));
+            Log.Write($"single page mode: {payload.Title} -> {payload.Url}");
+
+            NativeBootstrap.PrepareWebView2Loader();
+            var runtime = CoreWebView2Environment.GetAvailableBrowserVersionString();
+            Log.Write("webview2 runtime: " + runtime);
+
+            using var window = new SinglePageWindow(payload);
+            Application.Run(window);
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("single page fatal: " + ex);
+            var runtimeMissing = ex.Message.IndexOf("WebView2", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (runtimeMissing)
+            {
+                var answer = MessageBox.Show(
+                    "这台电脑缺少 WebView2 运行时。\n点“是”打开官方下载页，安装后重新打开这个 exe。",
+                    "小壳单页", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (answer == DialogResult.Yes)
+                    Shell.OpenExternal("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+                return 2;
+            }
+
+            ShowError("单页程序启动失败：\n" + ex.Message + "\n\n日志：" + Log.FilePath);
+            return 1;
         }
     }
 

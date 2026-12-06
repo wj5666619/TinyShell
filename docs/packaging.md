@@ -18,7 +18,7 @@
    - Costura 把 `WebView2.Core`、`WebView2.WinForms`、`Newtonsoft.Json` 压缩织入 exe；
    - 网页包、`tools.json`、`bridge.js`、原生 loader 作为嵌入资源；
    - 剔除 `TinyShell.exe.config`，保持单文件。
-5. 把仓库根目录的 `tools.json` 复制到 `dist/`，输出 `dist/TinyShell.exe` 并打印体积。
+5. 把仓库根目录的 `tools.json` 与 `app.json.example` 复制到 `dist/`（后者命名为 `app.json`），输出 `dist/TinyShell.exe` 并打印体积。
 
 ```
 pwsh -File .\build.ps1                 # 完整打包
@@ -31,12 +31,12 @@ pwsh -File .\build.ps1 -SkipPublish    # 只更新内置网页包
 - 自包含的 .NET 10 单文件 exe 是 47 MB 量级，和“小壳”的定位冲突。
 - 代价：只能 Windows；没有 ARM64 原生构建；现代 API 需要用兼容层（`Compat.cs` 里补了 `IsExternalInit` 与 `Clamp`）。
 
-## 体积构成（v0.4.0，Release）
+## 体积构成（v0.5.0，Release）
 
 | 项 | 大小 |
 | --- | --- |
-| 最终 exe | 1.12 MB（1,172,480 B） |
-| 其中网页包 zip | 约 119 KB |
+| 最终 exe | 1.15 MB（1,202,176 B） |
+| 其中网页包 zip | 约 121 KB |
 | 其中 WebView2 托管封装 | 压缩后约 600 KB |
 | 其中原生 loader | 约 130 KB |
 
@@ -63,7 +63,7 @@ signtool sign /f cert.pfx /p <password> /tr http://timestamp.digicert.com /td sh
 仓库自带两条工作流：
 
 - `.github/workflows/ci.yml`：push / PR 时跑一次完整构建，产物作为 artifact 上传。
-- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe` 与 `tools.json`。
+- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe`、`tools.json` 与 `app.json`。
 
 发版前可以本地跑一遍：
 
@@ -78,16 +78,16 @@ Get-FileHash .\dist\TinyShell.exe -Algorithm SHA256
 
 ```
 https://example.com/tinyshell/latest.json
-https://example.com/tinyshell/TinyShell-0.4.0.exe
+https://example.com/tinyshell/TinyShell-0.5.0.exe
 ```
 
 ```json
 {
-  "version": "0.4.0",
-  "url": "https://example.com/tinyshell/TinyShell-0.4.0.exe",
+  "version": "0.5.0",
+  "url": "https://example.com/tinyshell/TinyShell-0.5.0.exe",
   "sha256": "填入 exe 的 64 位 SHA-256",
-  "size": 1172480,
-  "notes": "新增界面内卡片管理与自动更新"
+  "size": 1202176,
+  "notes": "WebDAV 配置同步与单页 EXE 导出"
 }
 ```
 
@@ -97,11 +97,11 @@ https://example.com/tinyshell/TinyShell-0.4.0.exe
 $exe = Get-Item .\dist\TinyShell.exe
 $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 @{
-  version = '0.4.0'
-  url = 'https://example.com/tinyshell/TinyShell-0.4.0.exe'
+  version = '0.5.0'
+  url = 'https://example.com/tinyshell/TinyShell-0.5.0.exe'
   sha256 = $sha
   size = $exe.Length
-  notes = '新增界面内卡片管理与自动更新'
+  notes = 'WebDAV 配置同步与单页 EXE 导出'
 } | ConvertTo-Json | Set-Content .\dist\latest.json -Encoding utf8
 ```
 
@@ -117,10 +117,13 @@ $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 
 ## 发布检查清单
 
-- [ ] `build.ps1` 无报错，`dist\TinyShell.exe` 体积与预期一致，`dist\tools.json` 存在
+- [ ] `build.ps1` 无报错，`dist\TinyShell.exe` 体积与预期一致，`dist\tools.json`、`dist\app.json` 存在
 - [ ] 双击 exe，首页宫格正常加载，工具数与 `tools.json` 一致
 - [ ] 顶栏「添加工具」能保存并重绘；重启后卡片仍在，本机工具库写入 `%LOCALAPPDATA%\TinyShell\apps\<name>\tools.json`
 - [ ] 卡片右键能编辑、删除；删除后工具库同步；空状态能恢复内置列表
+- [ ] 配置 WebDAV 后能保存、立即同步；密码文件是 DPAPI 密文，同步包里没有 Cookie / 绝对图标路径
+- [ ] 两台设备新增、修改、删除同一张卡时，墓碑与 `updatedAt` 合并正确；412 不会丢本地配置
+- [ ] 在线工具右键「导出为单页 EXE」，生成物能读回标题/网址，旁边有 `.sha256`，文件被改动后宿主拒绝单页模式
 - [ ] 页脚「检查更新」能触发检查；未配置 `updateUrl` 时有明确提示
 - [ ] 配置更新清单后，自动下载的文件大小与 SHA-256 正确；确认重启后 exe 被替换、`.bak` 存在
 - [ ] 点开在线工具能加载页面，点开本地页面能读写 `localStorage`

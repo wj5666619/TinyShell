@@ -104,6 +104,10 @@ await view.EnsureCoreWebView2Async(_environment, options);
 
 **工具库**：启动顺序是 `--tools` → `%LOCALAPPDATA%\TinyShell\apps\<name>\tools.json` → exe 旁边 `tools.json` → exe 内置列表。界面里的增删改只写本机工具库；写入前先 `Clone()` 一份，校验通过后先写 `.tmp` 再替换正式文件，失败保留旧文件。保存后重建 `ToolCatalog`，同步标签（改名/换色只更新标签，换 URL/path 会关闭旧标签），再返回新的客户端数组让首页重绘。
 
+**同步**：`SyncService` 读写 `sync-config.json` / `sync-state.json`，密码单独用 DPAPI 加密到 `sync-secret.bin`。同步包是 `schema: 2` 的工具数组，按 id 合并，删除墓碑保留 30 天；WebDAV 写入带 ETag/`If-Match`，412 时重新拉取并最多重试 3 次。同步成功后只关闭工具标签，首页通过桥返回的新 `tools` 数组重绘。
+
+**单页 EXE**：`SinglePageStore` 把 `payload.json + SHA-256 + 长度 + TSG1EXE!` 追加在当前宿主 exe 末尾。`Program` 启动先读尾部，校验通过后进入 `SinglePageWindow`，只加载 payload 里的 http/https 地址，不进入工作台、不加载工具库。
+
 **更新**：`UpdateChecker` 读版本清单，只接受 https（本机 `127.0.0.1` / `localhost` 例外），`sha256` 必须是 64 位十六进制；`UpdateService` 下载到 `updates\<version>.exe.part`，校验 `size` + SHA-256 后改名。替换 exe 用 `%TEMP%\tinyshell-update-<guid>.ps1`：等当前 PID 退出 → 备份 `.bak` → 复制新文件 → `Start-Process` 重启；任一步失败会把 `.bak` 回滚并重启旧版，日志写 `updates\update-helper.log`。
 
 `autoUpdate` 只控制“是否自动下载”，不会静默替换：下载校验完成后仍会弹窗让用户确认重启。程序目录不可写或清单缺少 `sha256` 时自动退回手动下载页。
@@ -132,7 +136,7 @@ await view.EnsureCoreWebView2Async(_environment, options);
 | `WebView2Loader.dll` | 内置资源，启动释放到 `%LOCALAPPDATA%\TinyShell\bin` |
 | 首页与示例工具 | zip 资源 |
 
-成品 1.12 MB。代价：只支持 Windows，依赖 .NET Framework 4.8 与 WebView2 运行时。
+成品 1.15 MB。代价：只支持 Windows，依赖 .NET Framework 4.8 与 WebView2 运行时。
 
 ## 取舍
 
