@@ -1,18 +1,18 @@
 {
   "schema": 3,
-  "version": "0.5.0",
-  "updatedAt": "2026-12-06T09:40:01Z",
-  "notes": "统一更新清单：Windows 0.5、Android 0.6.2、桌面 0.7.2 按平台读取。",
+  "version": "1.0.0",
+  "updatedAt": "2026-12-06T09:46:34Z",
+  "notes": "Windows 1.0 稳定版；Android 0.6.2、桌面 0.7.2、iOS 0.8 按平台独立更新。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
   "sha256": "17ab25f357178f44c3113149f8c0e74667d42757b266c896ca2799eedc08a928",
   "size": 1202176,
   "platforms": {
     "windows-x64": {
-      "version": "0.5.0",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
-      "sha256": "17ab25f357178f44c3113149f8c0e74667d42757b266c896ca2799eedc08a928",
-      "size": 1202176,
-      "notes": "Windows 0.5：多标签、独立登录态、WebDAV 同步、单页 EXE。"
+      "version": "1.0.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.0/TinyShell-1.0.0.exe",
+      "sha256": "83ef1e508b3fcb614bb60a2907ca573c99531873834e545784941154124507bd",
+      "size": 1203712,
+      "notes": "Windows 1.0 稳定版：多标签、托盘、独立工具会话、桌面快捷方式、单页 EXE、WebDAV 同步与自动更新。"
     },
     "android-arm64": {
       "version": "0.6.2",

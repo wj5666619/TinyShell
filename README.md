@@ -1,12 +1,12 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.0 把网页工具收进一个 1.15 MB 的窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.0.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 版共用标签、托盘、窗口记忆和独立登录态；0.5 起支持 WebDAV 同步卡片和单页 EXE，0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
 打包出来是 **1.15 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
@@ -205,10 +205,10 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "0.5.0",
-  "url": "https://example.com/tinyshell/TinyShell-0.5.0.exe",
+  "version": "1.0.0",
+  "url": "https://example.com/tinyshell/TinyShell-1.0.0.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1202176,
+  "size": 1203712,
   "notes": "本次更新说明"
 }
 ```
@@ -222,9 +222,9 @@ TinyShell.exe --open notes
   "platforms": {
     "windows-x64": {
       "version": "1.0.0",
-      "url": "https://example.com/tinyshell/TinyShell-1.0.0-windows-setup.exe",
+      "url": "https://example.com/tinyshell/TinyShell-1.0.0.exe",
       "sha256": "64 位小写十六进制",
-      "size": 3167461
+      "size": 1203712
     },
     "android-arm64": { "version": "1.0.0", "url": "https://…apk", "sha256": "…", "size": 2371142 }
   }
@@ -344,12 +344,14 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.5：WebDAV 配置同步 + 在线网页单页 EXE
 - [x] 0.6：Android 客户端（Kotlin + WebView）
 - [x] 0.7：macOS / Linux 客户端（Tauri 2，源码与 CI 已落地）
-- [x] 0.7.1：桌面端接入统一更新清单\n- [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
+- [x] 0.7.1：桌面端接入统一更新清单
+- [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
 - [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0 基础：多平台统一更新清单与生成脚本
-- [ ] 1.0 收尾：桌面自动替换、全平台发布流水线与端到端升级
-- [ ] Android 应用内更新与多工具页
+- [x] 1.0：Windows 稳定版 1.0.0 + 多平台统一更新清单
+- [x] 1.0 收尾：桌面自动替换、全平台发布流水线与 Windows 端到端升级
+- [x] Android 应用内更新
+- [ ] Android 多工具页
 - [ ] 界面内拖拽排序、置顶常用工具
 - [ ] 工具级快捷键（`Ctrl+1` 直达某个工具）
 - [ ] 启动时恢复上次打开的标签

@@ -1,5 +1,25 @@
 # 变更记录
 
+## [1.0.0] - 2026-12-06
+
+Windows 稳定版 1.0，接入跨平台统一更新清单。
+
+### 新增
+
+- Windows 版本升到 `1.0.0`，保留单文件、多标签、托盘、单实例、每工具独立 WebView2 profile、桌面快捷方式、单页 EXE 导出和 WebDAV 同步。
+- 更新检查优先读 `latest.json` 的 `platforms.windows-x64`，同时兼容旧的顶层 `version` / `url` 清单。
+- 自动更新下载后校验大小和 SHA-256；退出后由 PowerShell 助手替换 exe、重启，失败时回滚 `.bak`。
+- 默认 `app.json` 的更新地址改为公开仓库的 `latest.json`，不再依赖 `releases/latest` 下的固定资产。
+- 官网、README、路线图与清单示例切到 Windows 1.0；Android 0.6.2、桌面 0.7.2、iOS 0.8 继续按平台独立更新。
+
+### 验证
+
+- `build.ps1` Release 构建通过，产物 `TinyShell-1.0.0.exe` 1,203,712 B，FileVersion 1.0.0。
+- 启动实测窗口标题为「小壳工作台」，进程稳定运行。
+- `latest.json` 通过 `manifest.schema.json` 校验。
+- 未做 Windows 0.5.0 → 1.0.0 的图形界面端到端点击升级；自动替换代码与 0.7.2 桌面版共用同一套下载校验思路。
+- 未做 Authenticode 代码签名。
+
 ## [0.8.0] - 未发布
 
 iOS 源码与模拟器构建。
