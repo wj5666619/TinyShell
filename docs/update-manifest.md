@@ -40,9 +40,9 @@
 | `windows-x64` | Windows 原生 0.5 的 `TinyShell.exe` | 应用内下载、校验、替换并重启 |
 | `windows-tauri-x64` | Tauri 桌面壳的 `TinyShell-*-windows-portable.exe` | 检查到新版本后打开下载页 |
 | `android-arm64` | `TinyShell-*.apk` | 应用内下载、校验 SHA-256、交给系统安装器 |
-| `macos-x64` | Intel DMG | 应用内下载后打开 DMG |
+| `macos-x64` | Intel DMG | 检查到新版本后打开下载页 |
 | `macos-arm64` | Apple Silicon DMG | 同上 |
-| `linux-x64` | AppImage | 应用内下载后替换 |
+| `linux-x64` | AppImage | 检查到新版本后打开下载页 |
 | `ios` | App Store / TestFlight | 交给系统商店，不进清单 |
 
 `ios` 不做自更新，避免与 App Store 规则冲突。清单里可以不放 iOS 条目。
@@ -70,7 +70,7 @@
 3. 优先使用 GitHub 资产摘要，没有摘要时下载后本地算 SHA-256；
 4. 写出顶层兼容字段和 `platforms`。
 
-发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本预览：Windows 0.5、Android 0.6.2、macOS/Linux 0.7，用来验证 schema，不代表已经发布 1.0。
+发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本预览：Windows 0.5、Android 0.6.2、桌面 0.7.1，用来验证 schema，不代表已经发布 1.0。
 
 ## 各客户端接入顺序
 
@@ -82,10 +82,11 @@
 ## 验收
 
 - 旧版 Windows 0.5 对 `schema: 3` 清单仍能判断版本，读不到平台键时回退顶层。
-- Android 0.6.2、macOS/Linux 0.7 的资产 URL、SHA-256、大小与 `latest.json` 一致。
+- Android 0.6.2、桌面 0.7.1 的资产 URL、SHA-256、大小与 `latest.json` 一致。
 - 删掉 `platforms.windows-x64` 后，Windows 客户端仍按顶层字段工作。
 - 任一资产哈希不符时，自动更新拒绝安装。
 - 清单中不出现 Cookie、密码、本机路径或窗口状态。
+
 
 
 

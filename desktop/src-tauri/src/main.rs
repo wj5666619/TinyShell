@@ -439,23 +439,7 @@ fn version_newer(candidate: &str, current: &str) -> bool {
     false
 }
 
-fn check_update() -> Result<Value, String> {
-    let key = update_platform_key().ok_or_else(|| "当前平台不在统一清单支持范围内".to_string())?;
-    let client = Client::builder()
-        .timeout(std::time::Duration::from_secs(20))
-        .user_agent(format!("TinyShell-Desktop/{APP_VERSION}"))
-        .build()
-        .map_err(|e| format!("创建更新检查客户端失败：{e}"))?;
-    let response = client
-        .get(UPDATE_URL)
-        .send()
-        .map_err(|e| format!("读取更新清单失败：{e}"))?;
-    if !response.status().is_success() {
-        return Err(format!("更新清单 HTTP {}", response.status()));
-    }
-    let root: Value = response
-        .json()
-        .map_err(|e| format!("更新清单不是合法 JSON：{e}"))?;
+fn parse_update_manifest(root: &Value, key: &str, current: &str) -> Result<Value, String> {
     let platform = root.get("platforms").and_then(|v| v.get(key));
     let source = match root.get("platforms") {
         Some(_) => match platform {
@@ -463,13 +447,13 @@ fn check_update() -> Result<Value, String> {
             None => {
                 return Ok(json!({
                     "available": false,
-                    "version": APP_VERSION,
+                    "version": current,
                     "platform": key,
                     "message": "当前平台暂时没有可用的更新资产",
                 }))
             }
         },
-        None => &root,
+        None => root,
     };
 
     let version = source.get("version").and_then(Value::as_str).unwrap_or("").trim();
@@ -489,10 +473,10 @@ fn check_update() -> Result<Value, String> {
     if size == 0 {
         return Err("更新清单文件大小无效".to_string());
     }
-    if !version_newer(version, APP_VERSION) {
+    if !version_newer(version, current) {
         return Ok(json!({
             "available": false,
-            "version": APP_VERSION,
+            "version": current,
             "remoteVersion": version,
             "platform": key,
             "message": "已是最新版本",
@@ -501,7 +485,7 @@ fn check_update() -> Result<Value, String> {
     Ok(json!({
         "available": true,
         "version": version,
-        "currentVersion": APP_VERSION,
+        "currentVersion": current,
         "url": url,
         "sha256": sha,
         "size": size,
@@ -509,6 +493,26 @@ fn check_update() -> Result<Value, String> {
         "platform": key,
         "message": format!("发现新版本 {version}，当前桌面版打开下载页手动安装。"),
     }))
+}
+
+fn check_update() -> Result<Value, String> {
+    let key = update_platform_key().ok_or_else(|| "当前平台不在统一清单支持范围内".to_string())?;
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent(format!("TinyShell-Desktop/{APP_VERSION}"))
+        .build()
+        .map_err(|e| format!("创建更新检查客户端失败：{e}"))?;
+    let response = client
+        .get(UPDATE_URL)
+        .send()
+        .map_err(|e| format!("读取更新清单失败：{e}"))?;
+    if !response.status().is_success() {
+        return Err(format!("更新清单 HTTP {}", response.status()));
+    }
+    let root: Value = response
+        .json()
+        .map_err(|e| format!("更新清单不是合法 JSON：{e}"))?;
+    parse_update_manifest(&root, key, APP_VERSION)
 }
 
 fn is_local_window(webview: &WebviewWindow) -> bool {
@@ -866,5 +870,45 @@ mod tests {
         assert!(valid_sha256(&"a".repeat(64)));
         assert!(!valid_sha256(&"A".repeat(64)));
         assert!(!valid_sha256("abc"));
+    }
+
+    #[test]
+    fn manifest_prefers_platform_entry() {
+        let root = json!({
+            "version": "0.9.9",
+            "platforms": {
+                "linux-x64": {
+                    "version": "0.7.2",
+                    "url": "https://example.com/app",
+                    "sha256": "a".repeat(64),
+                    "size": 123
+                }
+            }
+        });
+        let result = parse_update_manifest(&root, "linux-x64", "0.7.1").unwrap();
+        assert_eq!(result["available"], json!(true));
+        assert_eq!(result["version"], json!("0.7.2"));
+        assert_eq!(result["platform"], json!("linux-x64"));
+    }
+
+    #[test]
+    fn manifest_falls_back_to_legacy_shape() {
+        let root = json!({
+            "version": "0.7.2",
+            "url": "https://example.com/app",
+            "sha256": "a".repeat(64),
+            "size": 123
+        });
+        let result = parse_update_manifest(&root, "linux-x64", "0.7.1").unwrap();
+        assert_eq!(result["available"], json!(true));
+        assert_eq!(result["url"], json!("https://example.com/app"));
+    }
+
+    #[test]
+    fn manifest_reports_missing_platform_asset() {
+        let root = json!({ "platforms": { "windows-x64": { "version": "0.7.2" } } });
+        let result = parse_update_manifest(&root, "linux-x64", "0.7.1").unwrap();
+        assert_eq!(result["available"], json!(false));
+        assert_eq!(result["message"], json!("当前平台暂时没有可用的更新资产"));
     }
 }
