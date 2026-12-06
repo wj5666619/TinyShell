@@ -1,18 +1,18 @@
 {
   "schema": 3,
-  "version": "1.0.0",
-  "updatedAt": "2026-12-06T09:56:22Z",
-  "notes": "Windows 1.0 稳定版；其他平台按 platforms 独立版本更新。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.0/TinyShell-1.0.0.exe",
-  "sha256": "d74f58a4c8080da932e216b1acd6baca0791a43461f38e18988976b35844465a",
+  "version": "1.0.1",
+  "updatedAt": "2026-12-06T10:01:14Z",
+  "notes": "Windows 1.0.1 修复自动替换助手；其他平台按 platforms 独立版本更新。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
+  "sha256": "39b6cbc70c3540e421422ea00bcac5ade0e26edeb52ae75ed4a10959a1e2531a",
   "size": 1203712,
   "platforms": {
     "windows-x64": {
-      "version": "1.0.0",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.0/TinyShell-1.0.0.exe",
-      "sha256": "d74f58a4c8080da932e216b1acd6baca0791a43461f38e18988976b35844465a",
+      "version": "1.0.1",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
+      "sha256": "39b6cbc70c3540e421422ea00bcac5ade0e26edeb52ae75ed4a10959a1e2531a",
       "size": 1203712,
-      "notes": "Windows 1.0 稳定版：多标签、托盘、独立工具会话、桌面快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+      "notes": "Windows 1.0.1：修复无参数时更新助手替换失败；保留全部 1.0 功能。"
     },
     "android-arm64": {
       "version": "0.6.2",

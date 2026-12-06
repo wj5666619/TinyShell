@@ -187,7 +187,7 @@ public sealed class SyncService
         {
             Timeout = TimeSpan.FromSeconds(20)
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.0.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.0.1");
         return client;
     }
 
@@ -627,4 +627,5 @@ public sealed class SyncService
                || string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase);
     }
 }
+
 

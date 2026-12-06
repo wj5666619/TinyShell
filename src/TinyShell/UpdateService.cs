@@ -111,7 +111,9 @@ internal static class UpdateService
         var logFile = Path.Combine(UpdateDir(dataDir), "update-helper.log");
         var backup = target + ".bak";
         var argLine = string.Join(" ", relaunchArgs.Select(QuoteArgument));
-        var script = BuildScript(target, downloadedExe, backup, logFile, argLine, Process.GetCurrentProcess().Id);
+        var startLine = "Start-Process -FilePath $target -WorkingDirectory $wd";
+        if (!string.IsNullOrWhiteSpace(argLine)) startLine += " -ArgumentList $argLine";
+        var script = BuildScript(target, downloadedExe, backup, logFile, argLine, startLine, Process.GetCurrentProcess().Id);
         File.WriteAllText(helper, script, new UTF8Encoding(true));
 
         var powershell = Path.Combine(
@@ -133,7 +135,7 @@ internal static class UpdateService
     }
 
     private static string BuildScript(
-        string target, string newExe, string backup, string logFile, string argLine, int pid)
+        string target, string newExe, string backup, string logFile, string argLine, string startLine, int pid)
     {
         var wd = Path.GetDirectoryName(target) ?? ShellPaths.ExeDir;
         var script = new StringBuilder();
@@ -170,13 +172,13 @@ internal static class UpdateService
         script.AppendLine("        }");
         script.AppendLine("    }");
         script.AppendLine();
-        script.AppendLine("    Start-Process -FilePath $target -ArgumentList $argLine -WorkingDirectory $wd");
+        script.AppendLine("    " + startLine);
         script.AppendLine("    Add-Content -LiteralPath $log -Value ((Get-Date).ToString('s') + ' updated ' + $target)");
         script.AppendLine("} catch {");
         script.AppendLine("    Add-Content -LiteralPath $log -Value ((Get-Date).ToString('s') + ' update failed: ' + $_)");
         script.AppendLine("    if (Test-Path -LiteralPath $backup) {");
         script.AppendLine("        Copy-Item -LiteralPath $backup -Destination $target -Force");
-        script.AppendLine("        Start-Process -FilePath $target -ArgumentList $argLine -WorkingDirectory $wd");
+        script.AppendLine("        " + startLine);
         script.AppendLine("    }");
         script.AppendLine("} finally {");
         script.AppendLine("    Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue");
