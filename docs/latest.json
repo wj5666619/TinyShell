@@ -9,7 +9,7 @@
   "platforms": {
     "android-arm64": {
       "version": "0.6.6",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.6-android/TinyShell-0.6.6.apk",
+      "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.6.6.apk",
       "downloadUrls": [
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.6.6.apk",
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.6.6.apk",
@@ -18,7 +18,7 @@
       ],
       "sha256": "06cd932da2c9113b4058fbd61c63edaf8bdf54d9714055e39c04c0f53e0bf570",
       "size": 2724716,
-      "notes": "Android 0.6.6：下载更新包按 jsDelivr / Pages / ghfast / GitHub 顺序回退，每个包校验大小与 SHA-256，全部失败逐项列出地址和原因。"
+      "notes": "Android 0.6.6：清单主地址改为 jsDelivr 托管的 APK，0.6.5 也能直接升级；下载更新包按 jsDelivr / Pages / ghfast / GitHub 顺序回退，每个包校验大小与 SHA-256，全部失败逐项列出地址和原因。"
     },
     "macos-x64": {
       "version": "0.7.2",
