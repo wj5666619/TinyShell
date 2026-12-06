@@ -1,6 +1,6 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.2 把网页工具收进一个 1.22 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.6.3 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.4.2 把网页工具收进一个 1.22 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.6.4 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
@@ -51,11 +51,15 @@ pwsh -File .\build.ps1
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.61 MB 左右。
 
-- **安装**：从 [0.6.3 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.3-android) 下载 `TinyShell-0.6.3.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [0.6.4 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.4-android) 下载 `TinyShell-0.6.4.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
 
 <img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
+
+![Android 启动图标在圆形、圆角方形、Squircle 与方形遮罩下的合成预览](docs/android-icon-masks.png)
+
+安装包签名、zipalign、资源映射与图标哈希的检查结果见 [Android 0.6.4 校验](docs/android-0.6.4-verification.md)。
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
@@ -251,7 +255,7 @@ TinyShell.exe --open notes
       "sha256": "64 位小写十六进制",
       "size": 1203712
     },
-    "android-arm64": { "version": "0.6.3", "url": "https://…apk", "sha256": "…", "size": 2733548 }
+    "android-arm64": { "version": "0.6.4", "url": "https://…apk", "sha256": "…", "size": 2733548 }
   }
 }
 ```

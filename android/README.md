@@ -1,4 +1,4 @@
-# 小壳 Android 0.6.3
+# 小壳 Android 0.6.4
 
 Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。
 
@@ -104,7 +104,7 @@ WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode())
 
 0.6.2 起首页底部有「检查更新」，启动时也会静默检查一次：
 
-1. 读取 `BuildConfig.UPDATE_URL`（默认 `https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json`）。
+1. 读取 `BuildConfig.UPDATE_URL`（默认 `https://wj5666619.github.io/TinyShell/latest.json`）。
 2. 有 `platforms` 时只读 `platforms.android-arm64`；没有 `platforms` 的旧清单回退顶层 `version/url/sha256/size`。
 3. 要求 `https://`、64 位小写 SHA-256、正数文件大小；版本号按数字段比较。
 4. 下载到 `cacheDir/updates`，校验大小与 SHA-256 后才交给系统安装器。

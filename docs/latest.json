@@ -1,0 +1,46 @@
+{
+  "schema": 3,
+  "version": "1.4.2",
+  "updatedAt": "2026-12-06T12:14:07Z",
+  "notes": "Android 0.6.4 修复更新检查；Windows 1.4.2 当前稳定版。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
+  "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+  "size": 1284608,
+  "platforms": {
+    "android-arm64": {
+      "version": "0.6.4",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.4-android/TinyShell-0.6.4.apk",
+      "sha256": "92babce2b51b55131ab40bdbdcf577da71c925c0e8a6ec7f808d137be4812deb",
+      "size": 2733528,
+      "notes": "Android 0.6.4：更新清单切到 GitHub Pages，修复中国大陆网络下检查更新失败；图标与工具库不变。"
+    },
+    "macos-x64": {
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-macos-intel.dmg",
+      "sha256": "03057d5416ed26c6aceff70c8f66f2ed0ef9c63fe2289c7f6f0f309e95941606",
+      "size": 8714350,
+      "notes": "macOS Intel 0.7.2：下载校验后打开 DMG。"
+    },
+    "linux-x64": {
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-linux-amd64.AppImage",
+      "sha256": "d4d207aeab123cd70c366759beed379dc5c76069bcdf7eec535a1b7cf2ee2ec0",
+      "size": 83384824,
+      "notes": "Linux x64 0.7.2：下载校验后退出替换并重启。"
+    },
+    "windows-tauri-x64": {
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-windows-portable.exe",
+      "sha256": "d28ba921a4364d29512be252a034e96f02dc99e1939379f96b1288530eab0387",
+      "size": 12769792,
+      "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
+    },
+    "windows-x64": {
+      "version": "1.4.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
+      "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+      "size": 1284608,
+      "notes": "Windows 1.4.2：6 张内置卡片彩色图标，旧工具库按 id 自动补图标；多标签、命令行 pack、离线整包、独立会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+    }
+  }
+}

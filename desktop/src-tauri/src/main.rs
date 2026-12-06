@@ -14,7 +14,7 @@ use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowB
 const SEED_TOOLS: &str = include_str!("../../../tools.json");
 const APP_VERSION: &str = "0.7.2";
 const SCHEMA_VERSION: u32 = 2;
-const UPDATE_URL: &str = "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json";
+const UPDATE_URL: &str = "https://wj5666619.github.io/TinyShell/latest.json";
 const KEYRING_SERVICE: &str = "tinyshell-sync";
 const KEYRING_USER: &str = "webdav";
 

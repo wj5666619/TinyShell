@@ -1,5 +1,19 @@
 # 变更记录
 
+## [1.4.3] - 2026-12-06
+
+修复中国大陆网络下「检查更新」请求失败。
+
+### 修复
+
+- Windows、Android 与 Tauri 桌面端的默认更新清单从 `raw.githubusercontent.com` 切到 GitHub Pages：`https://wj5666619.github.io/TinyShell/latest.json`。
+- `docs/` 同步发布一份 `latest.json`，让官网和客户端读取同一份清单。
+- Android 0.6.4 与 Windows 1.4.3 仅包含该修复，不改动工具库和界面。
+
+### 验证
+
+- APK 资源级校验、签名、zipalign、图标映射和 6 张卡片图标哈希均通过；遮罩裁切用 108dp/72dp 规范合成预览，仍未做真机桌面截图。
+
 ## [1.4.2] - 2026-12-06
 
 补齐工具卡片图标和 Android 启动图标。

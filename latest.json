@@ -1,18 +1,18 @@
 {
   "schema": 3,
   "version": "1.4.2",
-  "updatedAt": "2026-12-06T11:52:50Z",
-  "notes": "Windows 1.4.2 与 Android 0.6.3：补齐 6 张工具卡片图标和安卓启动图标。",
+  "updatedAt": "2026-12-06T12:14:07Z",
+  "notes": "Android 0.6.4 修复更新检查；Windows 1.4.2 当前稳定版。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
   "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
   "size": 1284608,
   "platforms": {
     "android-arm64": {
-      "version": "0.6.3",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.3-android/TinyShell-0.6.3.apk",
-      "sha256": "cfed3e0545782cbf626573b6c3be51fc4b89d9cd2b6afe3e9fece72f01f2617b",
-      "size": 2733548,
-      "notes": "Android 0.6.3：6 张内置卡片彩色图标，启动图标改为自适应图标，旧工具库按 id 自动补图标。"
+      "version": "0.6.4",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.4-android/TinyShell-0.6.4.apk",
+      "sha256": "92babce2b51b55131ab40bdbdcf577da71c925c0e8a6ec7f808d137be4812deb",
+      "size": 2733528,
+      "notes": "Android 0.6.4：更新清单切到 GitHub Pages，修复中国大陆网络下检查更新失败；图标与工具库不变。"
     },
     "macos-x64": {
       "version": "0.7.2",
