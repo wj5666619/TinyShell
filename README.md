@@ -67,9 +67,9 @@ cd android
 
 本地发布签名配置放在 `android/keystore.properties` 和 `android/keystore/`，两者都已加入 `.gitignore`，不会进入公开仓库。首次构建如果提示缺少签名配置，请先按 `android/README.md` 生成自己的 keystore。
 
-## macOS / Linux 客户端（0.7，开发中）
+## macOS / Linux 客户端（0.7，桌面预览）
 
-0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。
+0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。安装包见 [`v0.7.0-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-desktop)：Windows 便携版 / NSIS、Linux AppImage / deb、macOS Intel DMG。
 
 - **工具窗口**：每张卡打开一个独立窗口；在线网页用 `WebviewUrl::External`，本地页用 `WebviewUrl::App`；再次点同一张卡会聚焦原窗口。
 - **工具库**：写入系统应用数据目录的 `tools.json`，临时文件 + `.bak` 后替换；仍兼容 Windows / Android 的 `url`、`path`、`color`、`partition` 字段。
