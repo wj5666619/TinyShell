@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.TinyShell" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.TinyShell" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/ts_accent</item>
         <item name="colorOnPrimary">#04211E</item>
         <item name="colorSecondary">@color/ts_accent</item>

@@ -1,18 +1,18 @@
 {
   "schema": 3,
   "version": "1.4.5",
-  "updatedAt": "2026-12-06T14:42:19Z",
-  "notes": "Windows 1.4.5：检查更新支持 Pages / jsDelivr / raw 多源回退；Android 保持 0.6.4。",
+  "updatedAt": "2026-12-06T15:07:35Z",
+  "notes": "Windows 1.4.5：检查更新支持 Pages / jsDelivr / raw 多源回退；Android 0.6.5 同步多源回退并修复深色弹窗。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.5/TinyShell-1.4.5.exe",
   "sha256": "c6c47adb9ab0b2e684d5d399fec58cc804df092f4c036dd2646f6b29c0418309",
   "size": 1290752,
   "platforms": {
     "android-arm64": {
-      "version": "0.6.4",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.4-android/TinyShell-0.6.4.apk",
-      "sha256": "92babce2b51b55131ab40bdbdcf577da71c925c0e8a6ec7f808d137be4812deb",
-      "size": 2733528,
-      "notes": "Android 0.6.4：更新清单切到 GitHub Pages，修复中国大陆网络下检查更新失败；图标与工具库不变。"
+      "version": "0.6.5",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.5-android/TinyShell-0.6.5.apk",
+      "sha256": "a76194df7ad107be5ee7a005745eebc8d67733df948589b1b3ec8a74aa219ce5",
+      "size": 2723036,
+      "notes": "Android 0.6.5：检查更新按 Pages / jsDelivr / raw 顺序回退，全部失败逐项说明；修复浅色系统下弹窗白底白字。"
     },
     "macos-x64": {
       "version": "0.7.2",

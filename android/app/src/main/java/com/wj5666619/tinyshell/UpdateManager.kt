@@ -4,11 +4,16 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -21,16 +26,67 @@ data class UpdateInfo(
     val notes: String
 )
 
+class UpdateCheckException(val attempts: List<String>) : Exception(
+    if (attempts.isEmpty()) {
+        "更新检查失败：没有可用的更新地址"
+    } else {
+        "更新检查失败，已尝试以下地址：\n\n" + attempts.joinToString("\n")
+    }
+)
+
 /**
  * Reads the cross-platform latest.json, using platforms.android-arm64 when
  * present. Older manifests without platforms fall back to the top-level fields.
  * The APK is downloaded to a private cache and checked against the manifest
  * SHA-256 and size before it is handed to the system installer.
+ *
+ * Since 0.6.5 the manifest address list is tried in order. A failed or stale
+ * source no longer stops the check; only when every source fails does it
+ * surface the per-address reasons.
  */
 class UpdateManager(private val context: Context) {
 
     fun check(): UpdateInfo? {
-        val connection = URL(BuildConfig.UPDATE_URL).openConnection() as HttpURLConnection
+        val attempts = mutableListOf<String>()
+        val sources = updateSources()
+        if (sources.isEmpty()) throw UpdateCheckException(emptyList())
+        var sawManifest = false
+
+        for (raw in sources) {
+            val url = raw.trim()
+            if (url.isEmpty()) continue
+            try {
+                val info = checkOne(url)
+                if (info == null) {
+                    sawManifest = true
+                    Log.w(TAG, "update source has no android entry: $url")
+                    continue
+                }
+                sawManifest = true
+                if (compareVersions(info.version, BuildConfig.VERSION_NAME) > 0) {
+                    Log.i(TAG, "update check source ok: $url -> ${info.version}")
+                    return info
+                }
+                Log.i(TAG, "update source is current or older: $url -> ${info.version}")
+            } catch (error: Exception) {
+                val reason = "${displayUrl(url)}：${friendly(error)}"
+                attempts.add(reason)
+                Log.w(TAG, "update check source failed: $url: ${error.javaClass.simpleName}: ${error.message}")
+            }
+        }
+
+        if (!sawManifest && attempts.isNotEmpty()) throw UpdateCheckException(attempts)
+        return null
+    }
+
+    private fun updateSources(): List<String> =
+        BuildConfig.UPDATE_URLS.split('|')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+    private fun checkOne(url: String): UpdateInfo? {
+        val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "GET"
             connection.connectTimeout = TimeUnit.SECONDS.toMillis(15).toInt()
@@ -48,20 +104,35 @@ class UpdateManager(private val context: Context) {
             val source = platform ?: root
 
             val version = source.optString("version").trim()
-            val url = source.optString("url").trim()
+            val apkUrl = source.optString("url").trim()
             val sha = source.optString("sha256").trim().lowercase(Locale.ROOT)
             val size = source.optLong("size", 0L)
             val notes = source.optString("notes").ifBlank { root.optString("notes") }
 
-            if (version.isBlank() || url.isBlank()) return null
-            if (!url.startsWith("https://")) throw IllegalStateException("更新地址必须是 https")
+            if (version.isBlank() || apkUrl.isBlank()) {
+                throw IllegalStateException("清单缺少 version 或 url")
+            }
+            if (!apkUrl.startsWith("https://")) throw IllegalStateException("更新地址必须是 https")
             if (!SHA256.matches(sha)) throw IllegalStateException("更新清单 SHA-256 格式不正确")
             if (size <= 0L) throw IllegalStateException("更新清单文件大小无效")
-            if (compareVersions(version, BuildConfig.VERSION_NAME) <= 0) return null
-            return UpdateInfo(version, url, sha, size, notes)
+            return UpdateInfo(version, apkUrl, sha, size, notes)
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun displayUrl(url: String): String {
+        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return url
+        val host = uri.host ?: return url
+        return if (uri.port == -1) "$host${uri.path}" else "$host:${uri.port}${uri.path}"
+    }
+
+    private fun friendly(error: Throwable): String = when (error) {
+        is SocketTimeoutException -> "请求超时"
+        is UnknownHostException -> "域名解析失败"
+        is ConnectException -> "无法连接"
+        is IOException -> "网络错误：${error.message ?: error.javaClass.simpleName}"
+        else -> error.message ?: error.javaClass.simpleName
     }
 
     fun download(info: UpdateInfo): File {
@@ -154,6 +225,7 @@ class UpdateManager(private val context: Context) {
     }
 
     companion object {
+        private const val TAG = "TinyShellUpdate"
         private val SHA256 = Regex("[a-f0-9]{64}")
     }
 }
