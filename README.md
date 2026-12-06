@@ -83,7 +83,7 @@ cd desktop\src-tauri
 cargo build --release
 ```
 
-macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在四个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel/Apple Silicon DMG）。
+macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在四个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG）。
 
 ## 在界面里管理工具
 

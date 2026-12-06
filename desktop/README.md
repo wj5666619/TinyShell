@@ -38,7 +38,7 @@ cargo install tauri-cli --version "^2" --locked
 cargo tauri build --bundles dmg
 ```
 
-`../.github/workflows/desktop.yml` 提供 GitHub Actions 的 Windows / Linux / macOS Intel / macOS Apple Silicon 四路构建，手动触发或推 `v*-desktop` 标签。
+`../.github/workflows/desktop.yml` 提供 GitHub Actions 的 Windows / Linux / macOS Intel 三路构建，手动触发或推 `v*-desktop` 标签。
 
 ## 结构
 
