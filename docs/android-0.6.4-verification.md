@@ -35,4 +35,12 @@
 
 `docs/android-icon-masks.png` 按自适应图标规范合成：108dp 画布、中间 72dp 可见区、66dp 安全区，分别检查圆形、圆角方形、Squircle 和未裁切方形。
 
-这是按规范生成的预览，不是真机或模拟器桌面截图；不同 OEM 启动器仍可能使用自己的遮罩曲线。
+## 模拟器实测（2026-12-06）
+
+在 Android 15（API 35，Pixel 6，1080×2400 / 420dpi）模拟器安装 0.6.4 release APK，Pixel Launcher 应用抽屉中实际显示为圆形遮罩：
+
+![小壳在 Android 15 模拟器应用抽屉中的圆形遮罩图标](android-launcher-app.png)
+
+- 圆形可见区内 logo 完整，无裁切；前景安全区外露部分被遮罩自然切掉。
+- 该模拟器 Pixel Launcher 固定使用圆形遮罩，无法切换圆角方形；圆角方形、Squircle 与方形仍是规范合成预览，不是实机截图。
+- 不同 OEM 启动器仍可能使用自己的遮罩曲线。
