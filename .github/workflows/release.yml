@@ -9,9 +9,9 @@ permissions:
 
 jobs:
   release:
-    # Android-only releases use tags like v0.6.1-android and must not trigger
-    # the Windows exe/manifest pipeline.
-    if: ${{ !contains(github.ref_name, '-android') }}
+    # Android-only releases use tags like v0.6.1-android and desktop releases
+    # use v0.7.0-desktop; neither should trigger the Windows exe pipeline.
+    if: ${{ !contains(github.ref_name, '-android') && !contains(github.ref_name, '-desktop') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
