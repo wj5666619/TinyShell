@@ -17,8 +17,8 @@
     "android-arm64": {
       "version": "0.6.2",
       "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.2-android/TinyShell-0.6.2.apk",
-      "sha256": "a2e955a039ac070327f4e11ca4a4ad398fb668e97d5b706e9704a0af70fc612f",
-      "size": 2391834,
+      "sha256": "437f47b364c29fdb9d04befbb4520ebc76866f53868d17f42d2fc828a4f70c79",
+      "size": 2391830,
       "notes": "Android 0.6.2：应用内更新，读取统一清单并校验 APK"
     },
     "macos-x64": {
@@ -37,4 +37,3 @@
     }
   }
 }
-
