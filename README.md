@@ -150,8 +150,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "0.4.1",
-  "url": "https://example.com/tinyshell/TinyShell-0.4.1.exe",
+  "version": "0.5.0",
+  "url": "https://example.com/tinyshell/TinyShell-0.5.0.exe",
   "sha256": "64 位小写十六进制",
   "size": 1202176,
   "notes": "本次更新说明"

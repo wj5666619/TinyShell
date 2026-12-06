@@ -41,7 +41,7 @@ exe 里只打包了外壳和内置网页，真正的网页工具由 WebView2 在
 
 ```json
 {
-  "updateUrl": "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json",
+  "updateUrl": "https://github.com/wj5666619/TinyShell/releases/latest/download/latest.json",
   "autoUpdate": true
 }
 ```

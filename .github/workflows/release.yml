@@ -30,12 +30,30 @@ jobs:
           $size = (Get-Item dist/TinyShell.exe).Length / 1MB
           Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
 
+      - name: 生成更新清单
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          $exe = Get-Item dist/TinyShell.exe
+          $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifest = [ordered]@{
+            version = $version
+            url = "https://github.com/${{ github.repository }}/releases/download/$tag/TinyShell.exe"
+            sha256 = $sha
+            size = $exe.Length
+            notes = "小壳工作台 $version：WebDAV 配置同步与单页 EXE 导出"
+          }
+          $manifest | ConvertTo-Json | Set-Content dist/latest.json -Encoding utf8
+          Get-Content dist/latest.json
+
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/TinyShell.exe
             dist/tools.json
             dist/app.json
+            dist/latest.json
           generate_release_notes: true
           body: |
             下载 `TinyShell.exe`、`tools.json` 和 `app.json`，放在同一个目录，双击 exe 即可运行。

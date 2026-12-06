@@ -63,7 +63,7 @@ signtool sign /f cert.pfx /p <password> /tr http://timestamp.digicert.com /td sh
 仓库自带两条工作流：
 
 - `.github/workflows/ci.yml`：push / PR 时跑一次完整构建，产物作为 artifact 上传。
-- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe`、`tools.json` 与 `app.json`。
+- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe`、`tools.json`、`app.json` 和按本次构建哈希生成的 `latest.json`。
 
 发版前可以本地跑一遍：
 

@@ -20,6 +20,6 @@
   "backgroundColor": "#0A0C0F",
   "icon": "",
   "userAgent": "",
-  "updateUrl": "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json",
+  "updateUrl": "https://github.com/wj5666619/TinyShell/releases/latest/download/latest.json",
   "autoUpdate": true
 }
