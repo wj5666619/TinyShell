@@ -1,17 +1,17 @@
 {
   "schema": 3,
   "version": "1.0.1",
-  "updatedAt": "2026-12-06T10:01:14Z",
-  "notes": "Windows 1.0.1 修复自动替换助手；其他平台按 platforms 独立版本更新。",
+  "updatedAt": "2026-12-06T10:02:59Z",
+  "notes": "Windows 1.0.1 发布；其他平台按 platforms 中的独立版本更新。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
-  "sha256": "39b6cbc70c3540e421422ea00bcac5ade0e26edeb52ae75ed4a10959a1e2531a",
-  "size": 1203712,
+  "sha256": "e1f2c5fc99e59a8795a6ac70dbd55a5cf2a250110d735f15734b5e9fc84d7eaf",
+  "size": 1204224,
   "platforms": {
     "windows-x64": {
       "version": "1.0.1",
       "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.1/TinyShell-1.0.1.exe",
-      "sha256": "39b6cbc70c3540e421422ea00bcac5ade0e26edeb52ae75ed4a10959a1e2531a",
-      "size": 1203712,
+      "sha256": "e1f2c5fc99e59a8795a6ac70dbd55a5cf2a250110d735f15734b5e9fc84d7eaf",
+      "size": 1204224,
       "notes": "Windows 1.0.1：修复无参数时更新助手替换失败；保留全部 1.0 功能。"
     },
     "android-arm64": {
