@@ -89,6 +89,13 @@ I TinyShellUpdate: update source is current or older: https://cdn.jsdelivr.net/g
 
 0.6.5 把 `Theme.TinyShell` 的父主题从 `Theme.Material3.DayNight.NoActionBar` 改为 `Theme.Material3.Dark.NoActionBar`。此前系统处于浅色模式时，Material 弹窗使用浅色 surface，而应用把 `textColorPrimary` 固定成浅色，导致「白底白字」。修改后，浅色系统下弹窗仍为深色底、浅色字；上图即为修复后的实际截图。
 
+## 发布后线上校验
+
+- Release：`v0.6.5-android`，id `471291205`，APK asset id `841418337`。
+- GitHub 返回的资产 `digest` 为 `sha256:a76194df7ad107be5ee7a005745eebc8d67733df948589b1b3ec8a74aa219ce5`，与本地 APK 一致；大小 2,723,036 B。
+- GitHub Pages 清单在发布后返回 Android 0.6.5；安装 0.6.5 的应用再点「检查更新」，Pages 源日志为 `0.6.5`，最终提示「已是最新版本 v0.6.5」。
+- jsDelivr 的 `@main` 地址仍有 CDN 缓存，发布后短时间仍返回旧的 0.6.4 / Windows 1.4.4；按提交号 `@3c12b864003d08b59ba44e222dcb2bdc2c7c8cde` 访问已返回 0.6.5 / 1.4.5。应用默认先读 Pages，因此不影响主路径。
+
 ## 与 Windows 的差异
 
 Windows 1.4.5 的多源回退已经发布；Android 0.6.5 把同一套顺序尝试与逐项失败说明补齐。两端都只解决「读清单」失败，下载仍使用清单里的单个 `url`。
