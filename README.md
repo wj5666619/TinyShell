@@ -212,6 +212,26 @@ TinyShell.exe --open notes
 }
 ```
 
+1.0 起客户端还会优先读跨平台条目；旧清单继续可用：
+
+```json
+{
+  "schema": 3,
+  "version": "1.0.0",
+  "platforms": {
+    "windows-x64": {
+      "version": "1.0.0",
+      "url": "https://example.com/tinyshell/TinyShell-1.0.0-windows-setup.exe",
+      "sha256": "64 位小写十六进制",
+      "size": 3167461
+    },
+    "android-arm64": { "version": "1.0.0", "url": "https://…apk", "sha256": "…", "size": 2371142 }
+  }
+}
+```
+
+平台条目缺 `sha256` 或 `size` 会被拒绝，不会拿旧 Windows 哈希去配新地址。完整格式见 [`docs/update-manifest.md`](docs/update-manifest.md)，机器校验用 [`manifest.schema.json`](manifest.schema.json)。
+
 - 下载与清单地址只允许 `https`；本机调试可用 `http://127.0.0.1` 或 `http://localhost`。
 - `autoUpdate: true`：下载到 `%LOCALAPPDATA%\TinyShell\apps\<name>\updates\`，校验通过后弹窗询问是否重启安装；替换前备份 `.bak`，失败会回滚。
 - `autoUpdate: false`：只弹窗询问是否打开下载页，不自动替换 exe。

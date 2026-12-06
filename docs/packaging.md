@@ -50,16 +50,18 @@ pwsh -File .\build.ps1 -SkipPublish    # 只更新内置网页包
 
 ## Android APK
 
-Android 0.6 单独构建，不参与 Windows 的 `build.ps1`：
+Android 0.6 / 0.6.1 单独构建，不参与 Windows 的 `build.ps1`：
 
 ```powershell
 cd android
 .\gradlew.bat assembleRelease
 ```
 
-要求 JDK 17、Android SDK 35。产物为 `android/app/build/outputs/apk/release/app-release.apk`，约 2.3 MB。Release 签名读取本地 `android/keystore.properties`，该文件和 `android/keystore/` 都不进仓库；详细步骤见 `android/README.md`。
+要求 JDK 17、Android SDK 35。产物为 `android/app/build/outputs/apk/release/app-release.apk`，0.6.1 约 2.37 MB。Release 签名读取本地 `android/keystore.properties`，该文件和 `android/keystore/` 都不进仓库；详细步骤见 `android/README.md`。
 
-Android 与 Windows 的版本号暂时分开：Windows 仍是 0.5.0，Android 是 0.6.0。0.6 以 GitHub **Pre-release** 发布，避免 `releases/latest` 把 Windows 自动更新指向只含 APK 的版本；Windows 的 `latest.json` 继续指向 0.5.0 exe。后续 Android-only 版本请使用 `v0.6.1-android` 这类标签，`release.yml` 会跳过 `-android` 标签，避免再生成 Windows exe 资产。
+平台版本号各自独立：Windows 0.5.0、Android 0.6.1、macOS/Linux 0.7.0、iOS 0.8.0。所有移动端和桌面端版本都用 **Pre-release**，避免 `releases/latest` 把 Windows 自动更新指向只含 APK / DMG 的版本。带后缀的标签（`v0.6.1-android`、`v0.7.0-desktop`、`v0.8.0-ios`）会被 `release.yml` 跳过，不会生成 Windows exe 资产。
+
+1.0 的统一清单见 [`update-manifest.md`](update-manifest.md)；`latest.json` 用 `platforms.<平台>` 分资产，旧顶层字段保留兼容。
 
 ## 代码签名（建议）
 
@@ -116,6 +118,12 @@ $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
   size = $exe.Length
   notes = 'WebDAV 配置同步与单页 EXE 导出'
 } | ConvertTo-Json | Set-Content .\dist\latest.json -Encoding utf8
+```
+
+上面的旧格式仍兼容。1.0 发版用仓库脚本生成 `schema: 3` 的统一清单：
+
+```powershell
+.\scripts\generate-latest.ps1 -Tag v1.0.0 -Version 1.0.0 -Output dist/latest.json
 ```
 
 把 `latest.json` 的地址填进 `app.json` 的 `updateUrl`，并保持：
