@@ -59,7 +59,7 @@ jobs:
             url = $url
             sha256 = $sha
             size = (Get-Item (Join-Path dist $asset)).Length
-            notes = "Windows $version：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+            notes = "Windows $version：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
           }
           if (-not $root.platforms) { $root | Add-Member -NotePropertyName platforms -NotePropertyValue ([pscustomobject]@{}) }
           $root.platforms | Add-Member -NotePropertyName 'windows-x64' -NotePropertyValue $platform -Force
@@ -76,7 +76,7 @@ jobs:
           @"
           # 小壳 Windows $version
 
-          Windows 单文件工作台，包含多标签、工具快捷键（Ctrl+1…9）、退出恢复标签、卡片拖动排序与置顶、托盘、独立工具会话、桌面快捷方式、单页 EXE、WebDAV 同步与自动更新。
+          Windows 单文件工作台，包含多标签、工具快捷键（Ctrl+1…9）、退出恢复标签、卡片拖动排序与置顶、命令行 pack、托盘、独立工具会话、桌面快捷方式、单页 EXE、WebDAV 同步与自动更新。
 
           下载 ``TinyShell-$version.zip``，解压后双击 exe；或只下载 ``TinyShell-$version.exe`` 并放在 ``tools.json``、``app.json`` 旁边。
 

@@ -13,6 +13,9 @@ internal static class Program
     {
         Log.Write("TinyShell start: " + string.Join(" ", args));
 
+        if (PackCommand.IsPack(args))
+            return PackCommand.Run(args);
+
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);

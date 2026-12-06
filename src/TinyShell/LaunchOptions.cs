@@ -64,6 +64,7 @@ internal sealed class LaunchOptions
 
         用法：TinyShell.exe [选项]
 
+          pack <网址> --out <文件>  命令行打包单页 exe；详细参数用 pack --help
           --dev                    开发模式：开发者工具、右键菜单、页面热重载
           --app <目录>             指定网页目录（覆盖 exe 旁的 app 目录）
           --config <文件>          指定配置文件（默认 exe 同目录 app.json）
