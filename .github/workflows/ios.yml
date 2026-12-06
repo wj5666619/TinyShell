@@ -1,0 +1,59 @@
+name: iOS 0.8
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*-ios"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: iOS Simulator
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: 构建模拟器 App
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project TinyShell.xcodeproj \
+            -scheme TinyShell \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 打包与校验
+        working-directory: ios
+        run: |
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Release-iphonesimulator/TinyShell.app \
+            dist/TinyShell-0.8.0-ios-simulator.zip
+          shasum -a 256 dist/TinyShell-0.8.0-ios-simulator.zip \
+            | tee dist/SHA256SUMS-0.8.0-ios.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TinyShell-0.8.0-ios-simulator
+          path: |
+            ios/dist/TinyShell-0.8.0-ios-simulator.zip
+            ios/dist/SHA256SUMS-0.8.0-ios.txt
+          if-no-files-found: error

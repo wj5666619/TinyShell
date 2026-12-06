@@ -1,7 +1,39 @@
 {
+  "schema": 3,
   "version": "0.5.0",
+  "updatedAt": "2026-12-06T12:00:00Z",
+  "notes": "统一更新清单预览：Windows 0.5、Android 0.6.1、macOS/Linux 0.7 各自按平台读取。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
   "sha256": "17ab25f357178f44c3113149f8c0e74667d42757b266c896ca2799eedc08a928",
   "size": 1202176,
-  "notes": "小壳工作台 0.5.0：WebDAV 配置同步（卡片合并、墓碑删除、DPAPI 加密密码）与在线网页单页 EXE 导出。"
+  "platforms": {
+    "windows-x64": {
+      "version": "0.5.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
+      "sha256": "17ab25f357178f44c3113149f8c0e74667d42757b266c896ca2799eedc08a928",
+      "size": 1202176,
+      "notes": "Windows 0.5：多标签、独立登录态、WebDAV 同步、单页 EXE。"
+    },
+    "android-arm64": {
+      "version": "0.6.1",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.1-android/TinyShell-0.6.1.apk",
+      "sha256": "cbbf0a1ba431925c41a049844258a7dea21422930d26d1faca0b22e85cba92f0",
+      "size": 2371142,
+      "notes": "Android 0.6.1：卡片网站图标、WebDAV 同步。"
+    },
+    "macos-x64": {
+      "version": "0.7.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-desktop/TinyShell-0.7.0-macos-intel.dmg",
+      "sha256": "aa2ef96b25687ce32c8df69beeef986d670f643a373e59a25ac359633649ce62",
+      "size": 8675314,
+      "notes": "macOS Intel 0.7：Tauri 2 桌面壳。"
+    },
+    "linux-x64": {
+      "version": "0.7.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-desktop/TinyShell-0.7.0-linux-amd64.AppImage",
+      "sha256": "469b03daafd973c85dc21c7ffb327c57b390a3f77469c1f9d56adc204221fbc1",
+      "size": 83327480,
+      "notes": "Linux x64 0.7：Tauri 2 桌面壳。"
+    }
+  }
 }

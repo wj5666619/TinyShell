@@ -1,0 +1,52 @@
+{
+  "tools": [
+    {
+      "id": "caoliao",
+      "name": "草料二维码",
+      "description": "生成、解码、批量制作二维码",
+      "url": "https://cli.im/",
+      "color": "#4F9BFF",
+      "partition": "caoliao"
+    },
+    {
+      "id": "tinypng",
+      "name": "TinyPNG",
+      "description": "在线压缩 PNG / JPG，几乎不损画质",
+      "url": "https://tinypng.com/",
+      "color": "#3DBE8B",
+      "partition": "tinypng"
+    },
+    {
+      "id": "excalidraw",
+      "name": "Excalidraw",
+      "description": "手绘风白板，草图与流程图",
+      "url": "https://excalidraw.com/",
+      "color": "#B07CFF",
+      "partition": "excalidraw"
+    },
+    {
+      "id": "photopea",
+      "name": "Photopea",
+      "description": "在线 PS，能打开 PSD",
+      "url": "https://www.photopea.com/",
+      "color": "#E46A6A",
+      "partition": "photopea"
+    },
+    {
+      "id": "notes",
+      "name": "便签",
+      "description": "随手记，自动保存在本机",
+      "path": "tools/notes/index.html",
+      "color": "#E8B84B",
+      "partition": "notes"
+    },
+    {
+      "id": "timer",
+      "name": "番茄钟",
+      "description": "25 分钟专注计时",
+      "path": "tools/timer/index.html",
+      "color": "#FF7A6B",
+      "partition": "timer"
+    }
+  ]
+}

@@ -8,8 +8,9 @@ namespace TinyShell;
 
 /// <summary>
 /// 更新清单格式：
-/// { "version":"0.4.1", "url":"https://.../TinyShell.exe",
-///   "sha256":"64位小写十六进制", "size":123456, "notes":"..." }
+/// 旧版：{ "version":"0.4.1", "url":"https://.../TinyShell.exe",
+///        "sha256":"64位小写十六进制", "size":123456, "notes":"..." }
+/// 1.0：{ "version":"1.0.0", "platforms":{ "windows-x64":{...} } }
 /// 自动更新必须提供 sha256；没有校验值的清单只允许手动下载。
 /// </summary>
 internal static class UpdateChecker
@@ -20,6 +21,8 @@ internal static class UpdateChecker
         string? Notes,
         string? Sha256,
         long? Size);
+
+    private const string WindowsPlatform = "windows-x64";
 
     private static readonly HttpClient Http = CreateClient();
 
@@ -38,17 +41,20 @@ internal static class UpdateChecker
         var json = await Http.GetStringAsync(url).ConfigureAwait(false);
         var root = JObject.Parse(json);
 
-        var version = root.Value<string>("version");
-        var link = root.Value<string>("url");
-        var notes = root.Value<string>("notes");
-        var sha = root.Value<string>("sha256");
-        var size = root.Value<long?>("size");
+        // 1.0 清单优先按平台取资产；旧清单没有 platforms，继续读顶层字段。
+        var platform = root["platforms"]?[WindowsPlatform] as JObject;
+        var version = platform?.Value<string>("version") ?? root.Value<string>("version");
+        var link = platform?.Value<string>("url") ?? root.Value<string>("url");
+        var notes = platform?.Value<string>("notes") ?? root.Value<string>("notes");
+        var sha = platform?.Value<string>("sha256") ?? root.Value<string>("sha256");
+        var size = platform?.Value<long?>("size") ?? root.Value<long?>("size");
 
         if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(link)) return null;
         if (!IsAllowedUrl(link!, allowLocalHttp: true)) return null;
 
         sha = string.IsNullOrWhiteSpace(sha) ? null : sha!.Trim().ToLowerInvariant();
         if (sha != null && !IsSha256(sha)) return null;
+        if (size.HasValue && size.Value <= 0) return null;
 
         return new UpdateInfo(version!.Trim(), link!.Trim(), notes, sha, size);
     }

@@ -30,3 +30,11 @@ desktop.ini
 # Fody 生成
 src/TinyShell/FodyWeavers.xsd
 
+# iOS / Xcode
+ios/TinyShell.xcodeproj/
+ios/*.xcworkspace/
+ios/build/
+ios/dist/
+ios/Resources/Info.plist
+ios/DerivedData/
+

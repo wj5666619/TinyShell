@@ -1,0 +1,74 @@
+name: TinyShell
+
+options:
+  bundleIdPrefix: com.wj5666619
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    SUPPORTS_MACCATALYST: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  TinyShell:
+    type: application
+    platform: iOS
+    sources:
+      - path: TinyShell
+      - path: Resources/Assets.xcassets
+      - path: Resources/WebApp
+        type: folder
+      - path: Resources/tools.json
+      - path: Resources/PrivacyInfo.xcprivacy
+    info:
+      path: Resources/Info.plist
+      properties:
+        CFBundleDisplayName: 小壳
+        CFBundleShortVersionString: "0.8.0"
+        CFBundleVersion: "800"
+        LSApplicationCategoryType: public.app-category.utilities
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSCameraUsageDescription: 网页工具请求拍照或扫码时使用。
+        NSMicrophoneUsageDescription: 网页工具请求录音时使用。
+        NSPhotoLibraryUsageDescription: 网页工具上传图片时使用。
+        NSPhotoLibraryAddUsageDescription: 网页工具保存图片时使用。
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wj5666619.tinyshell
+        PRODUCT_NAME: TinyShell
+        MARKETING_VERSION: "0.8.0"
+        CURRENT_PROJECT_VERSION: "800"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_STRICT_CONCURRENCY: minimal
+
+schemes:
+  TinyShell:
+    build:
+      targets:
+        TinyShell: all
+    run:
+      config: Debug
+    archive:
+      config: Release

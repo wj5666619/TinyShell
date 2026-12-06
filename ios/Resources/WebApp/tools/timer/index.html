@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>番茄钟</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --text: #e9edf5;
+    --muted: #98a2b3;
+    --faint: #6f7a8c;
+    --accent: #ff7a6b;
+    --line: #262c36;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(700px 360px at 50% 0%, rgba(255, 122, 107, .11), transparent 66%),
+      var(--bg);
+    color: var(--text);
+    font: 14px/1.6 "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { width: 340px; text-align: center; }
+
+  .mode {
+    display: inline-flex; gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(22, 26, 32, .9);
+  }
+
+  .mode button {
+    border: 0; background: transparent;
+    color: var(--muted);
+    font: inherit; font-size: 12px;
+    padding: 5px 12px; border-radius: 999px;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+
+  .mode button.on { color: #ffd9d3; background: rgba(255, 122, 107, .16); }
+
+  .ring { position: relative; width: 260px; height: 260px; margin: 26px auto 0; }
+
+  .ring svg { width: 100%; height: 100%; }
+
+  .ring .face {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    align-content: center;
+  }
+
+  .time {
+    font: 600 46px/1 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .label { margin-top: 8px; font-size: 11.5px; color: var(--faint); letter-spacing: 2px; }
+
+  .actions { display: flex; justify-content: center; gap: 10px; margin-top: 26px; }
+
+  .primary {
+    min-width: 108px; height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 122, 107, .45);
+    background: rgba(255, 122, 107, .16);
+    color: #ffd9d3;
+    font: inherit; font-size: 14px;
+    cursor: pointer;
+    transition: background .15s ease, transform .1s ease;
+  }
+
+  .primary:hover { background: rgba(255, 122, 107, .26); }
+  .primary:active { transform: translateY(1px); }
+
+  .ghost {
+    min-width: 78px; height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(22, 26, 32, .8);
+    color: var(--muted);
+    font: inherit; font-size: 13px;
+    cursor: pointer;
+  }
+
+  .ghost:hover { color: var(--text); border-color: #3a4354; }
+
+  .foot { margin-top: 22px; font-size: 12px; color: var(--faint); }
+  .foot b { color: #d8dfea; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mode">
+    <button data-min="25" class="on">专注 25</button>
+    <button data-min="5">休息 5</button>
+    <button data-min="15">长休 15</button>
+  </div>
+
+  <div class="ring">
+    <svg viewBox="0 0 260 260">
+      <circle cx="130" cy="130" r="112" fill="none" stroke="#1e242e" stroke-width="10"></circle>
+      <circle id="progress" cx="130" cy="130" r="112" fill="none" stroke="url(#g)" stroke-width="10"
+              stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="0"
+              transform="rotate(-90 130 130)"></circle>
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff9a7a"></stop>
+          <stop offset="1" stop-color="#ff5f6d"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="face">
+      <div class="time" id="time">25:00</div>
+      <div class="label" id="label">专注时间</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="start">开始</button>
+    <button class="ghost" id="reset">重置</button>
+  </div>
+
+  <div class="foot">今天完成 <b id="count">0</b> 个番茄</div>
+</div>
+
+<script>
+  var TOTAL = 25 * 60;
+  var left = TOTAL;
+  var running = false;
+  var endAt = 0;
+  var ticker = 0;
+  var mode = 25;
+  var KEY = 'tinyshell.timer.v1';
+
+  var progress = document.getElementById('progress');
+  var timeEl = document.getElementById('time');
+  var labelEl = document.getElementById('label');
+  var startEl = document.getElementById('start');
+
+  function todayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+
+  function loadCount() {
+    try {
+      var data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      document.getElementById('count').textContent = data.day === todayKey() ? (data.count || 0) : 0;
+    } catch (e) { /* ignore */ }
+  }
+
+  function bumpCount() {
+    var data = { day: todayKey(), count: 1 };
+    try {
+      var old = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (old.day === data.day) data.count = (old.count || 0) + 1;
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) { /* ignore */ }
+    document.getElementById('count').textContent = data.count;
+  }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function draw() {
+    var mm = Math.floor(left / 60);
+    var ss = left % 60;
+    timeEl.textContent = pad(mm) + ':' + pad(ss);
+    var ratio = TOTAL === 0 ? 0 : left / TOTAL;
+    progress.style.strokeDashoffset = (703.7 * (1 - ratio)).toFixed(1);
+    document.title = running ? timeEl.textContent + ' · 番茄钟' : '番茄钟';
+    if (running && left > 0) labelEl.textContent = mode === 25 ? '专注中' : '休息中';
+    else labelEl.textContent = mode === 25 ? '专注时间' : '休息时间';
+  }
+
+  function setMode(min) {
+    mode = min;
+    TOTAL = min * 60;
+    left = TOTAL;
+    running = false;
+    clearInterval(ticker);
+    startEl.textContent = '开始';
+    draw();
+  }
+
+  function beep() {
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.14, 0.28].forEach(function (offset) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.frequency.value = 880;
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.25);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.3);
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function finish() {
+    running = false;
+    clearInterval(ticker);
+    left = 0;
+    startEl.textContent = '再来一轮';
+    beep();
+    if (mode === 25) bumpCount();
+    draw();
+    labelEl.textContent = mode === 25 ? '完成一个番茄' : '休息结束';
+  }
+
+  function tick() {
+    var remain = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    if (remain !== left) {
+      left = remain;
+      draw();
+    }
+    if (remain <= 0) finish();
+  }
+
+  function start() {
+    if (running) {
+      running = false;
+      clearInterval(ticker);
+      startEl.textContent = '继续';
+      draw();
+      return;
+    }
+
+    if (left <= 0) left = TOTAL;
+    running = true;
+    endAt = Date.now() + left * 1000;
+    startEl.textContent = '暂停';
+    clearInterval(ticker);
+    ticker = setInterval(tick, 500);
+    draw();
+  }
+
+  document.querySelectorAll('.mode button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.mode button').forEach(function (b) { b.classList.remove('on'); });
+      btn.classList.add('on');
+      setMode(parseInt(btn.dataset.min, 10));
+    });
+  });
+
+  startEl.addEventListener('click', start);
+  document.getElementById('reset').addEventListener('click', function () {
+    running = false;
+    clearInterval(ticker);
+    left = TOTAL;
+    startEl.textContent = '开始';
+    draw();
+  });
+
+  window.addEventListener('beforeunload', function () { clearInterval(ticker); });
+
+  loadCount();
+  draw();
+</script>
+</body>
+</html>
