@@ -104,8 +104,8 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 
 ![iOS 0.8 模拟器截图](docs/ios-0.8.png)
 
-- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一份 `tools.json`。
-- **网站图标**：优先 `icon`，没有时抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
+- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一套 6 张内置图标。
+- **网站图标**：优先 `icon`；`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
 - **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。
 - **边界**：在线工具只接受 `https`；0.8 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
 - **签名**：仓库没有 Apple Developer 证书，因此目前没有 `.ipa` / TestFlight 包。需要真机或 TestFlight 时，用自己的 Team 在 Xcode 里重签名，步骤见 [`ios/README.md`](ios/README.md)。
@@ -222,6 +222,8 @@ TinyShell.exe --open notes
 ## 检查与自动更新
 
 更新是配置驱动的：没有 `updateUrl` 时，页脚「检查更新」和托盘菜单仍可点，但只会提示“还没有配置更新地址”。
+
+1.4.3 在部分 Windows 上仍会因缺少 TLS 1.2 无法检查更新，需要手动下载 1.4.4 覆盖一次；1.4.4 起自动检查与下载恢复正常。
 
 在 exe 旁边放一份 `app.json`：
 

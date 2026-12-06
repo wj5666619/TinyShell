@@ -16,6 +16,12 @@ final class ToolIconLoader: ObservableObject {
         let token = requestToken
         task?.cancel()
 
+        if let icon = tool.icon.nilIfBlank, let bundled = Self.bundledIcon(icon) {
+            Self.cache.setObject(bundled, forKey: icon as NSString)
+            image = bundled
+            return
+        }
+
         if let icon = tool.icon.nilIfBlank, let cached = Self.cache.object(forKey: icon as NSString) {
             image = cached
             return
@@ -39,6 +45,16 @@ final class ToolIconLoader: ObservableObject {
                 return
             }
         }
+    }
+
+    private static func bundledIcon(_ path: String) -> UIImage? {
+        let trimmed = path.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("assets/"), !trimmed.contains("..") else { return nil }
+        guard let root = Bundle.main.resourceURL?
+            .appendingPathComponent("WebApp", isDirectory: true) else { return nil }
+        let file = root.appendingPathComponent(trimmed)
+        guard FileManager.default.fileExists(atPath: file.path) else { return nil }
+        return UIImage(contentsOfFile: file.path)
     }
 
     private static func sources(for tool: Tool) -> [String] {

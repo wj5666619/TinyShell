@@ -44,7 +44,7 @@ xcodebuild \
 
 - 卡片工作台：单列卡片、搜索、长按编辑/删除、添加工具。
 - 在线工具只接受 `https`；本地页面读取应用内置 `WebApp/tools/...`。
-- 每张卡片优先显示 `icon`，没有时自动尝试 apple-touch-icon、favicon 和 Google favicon 服务，失败回退首字母色块。
+- 每张卡片优先显示 `icon`：`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 加载；没有 `icon` 时尝试 apple-touch-icon、favicon 和 Google favicon 服务，失败回退首字母色块。
 - WebDAV 同步：`GET` / `PUT`、`If-Match`、412 重试、按 id + `updatedAt` 合并、30 天墓碑。
 - 密码写入 iOS Keychain，不进入 `tools.json` 或 UserDefaults。
 - 不导出 EXE，不执行任意脚本，不同步 Cookie、缓存、窗口状态。
