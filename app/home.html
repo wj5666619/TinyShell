@@ -1200,7 +1200,7 @@
         <span id="sync-label">配置同步</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v1.4.0</span>
+        <span id="version">v1.4.1</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1463,14 +1463,11 @@
     var sep = document.createElement('div');
     sep.className = 'ctx-sep';
 
-    var exportBtn = null;
-    if (tool.kind === 'online') {
-      exportBtn = document.createElement('button');
-      exportBtn.type = 'button';
-      exportBtn.setAttribute('role', 'menuitem');
-      exportBtn.innerHTML = svgIcon('exe') + '<span>导出为单页 EXE</span>';
-      exportBtn.addEventListener('click', function () { closeCtx(); exportSingle(tool); });
-    }
+    var exportBtn = document.createElement('button');
+    exportBtn.type = 'button';
+    exportBtn.setAttribute('role', 'menuitem');
+    exportBtn.innerHTML = svgIcon('exe') + '<span>导出为单页 EXE</span>';
+    exportBtn.addEventListener('click', function () { closeCtx(); exportSingle(tool); });
 
     var del = document.createElement('button');
     del.type = 'button';
