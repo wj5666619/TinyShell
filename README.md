@@ -202,6 +202,8 @@ TinyShell.exe --open notes
 - 输出旁写 `.sha256`；`pack --help` 列出全部参数。
 - 仍是 http/https 在线外壳，不包含 Cookie、登录态和本机路径。
 
+> 小壳是 GUI 子系统程序，PowerShell 直接调用不会等待进程结束。脚本里要拿退出码或等文件写完，请用 `Start-Process .\TinyShell.exe -ArgumentList 'pack',... -Wait -PassThru`。
+
 ## 检查与自动更新
 
 更新是配置驱动的：没有 `updateUrl` 时，页脚「检查更新」和托盘菜单仍可点，但只会提示“还没有配置更新地址”。
