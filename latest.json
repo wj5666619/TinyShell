@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "version": "0.5.0",
-  "updatedAt": "2026-12-06T09:05:14Z",
-  "notes": "统一更新清单：Windows 0.5、Android 0.6.2、桌面 0.7.1 按平台读取。",
+  "updatedAt": "2026-12-06T09:40:01Z",
+  "notes": "统一更新清单：Windows 0.5、Android 0.6.2、桌面 0.7.2 按平台读取。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.5.0/TinyShell.exe",
   "sha256": "17ab25f357178f44c3113149f8c0e74667d42757b266c896ca2799eedc08a928",
   "size": 1202176,
@@ -22,25 +22,25 @@
       "notes": "Android 0.6.2：应用内更新，读取统一清单并校验 APK"
     },
     "macos-x64": {
-      "version": "0.7.1",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.1-desktop/TinyShell-0.7.1-macos-intel.dmg",
-      "sha256": "19b2fe999ee93c980c0ea477eff7bf359dadcad4de12ca0ed7748564a925e62e",
-      "size": 8696495,
-      "notes": "macOS Intel 0.7.1：Tauri 2 桌面壳。"
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-macos-intel.dmg",
+      "sha256": "03057d5416ed26c6aceff70c8f66f2ed0ef9c63fe2289c7f6f0f309e95941606",
+      "size": 8714350,
+      "notes": "macOS Intel 0.7.2：下载校验后打开 DMG。"
     },
     "linux-x64": {
-      "version": "0.7.1",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.1-desktop/TinyShell-0.7.1-linux-amd64.AppImage",
-      "sha256": "09e17695f2f279cc6dedfd6cb9dcde35f8c84d5be96713b6ff9949466b64e28f",
-      "size": 83360248,
-      "notes": "Linux x64 0.7.1：Tauri 2 桌面壳。"
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-linux-amd64.AppImage",
+      "sha256": "d4d207aeab123cd70c366759beed379dc5c76069bcdf7eec535a1b7cf2ee2ec0",
+      "size": 83384824,
+      "notes": "Linux x64 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-tauri-x64": {
-      "version": "0.7.1",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.1-desktop/TinyShell-0.7.1-windows-portable.exe",
-      "sha256": "983b1c362fbb03153c1bde2967c72619c48e63a9857e152dd74fccce12fe3989",
-      "size": 12690432,
-      "notes": "Windows Tauri 0.7.1：读取统一清单检查更新，校验版本与 SHA-256。"
+      "version": "0.7.2",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-windows-portable.exe",
+      "sha256": "d28ba921a4364d29512be252a034e96f02dc99e1939379f96b1288530eab0387",
+      "size": 12769792,
+      "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     }
   }
 }

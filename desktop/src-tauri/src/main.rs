@@ -530,7 +530,7 @@ fn update_file_name(url: &str, pid: u32) -> Result<String, String> {
     let parsed = url::Url::parse(url).map_err(|e| format!("更新地址无效：{e}"))?;
     let remote = parsed
         .path_segments()
-        .and_then(|segments| segments.last())
+        .and_then(|mut segments| segments.next_back())
         .unwrap_or("update.bin");
     let ext = Path::new(remote)
         .extension()
@@ -790,7 +790,7 @@ async fn tiny_call(
                 input_id.clone()
             };
             let mut extra = existing_index
-                .and_then(|i| Some(tools[i].extra.clone()))
+                .map(|i| tools[i].extra.clone())
                 .unwrap_or_default();
             if icon.is_empty() { extra.remove("icon"); } else { extra.insert("icon".to_string(), json!(icon)); }
             let tool = Tool {
