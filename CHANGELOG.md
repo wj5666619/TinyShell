@@ -1,5 +1,18 @@
 # 变更记录
 
+## [1.4.4] - 2026-12-06
+
+修复 Windows 更新检查仍未建立 TLS 通道的问题。
+
+### 修复
+
+- 程序启动时显式启用 TLS 1.2，覆盖更新清单请求和更新 exe 下载；不再依赖系统默认协议。
+- 1.4.3 已把清单地址切到 GitHub Pages，但 .NET Framework 在部分 Windows 上默认仍走 TLS 1.0，实测报「未能创建 SSL/TLS 安全通道」；1.4.4 补上 `ServicePointManager.SecurityProtocol`。
+
+### 验证
+
+- 同一组清单请求代码在启用 TLS 1.2 后返回 `version=1.4.3`、Windows `1.4.3`、Android `0.6.4`；未启用时复现 TLS 失败。
+
 ## [1.4.3] - 2026-12-06
 
 修复中国大陆网络下「检查更新」请求失败。

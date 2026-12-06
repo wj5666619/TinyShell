@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Net;
 using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -11,6 +12,8 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // .NET Framework 在部分系统上仍默认 TLS 1.0；GitHub Pages/Release 只接受 TLS 1.2。
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         Log.Write("TinyShell start: " + string.Join(" ", args));
 
         if (PackCommand.IsPack(args))
