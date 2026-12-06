@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小壳 TinyShell · 把网页工具收进一个壳</title>
-<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 多标签、Android 卡片式 WebView，每个工具独立登录态，支持 WebDAV 同步。Windows 单文件 1.15 MB，APK 2.35 MB。">
+<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 多标签、Android 卡片式 WebView、macOS/Linux Tauri 桌面壳，每个工具独立登录态，支持 WebDAV 同步。Windows 单文件 1.15 MB，APK 2.35 MB。">
 <meta name="theme-color" content="#090b0e">
 <meta property="og:title" content="小壳 TinyShell · 把网页工具收进一个壳">
 <meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.15 MB，Android APK 2.35 MB。">
@@ -337,6 +337,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#why">为什么</a>
       <a href="#features">能力</a>
       <a href="#android">Android</a>
+      <a href="#desktop">桌面 0.7</a>
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
       <a href="#update">更新</a>
@@ -360,9 +361,9 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <main id="top">
   <section class="hero">
     <div class="hero-copy reveal">
-      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 10/11 · ANDROID 9+</span></span>
+      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 10/11 · ANDROID 9+ · MACOS / LINUX 0.7</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 多标签，Android 卡片式单页；每个工具独立登录态。</strong>0.5 起支持 WebDAV 同步与单页 exe，0.6 起有了手机客户端。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 多标签，Android 卡片式单页，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>0.5 起支持 WebDAV 同步与单页 exe，0.6 起有了手机客户端，0.7 起有了跨平台桌面壳。</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -552,6 +553,45 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
             <p>Android 的 WebView 在同一个进程里只能初始化一个数据目录。0.6 用独立进程保证会话隔离，代价是没有桌面版那样的多标签；返回首页再打开另一张卡即可。</p>
           </div>
           <div class="mini-code"><b>最低</b> Android 9（API 28）<br><b>目标</b> Android 15（API 35）<br><b>安装包</b> 约 2.35 MB<br><b>手动更新</b> 下载 APK 覆盖安装</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="desktop">
+    <div class="section-head">
+      <div>
+        <span class="kicker">MACOS / LINUX 0.7</span>
+        <h2>不重写界面，<br>换一个跨平台壳。</h2>
+      </div>
+      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；安装包由 GitHub Actions 四路构建。</p>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <span class="step-index"><span>1</span></span>
+        <h3>共用工作台</h3>
+        <p>Tauri 的 <code>withGlobalTauri</code> 暴露 <code>invoke</code>，<code>bridge-tauri.js</code> 把 <code>window.tiny</code> 转成一次 <code>tiny_call</code>；Windows 注入 <code>bridge.js</code> 时自动让位，不复制 UI。</p>
+      </article>
+      <article class="step">
+        <span class="step-index"><span>2</span></span>
+        <h3>一卡一窗口</h3>
+        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7 暂不做标签栏。</p>
+      </article>
+      <article class="step">
+        <span class="step-index"><span>3</span></span>
+        <h3>同步与数据目录</h3>
+        <p>工具库写系统应用数据目录，同步继续用 <code>schema: 2</code>、按 id 合并、30 天墓碑、412 重试；密码进 Windows Credential Manager / macOS Keychain / Linux Secret Service。</p>
+      </article>
+    </div>
+    <div class="bento" style="margin-top:18px">
+      <article class="bcard wide">
+        <div class="bcard-inner">
+          <div>
+            <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">EARLY DESKTOP</span></div>
+            <h3>第一版边界</h3>
+            <p>多窗口共享应用级 WebView 会话，不做 Windows 那种每工具独立 Cookie 仓；也暂无快捷方式、单页 EXE、自动更新和单实例。需要这些能力时继续用 Windows 0.5。</p>
+          </div>
+          <div class="mini-code"><b>Windows</b> NSIS<br><b>Linux</b> deb / AppImage<br><b>macOS</b> Intel / Apple Silicon DMG<br><b>源码</b> desktop/</div>
         </div>
       </article>
     </div>

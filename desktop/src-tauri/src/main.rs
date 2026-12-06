@@ -1,0 +1,712 @@
+use chrono::{DateTime, Duration, SecondsFormat, Utc};
+use reqwest::blocking::Client;
+use reqwest::header::{HeaderMap, HeaderValue, CONTENT_TYPE, ETAG, IF_MATCH};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Map, Value};
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+
+const SEED_TOOLS: &str = include_str!("../../../tools.json");
+const APP_VERSION: &str = "0.7.0";
+const SCHEMA_VERSION: u32 = 2;
+const KEYRING_SERVICE: &str = "tinyshell-sync";
+const KEYRING_USER: &str = "webdav";
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct Tool {
+    id: String,
+    name: String,
+    #[serde(default)]
+    description: String,
+    #[serde(default)]
+    url: String,
+    #[serde(default)]
+    path: String,
+    #[serde(default)]
+    color: String,
+    #[serde(default)]
+    partition: String,
+    #[serde(default)]
+    updated_at: String,
+    #[serde(default)]
+    deleted: bool,
+    #[serde(flatten)]
+    extra: Map<String, Value>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[serde(rename_all = "camelCase")]
+struct SyncConfig {
+    #[serde(default)]
+    url: String,
+    #[serde(default)]
+    user_name: String,
+    #[serde(default)]
+    last_sync_at: String,
+}
+
+struct AppState {
+    data_dir: PathBuf,
+    tools: Mutex<Vec<Tool>>,
+    sync: Mutex<SyncConfig>,
+    next_window: AtomicU64,
+}
+
+fn now_text() -> String {
+    Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
+}
+
+fn parse_time(value: &str) -> DateTime<Utc> {
+    DateTime::parse_from_rfc3339(value)
+        .map(|v| v.with_timezone(&Utc))
+        .unwrap_or_else(|_| DateTime::<Utc>::from_timestamp(0, 0).unwrap())
+}
+
+fn path_of(state: &AppState, name: &str) -> PathBuf {
+    state.data_dir.join(name)
+}
+
+fn load_tools_file(path: &Path) -> Result<Vec<Tool>, String> {
+    if !path.exists() {
+        return Ok(seed_tools());
+    }
+    let text = fs::read_to_string(path).map_err(|e| format!("读取工具库失败：{e}"))?;
+    let value: Value = serde_json::from_str(&text).map_err(|e| format!("工具库不是合法 JSON：{e}"))?;
+    let list = value
+        .get("tools")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "工具库缺少 tools 数组".to_string())?;
+    let mut tools = Vec::with_capacity(list.len());
+    for item in list {
+        tools.push(serde_json::from_value(item.clone()).map_err(|e| format!("工具卡片格式错误：{e}"))?);
+    }
+    Ok(tools)
+}
+
+fn seed_tools() -> Vec<Tool> {
+    serde_json::from_str::<Value>(SEED_TOOLS)
+        .ok()
+        .and_then(|v| v.get("tools").and_then(Value::as_array).cloned())
+        .map(|list| {
+            list.into_iter()
+                .filter_map(|item| serde_json::from_value(item).ok())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn write_tools_file(path: &Path, tools: &[Tool]) -> Result<(), String> {
+    let body = json!({ "tools": tools });
+    let text = serde_json::to_string_pretty(&body).map_err(|e| format!("序列化工具库失败：{e}"))?;
+    let temp = path.with_extension("json.tmp");
+    {
+        let mut file = fs::File::create(&temp).map_err(|e| format!("创建临时文件失败：{e}"))?;
+        file.write_all(text.as_bytes()).map_err(|e| format!("写入工具库失败：{e}"))?;
+        file.sync_all().map_err(|e| format!("刷新工具库失败：{e}"))?;
+    }
+    if path.exists() {
+        let backup = path.with_extension("json.bak");
+        let _ = fs::copy(path, &backup);
+        fs::remove_file(path).map_err(|e| format!("替换工具库失败：{e}"))?;
+    }
+    fs::rename(&temp, path).map_err(|e| format!("替换工具库失败：{e}"))?;
+    Ok(())
+}
+
+fn view_of(tool: &Tool) -> Value {
+    let kind = if !tool.url.trim().is_empty() { "online" } else { "local" };
+    let location = if kind == "online" { tool.url.clone() } else { tool.path.clone() };
+    let badge = tool
+        .extra
+        .get("badge")
+        .and_then(Value::as_str)
+        .unwrap_or(if kind == "online" { "在线" } else { "本地" });
+    let icon = tool
+        .extra
+        .get("icon")
+        .and_then(Value::as_str)
+        .filter(|v| v.starts_with("http://") || v.starts_with("https://") || v.starts_with("data:"))
+        .unwrap_or("");
+    json!({
+        "id": tool.id,
+        "name": tool.name,
+        "description": tool.description,
+        "kind": kind,
+        "location": location,
+        "badge": badge,
+        "colorValue": tool.color,
+        "color": if tool.color.is_empty() { "#2dd4bf" } else { tool.color.as_str() },
+        "icon": icon,
+        "iconRaw": tool.extra.get("icon").and_then(Value::as_str).unwrap_or(""),
+        "partition": tool.partition,
+    })
+}
+
+fn active_views(tools: &[Tool]) -> Vec<Value> {
+    tools.iter().filter(|t| !t.deleted).map(view_of).collect()
+}
+
+fn get_tool<'a>(tools: &'a [Tool], id: &str) -> Option<&'a Tool> {
+    tools.iter().find(|t| t.id == id && !t.deleted)
+}
+
+fn sanitize_label(id: &str) -> String {
+    id.chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' })
+        .collect()
+}
+
+fn arg_string(args: &[Value], index: usize) -> String {
+    args.get(index).and_then(Value::as_str).unwrap_or("").to_string()
+}
+
+fn valid_http(url: &str) -> bool {
+    let value = url.trim();
+    (value.starts_with("http://") || value.starts_with("https://"))
+        && value.len() > 8
+        && !value.contains(char::is_whitespace)
+        && url::Url::parse(value).is_ok()
+}
+
+fn valid_local(path: &str) -> bool {
+    let value = path.trim();
+    value.starts_with("tools/")
+        && value.ends_with(".html")
+        && !value.contains("..")
+        && !value.contains('\\')
+        && !value.starts_with('/')
+}
+
+fn build_window(app: &AppHandle, label: String, url: WebviewUrl, title: String) -> Result<Value, String> {
+    if let Some(window) = app.get_webview_window(&label) {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        return Ok(json!({ "existing": true }));
+    }
+    WebviewWindowBuilder::new(app, &label, url)
+        .title(title)
+        .inner_size(1100.0, 760.0)
+        .min_inner_size(720.0, 480.0)
+        .build()
+        .map_err(|e| format!("打开工具窗口失败：{e}"))?;
+    Ok(json!({ "existing": false }))
+}
+
+fn open_tool_window(app: &AppHandle, state: &AppState, id: &str) -> Result<Value, String> {
+    let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+    let tool = get_tool(&tools, id).ok_or_else(|| "找不到这张工具卡片".to_string())?;
+    let label = format!("tool-{}", sanitize_label(&tool.id));
+    let title = tool.name.clone();
+    let url = if !tool.url.trim().is_empty() {
+        let parsed = url::Url::parse(tool.url.trim()).map_err(|e| format!("工具网址无效：{e}"))?;
+        WebviewUrl::External(parsed)
+    } else if valid_local(&tool.path) {
+        WebviewUrl::App(PathBuf::from(tool.path.trim()))
+    } else {
+        return Err("工具地址无效".to_string());
+    };
+    build_window(app, label, url, title)
+}
+
+fn open_url_window(app: &AppHandle, state: &AppState, url: &str, title: &str) -> Result<Value, String> {
+    if !valid_http(url) {
+        return Err("只支持 http:// 或 https:// 网址".to_string());
+    }
+    let seq = state.next_window.fetch_add(1, Ordering::Relaxed);
+    let parsed = url::Url::parse(url.trim()).map_err(|e| format!("网址无效：{e}"))?;
+    let label = format!("url-{seq}");
+    let title = if title.trim().is_empty() { "网页工具".to_string() } else { title.trim().to_string() };
+    build_window(app, label, WebviewUrl::External(parsed), title)
+}
+
+fn save_sync_config_file(path: &Path, config: &SyncConfig) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(config).map_err(|e| format!("序列化同步配置失败：{e}"))?;
+    fs::write(path, text).map_err(|e| format!("写入同步配置失败：{e}"))
+}
+
+fn get_password() -> Result<String, String> {
+    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
+        .map_err(|e| format!("系统密钥库不可用：{e}"))?
+        .get_password()
+        .map_err(|e| format!("读取同步密码失败：{e}"))
+}
+
+fn set_password(password: &str) -> Result<(), String> {
+    keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER)
+        .map_err(|e| format!("系统密钥库不可用：{e}"))?
+        .set_password(password)
+        .map_err(|e| format!("保存同步密码失败：{e}"))
+}
+
+fn merge_tools(local: &[Tool], remote: &[Tool]) -> Vec<Tool> {
+    let mut result: Vec<Tool> = local.to_vec();
+    for remote_tool in remote {
+        match result.iter_mut().find(|t| t.id == remote_tool.id) {
+            Some(local_tool) => {
+                if parse_time(&remote_tool.updated_at) > parse_time(&local_tool.updated_at) {
+                    *local_tool = remote_tool.clone();
+                }
+            }
+            None => result.push(remote_tool.clone()),
+        }
+    }
+    // 删除墓碑保留 30 天，避免另一端把已删卡片又合并回来。
+    let cutoff = Utc::now() - Duration::days(30);
+    result.retain(|t| !(t.deleted && parse_time(&t.updated_at) < cutoff));
+    result
+}
+
+fn remote_get(client: &Client, config: &SyncConfig, password: &str) -> Result<(Option<String>, Option<String>), String> {
+    let response = client
+        .get(&config.url)
+        .basic_auth(&config.user_name, Some(password))
+        .send()
+        .map_err(|e| format!("访问 WebDAV 失败：{e}"))?;
+    if response.status().as_u16() == 404 {
+        return Ok((None, None));
+    }
+    if !response.status().is_success() {
+        return Err(format!("WebDAV 返回 HTTP {}", response.status()));
+    }
+    let etag = response
+        .headers()
+        .get(ETAG)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let body = response.text().map_err(|e| format!("读取远端配置失败：{e}"))?;
+    Ok((Some(body), etag))
+}
+
+fn remote_put(
+    client: &Client,
+    config: &SyncConfig,
+    password: &str,
+    body: &str,
+    etag: Option<&str>,
+) -> Result<u16, String> {
+    let mut headers = HeaderMap::new();
+    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json"));
+    if let Some(value) = etag {
+        if let Ok(header) = HeaderValue::from_str(value) {
+            headers.insert(IF_MATCH, header);
+        }
+    }
+    let response = client
+        .put(&config.url)
+        .basic_auth(&config.user_name, Some(password))
+        .headers(headers)
+        .body(body.to_string())
+        .send()
+        .map_err(|e| format!("写入 WebDAV 失败：{e}"))?;
+    Ok(response.status().as_u16())
+}
+
+fn do_sync(state: &AppState) -> Result<Value, String> {
+    let config = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?.clone();
+    if !valid_http(&config.url) {
+        return Err("请先填写有效的 WebDAV 地址".to_string());
+    }
+    if config.user_name.trim().is_empty() {
+        return Err("请先填写 WebDAV 用户名".to_string());
+    }
+    let password = get_password()?;
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(30))
+        .user_agent(format!("TinyShell/{APP_VERSION}"))
+        .build()
+        .map_err(|e| format!("创建网络客户端失败：{e}"))?;
+
+    let local = state.tools.lock().map_err(|_| "工具库被占用".to_string())?.clone();
+    let mut remote_tools: Vec<Tool> = Vec::new();
+    let mut last_error = String::new();
+
+    for _attempt in 0..3 {
+        let (body, etag) = remote_get(&client, &config, &password)?;
+        remote_tools = match body {
+            Some(text) if !text.trim().is_empty() => {
+                let value: Value = serde_json::from_str(&text).map_err(|e| format!("远端配置不是合法 JSON：{e}"))?;
+                let list = value.get("tools").and_then(Value::as_array).cloned().unwrap_or_default();
+                list.into_iter()
+                    .filter_map(|item| serde_json::from_value(item).ok())
+                    .collect()
+            }
+            _ => Vec::new(),
+        };
+
+        let merged = merge_tools(&local, &remote_tools);
+        let body = json!({
+            "schema": SCHEMA_VERSION,
+            "updatedAt": now_text(),
+            "tools": merged,
+        });
+        let text = serde_json::to_string(&body).map_err(|e| format!("序列化同步包失败：{e}"))?;
+        let status = remote_put(&client, &config, &password, &text, etag.as_deref())?;
+        if status == 412 {
+            last_error = "远端已被其他设备修改，正在重试".to_string();
+            continue;
+        }
+        if !(200..300).contains(&status) {
+            return Err(format!("WebDAV 写入返回 HTTP {status}"));
+        }
+
+        let before = active_views(&local);
+        let after = active_views(&merged);
+        let added = after.iter().filter(|v| {
+            let id = v.get("id").and_then(Value::as_str).unwrap_or("");
+            !before.iter().any(|old| old.get("id").and_then(Value::as_str) == Some(id))
+        }).count();
+        let deleted = before.iter().filter(|v| {
+            let id = v.get("id").and_then(Value::as_str).unwrap_or("");
+            !after.iter().any(|new| new.get("id").and_then(Value::as_str) == Some(id))
+        }).count();
+        let updated = after.len().saturating_sub(added);
+        let mut state_tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+        *state_tools = merged.clone();
+        drop(state_tools);
+        write_tools_file(&path_of(state, "tools.json"), &merged)?;
+        let mut sync = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?;
+        sync.last_sync_at = now_text();
+        save_sync_config_file(&path_of(state, "sync-config.json"), &sync)?;
+        return Ok(json!({
+            "added": added,
+            "updated": updated,
+            "deleted": deleted,
+            "total": after.len(),
+            "lastSyncAt": sync.last_sync_at,
+        }));
+    }
+
+    let _ = remote_tools;
+    Err(format!("同步失败：{last_error}"))
+}
+
+#[tauri::command]
+async fn tiny_call(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    webview: WebviewWindow,
+    method: String,
+    args: Vec<Value>,
+) -> Result<Value, String> {
+    let state_arc = Arc::clone(&state);
+    match method.as_str() {
+        "getVersion" => Ok(json!(APP_VERSION)),
+        "getConfig" => Ok(json!({
+            "version": APP_VERSION,
+            "canResetTools": true,
+            "autoUpdate": false,
+            "platform": std::env::consts::OS,
+        })),
+        "listTools" => {
+            let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+            Ok(Value::Array(active_views(&tools)))
+        }
+        "saveTool" => {
+            let input = args.first().cloned().unwrap_or(Value::Null);
+            let obj = input.as_object().ok_or_else(|| "卡片数据格式错误".to_string())?;
+            let name = obj.get("name").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            if name.is_empty() || name.chars().count() > 40 {
+                return Err("名称不能为空，且不能超过 40 个字符".to_string());
+            }
+            let description = obj.get("description").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            if description.chars().count() > 160 {
+                return Err("说明不能超过 160 个字符".to_string());
+            }
+            let kind = obj.get("kind").and_then(Value::as_str).unwrap_or("online");
+            let location = obj.get("location").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            if kind == "online" && !valid_http(&location) {
+                return Err("在线工具地址必须是 http:// 或 https://".to_string());
+            }
+            if kind == "local" && !valid_local(&location) {
+                return Err("本地页面必须以 tools/ 开头、.html 结尾".to_string());
+            }
+            let color = obj.get("color").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            if !color.is_empty() && !(color.len() == 7 && color.starts_with('#') && color[1..].chars().all(|c| c.is_ascii_hexdigit())) {
+                return Err("颜色必须是 #RRGGBB 格式".to_string());
+            }
+            let icon = obj.get("icon").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let input_id = obj.get("id").and_then(Value::as_str).unwrap_or("").trim().to_string();
+            let mut tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+            let existing_index = if input_id.is_empty() { None } else { tools.iter().position(|t| t.id == input_id) };
+            let created = existing_index.is_none();
+            let id = if created {
+                format!("tool-{}", Utc::now().timestamp_millis())
+            } else {
+                input_id.clone()
+            };
+            let mut extra = existing_index
+                .and_then(|i| Some(tools[i].extra.clone()))
+                .unwrap_or_default();
+            if icon.is_empty() { extra.remove("icon"); } else { extra.insert("icon".to_string(), json!(icon)); }
+            let tool = Tool {
+                id: id.clone(),
+                name,
+                description,
+                url: if kind == "online" { location.clone() } else { String::new() },
+                path: if kind == "local" { location } else { String::new() },
+                color: if color.is_empty() { "#2dd4bf".to_string() } else { color },
+                partition: existing_index
+                    .map(|i| tools[i].partition.clone())
+                    .filter(|v| !v.is_empty())
+                    .unwrap_or_else(|| id.clone()),
+                updated_at: now_text(),
+                deleted: false,
+                extra,
+            };
+            if let Some(i) = existing_index { tools[i] = tool; } else { tools.push(tool); }
+            write_tools_file(&path_of(&state, "tools.json"), &tools)?;
+            Ok(json!({ "id": id, "created": created, "tools": active_views(&tools) }))
+        }
+        "deleteTool" => {
+            let id = arg_string(&args, 0);
+            let mut tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+            if let Some(tool) = tools.iter_mut().find(|t| t.id == id) {
+                tool.deleted = true;
+                tool.updated_at = now_text();
+            } else {
+                return Err("找不到这张工具卡片".to_string());
+            }
+            write_tools_file(&path_of(&state, "tools.json"), &tools)?;
+            Ok(json!({ "tools": active_views(&tools) }))
+        }
+        "resetTools" => {
+            let mut tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+            *tools = seed_tools();
+            let now = now_text();
+            for tool in tools.iter_mut() {
+                tool.updated_at = now.clone();
+                tool.deleted = false;
+            }
+            write_tools_file(&path_of(&state, "tools.json"), &tools)?;
+            Ok(json!({ "tools": active_views(&tools) }))
+        }
+        "openTool" => {
+            let id = arg_string(&args, 0);
+            open_tool_window(&app, &state, &id)
+        }
+        "openUrl" => {
+            let url = arg_string(&args, 0);
+            let title = arg_string(&args, 1);
+            open_url_window(&app, &state, &url, &title)
+        }
+        "openUrlDialog" => {
+            if let Some(value) = tinyfiledialogs::input_box("打开网页", "输入 http:// 或 https:// 网址", "") {
+                open_url_window(&app, &state, value.trim(), "")
+            } else {
+                Ok(json!({ "canceled": true }))
+            }
+        }
+        "openExternal" => {
+            let url = arg_string(&args, 0);
+            if !valid_http(&url) && !url.starts_with("mailto:") {
+                return Err("只允许打开 http/https/mailto 链接".to_string());
+            }
+            open::that(url).map_err(|e| format!("打开系统浏览器失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "getTool" => {
+            let label = webview.label();
+            if label == "main" {
+                return Ok(json!({ "kind": "home" }));
+            }
+            if let Some(id) = label.strip_prefix("tool-") {
+                let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+                let mut view = tools.iter().find(|t| sanitize_label(&t.id) == id).map(view_of).unwrap_or(Value::Null);
+                if let Some(obj) = view.as_object_mut() {
+                    obj.insert("label".to_string(), json!(label));
+                }
+                return Ok(view);
+            }
+            Ok(Value::Null)
+        }
+        "createShortcut" => Err("macOS / Linux 暂不支持创建桌面快捷方式，请从启动器打开".to_string()),
+        "exportExe" => Err("单页 EXE 导出目前仅 Windows 版支持".to_string()),
+        "checkUpdate" => Ok(json!({ "available": false, "version": APP_VERSION, "message": "已是最新版本" })),
+        "getSyncConfig" => {
+            let config = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?;
+            Ok(json!({
+                "url": config.url,
+                "userName": config.user_name,
+                "hasPassword": get_password().is_ok(),
+                "lastSyncAt": config.last_sync_at,
+            }))
+        }
+        "saveSyncConfig" => {
+            let url = arg_string(&args, 0).trim().to_string();
+            let user_name = arg_string(&args, 1).trim().to_string();
+            let password = arg_string(&args, 2);
+            if !valid_http(&url) {
+                return Err("WebDAV 地址必须是 http:// 或 https://".to_string());
+            }
+            if user_name.is_empty() {
+                return Err("用户名不能为空".to_string());
+            }
+            if !password.is_empty() {
+                set_password(&password)?;
+            }
+            let mut config = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?;
+            config.url = url;
+            config.user_name = user_name;
+            save_sync_config_file(&path_of(&state, "sync-config.json"), &config)?;
+            Ok(json!({
+                "url": config.url,
+                "userName": config.user_name,
+                "hasPassword": get_password().is_ok(),
+                "lastSyncAt": config.last_sync_at,
+            }))
+        }
+        "syncNow" => {
+            let state_for_sync = Arc::clone(&state_arc);
+            tauri::async_runtime::spawn_blocking(move || do_sync(&state_for_sync))
+                .await
+                .map_err(|e| format!("同步线程失败：{e}"))?
+        }
+        "setTitle" => {
+            let title = arg_string(&args, 0);
+            if title.trim().is_empty() { return Err("标题不能为空".to_string()); }
+            webview.set_title(title.trim()).map_err(|e| format!("设置标题失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "minimize" => {
+            webview.minimize().map_err(|e| format!("最小化失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "toggleMaximize" => {
+            if webview.is_maximized().unwrap_or(false) {
+                webview.unmaximize().map_err(|e| format!("还原窗口失败：{e}"))?;
+            } else {
+                webview.maximize().map_err(|e| format!("最大化失败：{e}"))?;
+            }
+            Ok(json!(true))
+        }
+        "setAlwaysOnTop" => {
+            let value = args.first().and_then(Value::as_bool).unwrap_or(false);
+            webview.set_always_on_top(value).map_err(|e| format!("置顶失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "reload" => {
+            webview.eval("location.reload()").map_err(|e| format!("刷新失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "closeTab" => {
+            if webview.label() == "main" {
+                return Err("首页不能关闭".to_string());
+            }
+            webview.close().map_err(|e| format!("关闭标签失败：{e}"))?;
+            Ok(json!(true))
+        }
+        "quit" => {
+            app.exit(0);
+            Ok(json!(true))
+        }
+        _ => Err(format!("不支持的接口：{method}")),
+    }
+}
+
+fn main() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let data_dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|e| format!("无法定位应用数据目录：{e}"))?;
+            fs::create_dir_all(&data_dir)?;
+            let tools_path = data_dir.join("tools.json");
+            let tools = match load_tools_file(&tools_path) {
+                Ok(tools) => tools,
+                Err(error) => {
+                    let corrupt = data_dir.join("tools.json.corrupt");
+                    let _ = fs::copy(&tools_path, &corrupt);
+                    eprintln!("{error}，已备份到 {}", corrupt.display());
+                    seed_tools()
+                }
+            };
+            let sync_path = data_dir.join("sync-config.json");
+            let sync = fs::read_to_string(&sync_path)
+                .ok()
+                .and_then(|text| serde_json::from_str::<SyncConfig>(&text).ok())
+                .unwrap_or_default();
+            if !tools_path.exists() {
+                let _ = write_tools_file(&tools_path, &tools);
+            }
+            app.manage(Arc::new(AppState {
+                data_dir,
+                tools: Mutex::new(tools),
+                sync: Mutex::new(sync),
+                next_window: AtomicU64::new(1),
+            }));
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                window.app_handle().exit(0);
+            }
+        })
+        .invoke_handler(tauri::generate_handler![tiny_call])
+        .run(tauri::generate_context!())
+        .expect("error while running TinyShell");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample(id: &str, updated_at: &str, deleted: bool) -> Tool {
+        Tool {
+            id: id.to_string(),
+            name: id.to_string(),
+            description: String::new(),
+            url: "https://example.com/".to_string(),
+            path: String::new(),
+            color: "#2dd4bf".to_string(),
+            partition: id.to_string(),
+            updated_at: updated_at.to_string(),
+            deleted,
+            extra: Map::new(),
+        }
+    }
+
+    #[test]
+    fn newer_remote_wins_and_new_ids_are_added() {
+        let local = vec![sample("a", "2026-12-01T00:00:00Z", false)];
+        let remote = vec![
+            sample("a", "2026-12-02T00:00:00Z", false),
+            sample("b", "2026-12-01T00:00:00Z", false),
+        ];
+        let merged = merge_tools(&local, &remote);
+        assert_eq!(merged.len(), 2);
+        assert!(merged.iter().any(|t| t.id == "a" && t.updated_at == "2026-12-02T00:00:00Z"));
+        assert!(merged.iter().any(|t| t.id == "b"));
+    }
+
+    #[test]
+    fn older_remote_does_not_overwrite_local() {
+        let local = vec![sample("a", "2026-12-03T00:00:00Z", false)];
+        let remote = vec![sample("a", "2026-12-01T00:00:00Z", false)];
+        let merged = merge_tools(&local, &remote);
+        assert_eq!(merged[0].updated_at, "2026-12-03T00:00:00Z");
+    }
+
+    #[test]
+    fn old_tombstone_is_dropped() {
+        let local: Vec<Tool> = Vec::new();
+        let remote = vec![sample("gone", "2025-01-01T00:00:00Z", true)];
+        let merged = merge_tools(&local, &remote);
+        assert!(merged.is_empty());
+    }
+
+    #[test]
+    fn validators_reject_traversal_and_bad_schemes() {
+        assert!(valid_http("https://example.com/"));
+        assert!(!valid_http("file:///etc/passwd"));
+        assert!(valid_local("tools/notes/index.html"));
+        assert!(!valid_local("../../etc/passwd.html"));
+        assert!(!valid_local("C:\\temp\\x.html"));
+    }
+}

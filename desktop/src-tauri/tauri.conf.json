@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "TinyShell",
+  "version": "0.7.0",
+  "identifier": "com.wj5666619.tinyshell",
+  "build": {
+    "frontendDist": "../../app"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "小壳工作台",
+        "width": 1040,
+        "height": 720,
+        "minWidth": 760,
+        "minHeight": 520,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "url": "home.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "把网页工具收进一个桌面壳",
+    "longDescription": "小壳 TinyShell 是跨平台网页工具容器：卡片式工具库、独立工具窗口、WebDAV 配置同步，Windows / macOS / Linux 共用同一套界面。"
+  }
+}

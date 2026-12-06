@@ -1,5 +1,40 @@
 # 变更记录
 
+## [0.7.0] - 2026-12-06
+
+macOS / Linux 跨平台桌面壳首个版本。Windows 0.5 与 Android 0.6 的发布链路不变。
+
+### 新增
+
+- 新增 `desktop/` Tauri 2 工程：Rust 宿主 + `app/home.html` 共用工作台，不再复制一套 UI。
+- `app/bridge-tauri.js`：在 Tauri 的 `withGlobalTauri` 下实现 `window.tiny`，统一走 `tiny_call` 分发；Windows 注入 `bridge.js` 时自动让位。
+- 工具窗口：在线网页 `WebviewUrl::External`、本地页面 `WebviewUrl::App`，每张卡独立窗口，重复点按聚焦原窗口。
+- 工具库：读写系统应用数据目录的 `tools.json`，`.tmp` 写入 + `.bak` 备份后替换；兼容 `url`、`path`、`color`、`partition` 与 Windows 扩展字段。
+- WebDAV 同步：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、ETag/`If-Match`、412 最多重试 3 次。
+- WebDAV 密码写系统密钥库（Windows Credential Manager / macOS Keychain / Linux Secret Service），`sync-config.json` 不含明文。
+- `tiny_call` 覆盖工作台现有接口：卡片增删改、打开工具、打开网址、标题、最小化/最大化/置顶、刷新、关闭、退出、同步配置与立即同步；不支持的接口返回明确错误。
+- GitHub Actions 四路构建：Windows NSIS、Linux deb/AppImage、macOS Intel / Apple Silicon DMG。
+
+### 界面
+
+- 工作台沿用 0.5 深色 matte teal 视觉，版本号显示 0.7.0；在线工具、本地页面、卡片编辑和同步弹层无需改动。
+- 工具页是独立窗口，不带标签栏；Windows 0.5 的标签、托盘、快捷方式仍只在 Windows 版提供。
+
+### 验证
+
+- Windows `cargo check` 与 `cargo build --release` 通过，Release 便携 exe 12.8 MB。
+- 4 个 Rust 单元测试通过：远端较新覆盖、远端较旧不覆盖、30 天墓碑清理、URL/本地路径校验。
+- Windows 实机打开工作台、草料二维码在线页、便签本地页成功。
+- 通过 WebView2 调试端口验证新增卡片、重启持久化、删除卡片、恢复内置列表。
+- 本机模拟 WebDAV 服务端到端验证：密钥库密码、GET/PUT、远端新增合并、删除墓碑同步通过。
+- macOS/Linux 由 CI 构建，未在本机运行；412 竞态分支未实际触发。
+
+### 已知限制
+
+- macOS/Linux 多窗口共享应用级 WebView 会话，没有每工具独立 Cookie 仓。
+- 0.7 没有桌面快捷方式、单页 EXE、自动更新、单实例和标签栏；这些仍在 Windows 0.5 或 1.0 计划中。
+- Linux 无 Secret Service 时保存 WebDAV 密码会失败并提示。
+
 ## [0.6.0] - 2026-12-06
 
 Android 客户端首个版本。Windows 版功能与 0.5.0 保持一致，不重新打包。

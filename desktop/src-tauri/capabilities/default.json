@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "小壳主窗口与工具窗口的最小权限",
+  "windows": ["main", "tool-*", "url-*"],
+  "permissions": ["core:default"]
+}

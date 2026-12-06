@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：0.5 Windows、0.6 Android 已实现；0.7–1.0 仍是规划。
+> 状态：0.5 Windows、0.6 Android 已实现；0.7 macOS/Linux 的 Tauri 2 源码与 CI 已落地；0.8–1.0 仍是规划。
 
 ## 先说结论
 
@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 0.5.0 | Windows | 已实现：配置同步 + 单页 EXE 导出 |
 | 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
-| 0.7.0 | macOS / Linux | 独立桌面壳，复用同步协议 |
+| 0.7.0 | macOS / Linux | 已实现首版：Tauri 2 桌面壳、共用工具库、WebDAV 同步 |
 | 0.8.0 | iOS | TestFlight 版本，按 App Store 规则收敛 |
 | 1.0.0 | 全平台 | 统一更新清单、统一发布流程、稳定同步 |
 
@@ -28,7 +28,7 @@
 | --- | --- | --- | --- | --- |
 | 工具卡片工作台 | 已有 | 已有 | 新增 | 新增 |
 | 多标签 WebView | 已有 | 单工具页（进程隔离） | 新增 | 新增 |
-| 每工具独立会话 | WebView2 profile | WebView 数据目录 + 独立进程 | 系统 WebView 分区 | WKWebView 数据存储 |
+| 每工具独立会话 | WebView2 profile | WebView 数据目录 + 独立进程 | 应用级 WebView 会话（0.7 首版） | WKWebView 数据存储 |
 | 配置同步 | 0.5 | 0.6 | 0.7 | 0.8 |
 | 导出单页 EXE | 0.5 | 不支持 | 不支持 | 不支持 |
 | 自动更新 | 已有，扩展多平台清单 | APK 下载/跳转 | 应用内下载 | App Store |

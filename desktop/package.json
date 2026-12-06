@@ -1,0 +1,12 @@
+{
+  "name": "tinyshell-desktop",
+  "private": true,
+  "version": "0.7.0",
+  "description": "TinyShell desktop shell",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

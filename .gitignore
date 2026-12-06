@@ -6,6 +6,12 @@ dist-*/
 
 # 本地构建日志
 build.log
+desktop/*.log
+
+# Tauri
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
 
 # 生成的内置网页包（由 build.ps1 产生）
 src/TinyShell/webapp.zip
