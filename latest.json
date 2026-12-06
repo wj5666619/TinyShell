@@ -1,10 +1,10 @@
 {
   "schema": 3,
-  "version": "1.4.0",
-  "updatedAt": "2026-12-06T10:46:50Z",
-  "notes": "Windows 1.4.0 发布；其他平台按 platforms 中的独立版本更新。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.0/TinyShell-1.4.0.exe",
-  "sha256": "af0f68ca6dd8dda21e6052df87c9481287856b99f310d35536c25a09a4614fd7",
+  "version": "1.4.1",
+  "updatedAt": "2026-12-06T11:05:00Z",
+  "notes": "Windows 1.4.1 发布；其他平台按 platforms 中的独立版本更新。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.1/TinyShell-1.4.1.exe",
+  "sha256": "6a6aba9f816a34dfb1723ccd615cc2aeb7c7e5d91ebc38a2f08a4c370343c255",
   "size": 1227776,
   "platforms": {
     "android-arm64": {
@@ -36,11 +36,11 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.0",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.0/TinyShell-1.4.0.exe",
-      "sha256": "af0f68ca6dd8dda21e6052df87c9481287856b99f310d35536c25a09a4614fd7",
+      "version": "1.4.1",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.1/TinyShell-1.4.1.exe",
+      "sha256": "6a6aba9f816a34dfb1723ccd615cc2aeb7c7e5d91ebc38a2f08a4c370343c255",
       "size": 1227776,
-      "notes": "Windows 1.4.0：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、离线整包、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+      "notes": "Windows 1.4.1：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、离线整包、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
     }
   }
 }
