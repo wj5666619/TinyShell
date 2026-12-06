@@ -22,10 +22,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var syncStatus: TextView
     private lateinit var btnAdd: View
     private lateinit var btnSync: View
+    private lateinit var btnUpdate: TextView
     private lateinit var adapter: ToolAdapter
     private val executor = Executors.newSingleThreadExecutor()
     private val tools = mutableListOf<Tool>()
     private var syncRunning = false
+    private var updateBusy = false
+    private val updateManager by lazy { UpdateManager(this) }
+    private val updatePrefs by lazy { getSharedPreferences("update", MODE_PRIVATE) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +42,7 @@ class MainActivity : AppCompatActivity() {
         syncStatus = findViewById(R.id.syncStatus)
         btnAdd = findViewById(R.id.btnAdd)
         btnSync = findViewById(R.id.btnSync)
+        btnUpdate = findViewById(R.id.btnUpdate)
         adapter = ToolAdapter(::openTool, ::showToolActions)
         toolList.layoutManager = LinearLayoutManager(this)
         toolList.adapter = adapter
@@ -48,7 +53,9 @@ class MainActivity : AppCompatActivity() {
                 if (startSync) startSync() else render()
             }.show()
         }
+        btnUpdate.setOnClickListener { checkForUpdates(manual = true) }
         reload()
+        if (savedInstanceState == null) checkForUpdates(manual = false)
     }
 
     override fun onResume() {
@@ -168,6 +175,104 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun checkForUpdates(manual: Boolean) {
+        if (updateBusy) return
+        updateBusy = true
+        if (manual) btnUpdate.text = getString(R.string.update_checking)
+        executor.execute {
+            val result = runCatching { updateManager.check() }
+            runOnUiThread {
+                updateBusy = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                btnUpdate.text = getString(R.string.update_check)
+                result.onSuccess { info ->
+                    if (info == null) {
+                        if (manual) Toast.makeText(this, "已是最新版本 v${BuildConfig.VERSION_NAME}", Toast.LENGTH_SHORT).show()
+                        return@onSuccess
+                    }
+                    val prompted = updatePrefs.getString("prompted", "")
+                    if (manual || prompted != info.version) {
+                        updatePrefs.edit().putString("prompted", info.version).apply()
+                        showUpdateDialog(info)
+                    }
+                }.onFailure { error ->
+                    if (manual) showError("检查更新失败", error.message ?: "未知错误")
+                }
+            }
+        }
+    }
+
+    private fun showUpdateDialog(info: UpdateInfo) {
+        val notes = info.notes.ifBlank { "包含稳定性修复与体验改进。" }
+        AlertDialog.Builder(this)
+            .setTitle("发现新版本 ${info.version}")
+            .setMessage(
+                "当前版本 v${BuildConfig.VERSION_NAME}\n\n" +
+                    "$notes\n\n" +
+                    "安装包 ${formatBytes(info.size)}，下载后会校验 SHA-256。"
+            )
+            .setPositiveButton("下载并安装") { _, _ -> downloadUpdate(info) }
+            .setNegativeButton("稍后", null)
+            .show()
+    }
+
+    private fun downloadUpdate(info: UpdateInfo) {
+        if (updateBusy) return
+        updateBusy = true
+        btnUpdate.text = "下载中…"
+        Toast.makeText(this, "正在下载 v${info.version}…", Toast.LENGTH_SHORT).show()
+        executor.execute {
+            val result = runCatching { updateManager.download(info) }
+            runOnUiThread {
+                updateBusy = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                btnUpdate.text = getString(R.string.update_check)
+                result.onSuccess { file ->
+                    AlertDialog.Builder(this)
+                        .setTitle("下载完成")
+                        .setMessage("v${info.version} 已校验，点击「立即安装」交给系统安装器。")
+                        .setPositiveButton("立即安装") { _, _ -> installUpdate(file, info) }
+                        .setNegativeButton("稍后", null)
+                        .show()
+                }.onFailure { error ->
+                    showError("下载失败", error.message ?: "未知错误")
+                }
+            }
+        }
+    }
+
+    private fun installUpdate(file: java.io.File, info: UpdateInfo) {
+        runCatching { updateManager.install(file) }
+            .onFailure { error ->
+                val needsPermission = error.message?.contains("未知应用") == true
+                if (needsPermission) {
+                    AlertDialog.Builder(this)
+                        .setTitle("需要安装权限")
+                        .setMessage(error.message)
+                        .setPositiveButton("再次安装") { _, _ -> installUpdate(file, info) }
+                        .setNegativeButton("取消", null)
+                        .show()
+                } else {
+                    showError("无法安装", error.message ?: "未知错误")
+                }
+            }
+    }
+
+    private fun showError(title: String, message: String) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("知道了", null)
+            .show()
+    }
+
+    private fun formatBytes(bytes: Long): String {
+        if (bytes < 1024) return "$bytes B"
+        val kb = bytes / 1024.0
+        if (kb < 1024) return String.format("%.1f KB", kb)
+        return String.format("%.1f MB", kb / 1024.0)
     }
 
     private fun formatTime(value: String): String {

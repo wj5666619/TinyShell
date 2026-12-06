@@ -19,6 +19,23 @@ iOS 源码与模拟器构建。
 - 模拟器安装、启动成功，截图见 `docs/ios-0.8.png`。
 - 没有 Apple Developer 签名，未生成 `.ipa`，未做真机 / TestFlight 验证。
 
+## [0.6.2] - 2026-12-06
+
+Android 应用内更新，消费 1.0 统一清单。
+
+### 新增
+
+- `MainActivity` 底部「检查更新」入口，启动时静默检查一次；发现新版本显示版本号、说明、安装包大小。
+- `UpdateManager`：优先读 `platforms.android-arm64`，旧清单回退顶层字段；校验 HTTPS、版本号、SHA-256 和文件大小。
+- APK 下载到 `cacheDir/updates`，大小与 SHA-256 一致才允许安装；失败文件立即删除。
+- `FileProvider` + `REQUEST_INSTALL_PACKAGES`，下载完成后交给系统安装器；Android 8+ 引导到「安装未知应用」设置。
+
+### 验证
+
+- `assembleRelease` 通过；`aapt` 读到 `versionCode=602`、`versionName=0.6.2`，权限和 FileProvider 已合并。
+- `apksigner` 证书 SHA-256 与 0.6.0/0.6.1 一致（`75d022a…`），可覆盖升级。
+- 本机没有可用 Android 真机/模拟器，未做点击下载与安装的真机实测。
+
 ## [1.0.0] - 清单预览
 
 跨平台统一更新清单。尚未发布 1.0 客户端。

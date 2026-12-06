@@ -113,10 +113,18 @@
             android:textSize="11sp" />
 
         <TextView
+            android:id="@+id/btnUpdate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="长按卡片可编辑/删除"
-            android:textColor="@color/ts_muted"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="8dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="0dp"
+            android:paddingBottom="6dp"
+            android:text="@string/update_check"
+            android:textColor="@color/ts_accent"
             android:textSize="11sp" />
     </LinearLayout>
 </LinearLayout>

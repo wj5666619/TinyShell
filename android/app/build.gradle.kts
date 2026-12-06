@@ -20,8 +20,17 @@ android {
         applicationId = "com.wj5666619.tinyshell"
         minSdk = 28
         targetSdk = 35
-        versionCode = 601
-        versionName = "0.6.1"
+        versionCode = 602
+        versionName = "0.6.2"
+        buildConfigField(
+            "String",
+            "UPDATE_URL",
+            "\"https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json\""
+        )
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     signingConfigs {

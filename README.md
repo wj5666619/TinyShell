@@ -1,6 +1,6 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.37 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
@@ -45,17 +45,18 @@ pwsh -File .\build.ps1
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
 
-## Android 客户端（0.6.1）
+## Android 客户端（0.6.2）
 
-Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.37 MB 左右。
+Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.39 MB 左右。
 
-- **安装**：从 [0.6.1 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.1-android) 下载 `TinyShell-0.6.1.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [0.6.2 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.2-android) 下载 `TinyShell-0.6.2.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **网站图标**：卡片优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。图标走内存 + 磁盘缓存，不写回 `tools.json`。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
 - **一次一个工具页**：受 Android WebView「一个进程只能初始化一个数据目录」的限制，0.6 不提供桌面版那样的多标签；返回首页再打开另一张卡即可，已打开的工具再次点按会直接回到原页面。
 - **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
+- **应用内更新**：底部「检查更新」和启动静默检查读取 1.0 清单的 `platforms.android-arm64`；下载 APK 后校验大小与 SHA-256，再交给系统安装器。Android 8+ 首次需要在系统里允许「安装未知应用」。
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
 
@@ -400,4 +401,5 @@ build.ps1               打包脚本
 ## 许可
 
 [MIT](LICENSE)
+
 
