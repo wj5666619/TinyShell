@@ -73,7 +73,7 @@ Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher�
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
 - **一次一个工具页**：受 Android WebView「一个进程只能初始化一个数据目录」的限制，0.6 不提供桌面版那样的多标签；返回首页再打开另一张卡即可，已打开的工具再次点按会直接回到原页面。
 - **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
-- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → jsDelivr → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 时按 jsDelivr → Pages → ghfast → GitHub 直链回退，每个源都校验大小与 SHA-256，再交给系统安装器。Android 8+ 首次需要在系统里允许「安装未知应用」。
+- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → jsDelivr → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 时按 jsDelivr → Pages → ghfast → GitHub 直链回退，每个源都校验大小与 SHA-256，再交给系统安装器。清单主地址也放在 jsDelivr，旧版 0.6.5 可走同一快源升级。Android 8+ 首次需要在系统里允许「安装未知应用」。
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
 

@@ -13,6 +13,7 @@
 | 签名证书 SHA-256 | `75d022a4660a2a78f9f3880c2e34554781216122db4b1877754223063e62dc87` |
 | minSdk / targetSdk | 28 / 35 |
 | 对齐校验 | `zipalign -c -v 4`，`Verification succesful` |
+| Release / asset | `v0.6.6-android`，id `471310620`；APK asset id `841506624` |
 
 ## 下载源顺序
 
@@ -51,8 +52,27 @@ Android 15（API 35）模拟器安装 release APK 后：
 
 ![Android 0.6.6 检查更新](android-0.6.6-update-check.png)
 
+## 0.6.5 → 0.6.6 应用内升级
+
+为了连旧客户端一起验证，Android 清单的 `url` 已切到 jsDelivr 上的 APK。0.6.5 虽然只读单个 `url`，也能直接走快源升级。
+
+实测步骤与结果：
+
+1. 模拟器安装 0.6.5，点击「检查更新」，发现 `0.6.6`。
+2. 点击「下载并安装」，从 jsDelivr 下载完整 `TinyShell-0.6.6.apk`，缓存文件大小 2,724,716 B。
+3. 应用校验大小与 SHA-256，弹出「下载完成 / v0.6.6 已校验，点击『立即安装』交给系统安装器」。
+4. 首次安装弹出系统「Install unknown apps」，打开「Allow from this source」。
+5. 返回应用点「再次安装」，系统弹出「Do you want to update this app?」，确认「Update」。
+6. 安装完成提示「App installed」，打开后页脚显示 `v0.6.6`，6 张卡片正常。
+
+![Android 0.6.5 发现 0.6.6](android-0.6.6-upgrade-offer.png)
+
+![系统安装器确认更新](android-0.6.6-upgrade-installer.png)
+
+![升级后启动为 0.6.6](android-0.6.6-upgraded.png)
+
 ## 已知限制
 
-- 0.6.5 的下载逻辑仍是单一 GitHub 直链。实测从 0.6.5 升级时，直链在当前网络下等待约 60 秒后失败；0.6.5 无法使用 0.6.6 新增的 `downloadUrls`。0.6.6 起才会走多源下载。
-- 完整「0.6.6 → 更高版本」的 UI 升级流程尚未再用下一版触发；本轮以仪器测试覆盖下载回退与哈希校验，安装器调用沿用 0.6.5 已验证的路径。
-- jsDelivr `@main` 有 CDN 缓存。APK 文件变更后需要访问 `https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.6.6.apk` 刷新，或使用提交号地址。
+- 首次从应用内安装更新时，需要在系统里允许「小壳」安装未知应用；未允许时应用会提示「需要安装权限」，返回后再点一次安装即可，如上面第 4–5 步。
+- 0.6.5 只读清单的单个 `url`，不会使用 0.6.6 新增的 `downloadUrls`；因此清单把 `url` 指向 jsDelivr。若 CDN 不可达，0.6.5 仍无法回退，0.6.6 起才会逐个尝试。
+- jsDelivr `@main` 有 CDN 缓存。APK 或清单变更后需要访问 `https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest.json` 刷新，或使用提交号地址。
