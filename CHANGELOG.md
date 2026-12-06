@@ -22,6 +22,7 @@
 ### 变更
 
 - `build.ps1` 现在会同时把 `app.json.example` 复制成 `dist/app.json`。
+- 更新清单改由 Release 资产提供：`app.json.example` 指向 `releases/latest/download/latest.json`，发布工作流按本次 exe 的哈希生成清单，避免本地构建与 CI 构建哈希不一致。
 - 版本号升至 0.5.0，单文件 exe 约 1.15 MB。
 - 同步和单页导出都沿用现有单文件宿主，不新增外部依赖。
 
