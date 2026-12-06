@@ -9,9 +9,10 @@ permissions:
 
 jobs:
   release:
-    # Android-only releases use tags like v0.6.1-android and desktop releases
-    # use v0.7.0-desktop; neither should trigger the Windows exe pipeline.
-    if: ${{ !contains(github.ref_name, '-android') && !contains(github.ref_name, '-desktop') }}
+    # Android-only releases use tags like v0.6.1-android, desktop releases
+    # use v0.7.0-desktop, iOS simulator builds use v0.8.0-ios; none should
+    # trigger the Windows exe pipeline.
+    if: ${{ !contains(github.ref_name, '-android') && !contains(github.ref_name, '-desktop') && !contains(github.ref_name, '-ios') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,14 +41,26 @@ jobs:
           $version = $tag.TrimStart('v')
           $exe = Get-Item dist/TinyShell.exe
           $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          $manifest = [ordered]@{
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/TinyShell.exe"
+          $notes = "小壳工作台 $version：WebDAV 配置同步与单页 EXE 导出"
+          $platform = [ordered]@{
             version = $version
-            url = "https://github.com/${{ github.repository }}/releases/download/$tag/TinyShell.exe"
+            url = $url
             sha256 = $sha
             size = $exe.Length
-            notes = "小壳工作台 $version：WebDAV 配置同步与单页 EXE 导出"
+            notes = $notes
           }
-          $manifest | ConvertTo-Json | Set-Content dist/latest.json -Encoding utf8
+          $manifest = [ordered]@{
+            schema = 3
+            version = $version
+            updatedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+            notes = $notes
+            url = $url
+            sha256 = $sha
+            size = $exe.Length
+            platforms = [ordered]@{ "windows-x64" = $platform }
+          }
+          $manifest | ConvertTo-Json -Depth 6 | Set-Content dist/latest.json -Encoding utf8
           Get-Content dist/latest.json
 
       - uses: softprops/action-gh-release@v2

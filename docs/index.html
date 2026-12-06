@@ -337,6 +337,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#why">为什么</a>
       <a href="#features">能力</a>
       <a href="#android">Android</a>
+      <a href="#ios">iOS 0.8</a>
       <a href="#desktop">桌面 0.7</a>
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
@@ -361,9 +362,9 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <main id="top">
   <section class="hero">
     <div class="hero-copy reveal">
-      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 10/11 · ANDROID 9+ · MACOS / LINUX 0.7</span></span>
+      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 10/11 · ANDROID 9+ · IOS 0.8 · MACOS / LINUX 0.7</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 多标签，Android 卡片式单页，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>0.5 起支持 WebDAV 同步与单页 exe，0.6 起有了手机客户端，0.7 起有了跨平台桌面壳。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 多标签，Android 卡片式单页，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>0.5 起支持 WebDAV 同步与单页 exe，0.6 起有了手机客户端，0.7 起有了跨平台桌面壳，0.8 起有了 iOS 客户端。</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -371,6 +372,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         </a>
         <a class="btn" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.6.1-android" target="_blank" rel="noreferrer">
           <span>下载 Android APK</span>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </a>
+        <a class="btn" href="https://github.com/wj5666619/TinyShell/blob/main/ios/README.md" target="_blank" rel="noreferrer">
+          <span>iOS 0.8 源码</span>
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
       </div>
@@ -558,6 +563,28 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     </div>
   </section>
 
+  <section class="section" id="ios">
+    <div class="section-head">
+      <div>
+        <span class="kicker">IOS 0.8 / SOURCE</span>
+        <h2>同一张卡片，<br>进 iPhone。</h2>
+      </div>
+      <p>SwiftUI + WKWebView，单独实现的 iOS 客户端。工具库与 WebDAV 协议跟 Windows、Android、macOS 共用；不共享 Cookie，不承诺跨端登录态。</p>
+    </div>
+    <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-top:22px">
+      <img src="ios-0.8.png" alt="小壳 iOS 0.8 模拟器截图" style="width:min(360px,100%);border-radius:24px;border:1px solid #26303a;box-shadow:0 24px 60px rgba(0,0,0,.35)">
+      <div style="flex:1;min-width:260px">
+        <div class="bcard-inner" style="border:1px solid #26303a;border-radius:18px;padding:22px;background:#11151a">
+          <h3 style="margin-top:0">已完成</h3>
+          <p>卡片工作台、添加/编辑/删除、网站图标、WebDAV 合并、Keychain 密码、内置便签与番茄钟。GitHub Actions 已在 iPhone 模拟器里构建、安装、启动并截图。</p>
+          <h3>没有 .ipa</h3>
+          <p>仓库没有 Apple Developer 证书，当前只出未签名模拟器包。TestFlight / 真机需要用自己的 Team 重签名，步骤在 <a href="https://github.com/wj5666619/TinyShell/blob/main/ios/README.md">ios/README.md</a>。</p>
+          <p style="color:#8b98a5;font-size:12px;margin-bottom:0">边界：在线工具只接受 https；0.8 首版使用应用级 WKWebView 数据存储；不导出 EXE。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="desktop">
     <div class="section-head">
       <div>
@@ -714,6 +741,7 @@ if(copy){
 </script>
 </body>
 </html>
+
 
 
 

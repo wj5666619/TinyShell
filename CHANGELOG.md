@@ -1,5 +1,41 @@
 # 变更记录
 
+## [0.8.0] - 未发布
+
+iOS 源码与模拟器构建。
+
+### 新增
+
+- 新增 `ios/` SwiftUI + WKWebView 客户端：卡片工作台、搜索、添加/编辑/删除、在线与本地页面。
+- `Tool` / `JSONValue` 保留未知字段，iOS 编辑后不丢 `partition`、`locations` 等桌面字段。
+- WebDAV：`schema: 2`、按 id + `updatedAt` 合并、30 天墓碑、`If-Match`、412 重试；密码只写 iOS Keychain。
+- 卡片图标：`icon` 优先，自动尝试 apple-touch-icon、favicon、Google favicon，失败回退首字母。
+- XcodeGen 工程描述、AppIcon、隐私清单和 `docs/ios-review.md`。
+- GitHub Actions iOS 工作流：构建未签名模拟器 App，安装到 iPhone 模拟器启动并截图。
+
+### 验证
+
+- `xcodebuild` 模拟器 Release 构建通过。
+- 模拟器安装、启动成功，截图见 `docs/ios-0.8.png`。
+- 没有 Apple Developer 签名，未生成 `.ipa`，未做真机 / TestFlight 验证。
+
+## [1.0.0] - 清单预览
+
+跨平台统一更新清单。尚未发布 1.0 客户端。
+
+### 新增
+
+- `manifest.schema.json`：`schema: 3`，`platforms.<平台>` 各自带 `version` / `url` / `sha256` / `size`。
+- `scripts/generate-latest.ps1`：从 GitHub Release 资产按平台生成清单，优先使用资产摘要，缺失时下载计算 SHA-256。
+- Windows `UpdateChecker` 优先读 `platforms.windows-x64`，旧清单继续回退顶层字段。
+- `docs/update-manifest.md` 写明平台标识、兼容规则和各端接入顺序。
+- 根 `latest.json` 更新为混合版本预览：Windows 0.5、Android 0.6.1、macOS/Linux 0.7。
+
+### 未完成
+
+- Android / macOS / Linux 还没有消费统一清单；iOS 交给 App Store，不做自更新。
+- 1.0 的 Windows 构建、跨平台 Release 流水线和端到端升级测试尚未开始。
+
 ## [0.7.0] - 2026-12-06
 
 macOS / Linux 跨平台桌面壳首个版本。Windows 0.5 与 Android 0.6 的发布链路不变。

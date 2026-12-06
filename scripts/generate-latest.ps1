@@ -74,7 +74,7 @@ foreach ($spec in $specs) {
         url = $asset.browser_download_url
         sha256 = Get-Sha256 -Asset $asset
         size = [int64]$asset.size
-        notes = $(if ($Notes) { $Notes } else { $release.body })
+        notes = $(if ($Notes) { $Notes } elseif ($release.body) { $release.body } else { "" })
     }
 }
 
@@ -85,11 +85,16 @@ $manifest = [ordered]@{
     schema = 3
     version = $Version
     updatedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-    notes = $(if ($Notes) { $Notes } else { $release.body })
+    notes = $(if ($Notes) { $Notes } elseif ($release.body) { $release.body } else { "" })
     url = $(if ($windows) { $windows["url"] } else { $null })
     sha256 = $(if ($windows) { $windows["sha256"] } else { $null })
     size = $(if ($windows) { $windows["size"] } else { $null })
     platforms = $platforms
+}
+if (-not $windows) {
+    $manifest.Remove("url")
+    $manifest.Remove("sha256")
+    $manifest.Remove("size")
 }
 
 $json = $manifest | ConvertTo-Json -Depth 8

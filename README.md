@@ -1,12 +1,12 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.35 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入。
+> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.37 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
 [在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [0.7 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 版共用标签、托盘、窗口记忆和独立登录态；0.5 起支持 WebDAV 同步卡片和单页 EXE，0.6 起有了 Android 客户端，0.7 起用 Tauri 2 接入 macOS / Linux。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 版共用标签、托盘、窗口记忆和独立登录态；0.5 起支持 WebDAV 同步卡片和单页 EXE，0.6 起有了 Android 客户端，0.7 起用 Tauri 2 接入 macOS / Linux，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
 打包出来是 **1.15 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
@@ -85,6 +85,18 @@ cargo build --release
 ```
 
 macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在三个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG，macOS runner 使用 `macos-15-intel`）。
+
+## iOS 客户端（0.8，源码阶段）
+
+iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过去。源码在 [`ios/`](ios/README.md)，由 XcodeGen 生成工程；GitHub Actions 已在 iPhone 模拟器里完成构建、安装、启动和截图。
+
+![iOS 0.8 模拟器截图](docs/ios-0.8.png)
+
+- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一份 `tools.json`。
+- **网站图标**：优先 `icon`，没有时抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
+- **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。
+- **边界**：在线工具只接受 `https`；0.8 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
+- **签名**：仓库没有 Apple Developer 证书，因此目前没有 `.ipa` / TestFlight 包。需要真机或 TestFlight 时，用自己的 Team 在 Xcode 里重签名，步骤见 [`ios/README.md`](ios/README.md)。
 
 ## 在界面里管理工具
 
