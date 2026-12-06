@@ -46,7 +46,7 @@ Android 应用内更新，消费 1.0 统一清单。
 - `scripts/generate-latest.ps1`：从 GitHub Release 资产按平台生成清单，优先使用资产摘要，缺失时下载计算 SHA-256。
 - Windows `UpdateChecker` 优先读 `platforms.windows-x64`，旧清单继续回退顶层字段。
 - `docs/update-manifest.md` 写明平台标识、兼容规则和各端接入顺序。
-- 根 `latest.json` 更新为混合版本预览：Windows 0.5、Android 0.6.1、macOS/Linux 0.7。
+- 根 `latest.json` 更新为混合版本预览：Windows 0.5、Android 0.6.2、macOS/Linux 0.7。
 
 ### 未完成
 
