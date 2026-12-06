@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TinyShell" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ts_accent</item>
+        <item name="colorOnPrimary">#04211E</item>
+        <item name="colorSecondary">@color/ts_accent</item>
+        <item name="colorOnSecondary">#04211E</item>
+        <item name="android:colorBackground">@color/ts_background</item>
+        <item name="android:windowBackground">@color/ts_background</item>
+        <item name="android:statusBarColor">@color/ts_background</item>
+        <item name="android:navigationBarColor">@color/ts_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:textColorPrimary">@color/ts_text</item>
+        <item name="android:textColorSecondary">@color/ts_muted</item>
+    </style>
+</resources>

@@ -1,12 +1,13 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1.15 MB 的 Windows 窗口。
+> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.35 MB 的 Android 应用。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载 0.5.0](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的 Windows 桌面容器：**首页是工具工作台，点开就是标签页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里，共用一个程序、一个托盘图标、一套窗口记忆，而每个在线工具各自保留登录状态与缓存。0.5 起还可以把在线工具导出成独立的单页 exe，或用 WebDAV 在两台电脑之间同步卡片。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 版共用标签、托盘、窗口记忆和独立登录态；0.5 起支持 WebDAV 同步卡片和单页 EXE，0.6 起有了 Android 客户端。
+
 
 打包出来是 **1.15 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
@@ -43,6 +44,28 @@ pwsh -File .\build.ps1
 ```
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
+
+## Android 客户端（0.6）
+
+Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.35 MB 左右。
+
+- **安装**：从 [Release](https://github.com/wj5666619/TinyShell/releases/latest) 下载 `TinyShell-0.6.0.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **卡片工作台**：首页单列卡片，显示首字母色块、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
+- **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
+- **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
+- **一次一个工具页**：受 Android WebView「一个进程只能初始化一个数据目录」的限制，0.6 不提供桌面版那样的多标签；返回首页再打开另一张卡即可，已打开的工具再次点按会直接回到原页面。
+- **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
+- **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
+- **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
+
+源码在 `android/`，构建需要 JDK 17、Android SDK 35 和 Gradle 8.9：
+
+```powershell
+cd android
+.\gradlew.bat assembleRelease
+```
+
+本地发布签名配置放在 `android/keystore.properties` 和 `android/keystore/`，两者都已加入 `.gitignore`，不会进入公开仓库。首次构建如果提示缺少签名配置，请先按 `android/README.md` 生成自己的 keystore。
 
 ## 在界面里管理工具
 
@@ -259,16 +282,18 @@ await window.tiny.openUrl('https://example.com', '示例');
 - 自动替换要求 exe 所在目录可写；放在 `Program Files` 时会退回“打开下载页”的提示。
 - 同步只覆盖工具卡片，不同步 Cookie、登录态、本地 HTML 文件和窗口位置；本地路径跨机器需要自己拷贝对应文件。
 - 单页 exe 目前只支持在线网页，未做图标替换和离线整包；生成物未签名，SmartScreen 可能拦截。
+- Android 0.6 受 WebView 数据目录限制，一次只保留一个工具页，没有多标签；APK 需要手动覆盖安装。
 - 卡片可以在界面里增删改，但还不能拖拽排序。
 - 托盘菜单文字目前是中文，尚未做多语言。
 
 ## 路线图
 
 - [x] 0.5：WebDAV 配置同步 + 在线网页单页 EXE
-- [ ] 0.6：Android 客户端（Kotlin + WebView）
+- [x] 0.6：Android 客户端（Kotlin + WebView）
 - [ ] 0.7：macOS / Linux 客户端（Tauri 2 或 Avalonia）
 - [ ] 0.8：iOS 客户端（SwiftUI + WKWebView）
 - [ ] 1.0：多平台统一更新清单与发布流程
+- [ ] Android 应用内更新与多工具页
 - [ ] 界面内拖拽排序、置顶常用工具
 - [ ] 工具级快捷键（`Ctrl+1` 直达某个工具）
 - [ ] 启动时恢复上次打开的标签
@@ -299,6 +324,8 @@ src/TinyShell/          C# 外壳
   bridge.js             注入页面的 window.tiny
   UrlPrompt.cs          “新建网页标签”对话框
 tools.json              默认工具列表（构建时复制到 dist）
+android/                Android 0.6 工程（Kotlin + 原生 View + WebView）
+  app/src/main/         卡片工作台、工具页、同步、Keystore、布局与内置页面
 docs/                   截图与文档
 build.ps1               打包脚本
 ```

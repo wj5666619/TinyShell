@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="WebDAV 同步"
+        android:textColor="@color/ts_text"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="只同步卡片，不上传 Cookie、登录态和密码"
+        android:textColor="@color/ts_muted"
+        android:textSize="12sp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="WebDAV 文件地址"
+        app:boxBackgroundColor="@color/ts_surface_high"
+        app:boxStrokeColor="@color/ts_accent"
+        app:hintTextColor="@color/ts_muted">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/syncUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:textColor="@color/ts_text"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="用户名"
+        app:boxBackgroundColor="@color/ts_surface_high"
+        app:boxStrokeColor="@color/ts_accent"
+        app:hintTextColor="@color/ts_muted">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/syncUser"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:textColor="@color/ts_text"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:hint="密码"
+        app:boxBackgroundColor="@color/ts_surface_high"
+        app:boxStrokeColor="@color/ts_accent"
+        app:hintTextColor="@color/ts_muted">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/syncPassword"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textPassword"
+            android:textColor="@color/ts_text"
+            android:textSize="14sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/syncNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="@color/ts_muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/syncError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/ts_danger"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSyncClose"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="取消"
+            android:textColor="@color/ts_muted" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSyncSave"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="只保存"
+            android:textColor="@color/ts_text" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSyncNow"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="立即同步"
+            android:textColor="#04211E"
+            app:backgroundTint="@color/ts_accent"
+            app:cornerRadius="24dp" />
+    </LinearLayout>
+</LinearLayout>

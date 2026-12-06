@@ -48,6 +48,19 @@ pwsh -File .\build.ps1 -SkipPublish    # 只更新内置网页包
 - 不用 Newtonsoft，改成手写的小型 JSON 解析（配置结构很浅，收益约 300 KB）；
 - 用 `UPX` 之类再加壳（可能触发杀软误报，不建议）。
 
+## Android APK
+
+Android 0.6 单独构建，不参与 Windows 的 `build.ps1`：
+
+```powershell
+cd android
+.\gradlew.bat assembleRelease
+```
+
+要求 JDK 17、Android SDK 35。产物为 `android/app/build/outputs/apk/release/app-release.apk`，约 2.3 MB。Release 签名读取本地 `android/keystore.properties`，该文件和 `android/keystore/` 都不进仓库；详细步骤见 `android/README.md`。
+
+Android 与 Windows 的版本号暂时分开：Windows 仍是 0.5.0，Android 是 0.6.0。0.6 以 GitHub **Pre-release** 发布，避免 `releases/latest` 把 Windows 自动更新指向只含 APK 的版本；Windows 的 `latest.json` 继续指向 0.5.0 exe。
+
 ## 代码签名（建议）
 
 未签名的 exe 第一次运行会被 SmartScreen 拦。正式发布建议买 OV/EV 代码签名证书：
@@ -132,6 +145,12 @@ $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 - [ ] 关窗、托盘、热键、窗口记忆逐项过一遍
 - [ ] `--dev` 下改页面能热重载，开发者工具能打开
 - [ ] `README.md` 的体积、截图与版本号同步更新
+- [ ] Android：`.\gradlew.bat assembleRelease` 无报错，`apksigner verify` 通过，APK 体积与预期一致
+- [ ] Android：全新安装后首页 6 张卡，点开草料二维码能加载；长按编辑、添加、删除后重启仍保留
+- [ ] Android：打开 A 卡后返回，再开 B 卡；确认 `:tool` 进程重建，B 卡登录态不继承 A 卡
+- [ ] Android：同一张卡按 Home 后再从最近任务返回，页面状态仍在；再次从首页点同一张卡直接回到原页面
+- [ ] Android：WebDAV 保存密码后 `sync-config.json` 不含明文，断网/401/412 有明确提示
+- [ ] Android：APK 覆盖安装版本号递增，签名与上一版一致
 - [ ] `CHANGELOG.md` 记录本次变更
 - [ ] 打标签、签名（可选）、上传更新清单与 `tools.json`
 

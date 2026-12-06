@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ts_background">#080B0E</color>
+    <color name="ts_surface">#11161B</color>
+    <color name="ts_surface_high">#171D24</color>
+    <color name="ts_text">#E8F1F4</color>
+    <color name="ts_muted">#8FA3AD</color>
+    <color name="ts_accent">#2DD4BF</color>
+    <color name="ts_accent_dark">#0F766E</color>
+    <color name="ts_stroke">#22303A</color>
+    <color name="ts_danger">#F87171</color>
+    <color name="ts_icon_bg">#0B3B36</color>
+</resources>

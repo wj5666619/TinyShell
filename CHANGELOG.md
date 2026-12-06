@@ -1,5 +1,40 @@
 # 变更记录
 
+## [0.6.0] - 2026-12-06
+
+Android 客户端首个版本。Windows 版功能与 0.5.0 保持一致，不重新打包。
+
+### 新增
+
+- 新增 `android/` 工程：Kotlin + 原生 View + RecyclerView + Material，不引入 Compose / React Native / Flutter，Release APK 约 2.35 MB。
+- 卡片工作台：单列卡片、首字母色块、名称/说明/来源；点按打开，长按编辑或删除；右上角添加工具，底部同步入口与状态。
+- 工具编辑：在线 `http(s)://` 或本地 `tools/…` 地址，名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`，保存前统一校验并原子写入 `tools.json`。
+- 本机工具库：首次从 `assets/tools.json` 初始化，之后写 `filesDir/tools.json`；`.tmp` 替换、失败回退、损坏回退 assets、30 天墓碑清理。
+- 工具页 WebView：JavaScript、DOM Storage、第三方 Cookie；禁止混合内容；下载交给系统浏览器；非 http(s) 链接交给外部应用；支持返回栈、刷新、浏览器打开和错误重试。
+- 每个工具独立会话：工具页固定运行在 `:tool` 进程，用 `WebView.setDataDirectorySuffix` 按 `partition` 隔离 Cookie 与缓存；切换卡片时结束旧进程，避免串号。
+- WebDAV 配置同步：与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match`、412 最多重试 3 次。
+- WebDAV 密码用 Android Keystore AES/GCM 256 加密，只写 `sync-secret.bin`；`sync-config.json` 不存密码。
+- 内置便签、番茄钟两个本地页面到 `assets/webapp/tools`。
+- Release 签名构建：`app/build.gradle.kts` 读取本地 `keystore.properties`，开启 R8 与资源收缩。
+
+### 界面
+
+- 深色 matte teal 主题：`#0B1413` 底、`#12201E` 卡片、`#65E6D6` 强调色；Material 3 组件与 18dp 圆角卡片。
+- 首页顶栏、空状态、同步状态、底部操作提示；工具编辑与同步使用原生弹层。
+- Android 15 edge-to-edge 适配：根布局 `fitsSystemWindows`，避免状态栏和导航栏压住内容。
+
+### 变更
+
+- 版本号升至 0.6.0，`versionCode 600`；applicationId `com.wj5666619.tinyshell`。
+- 最低 Android 9（API 28），目标 Android 15（API 35）；compileSdk 35、AGP 8.7.3、Kotlin 2.0.21、Gradle 8.9。
+- Windows 版仍为 0.5.0，保持 1.15 MB 单文件 exe。
+
+### 已知限制
+
+- 受 Android WebView 单进程单数据目录限制，0.6 一次只保留一个工具页，没有桌面版多标签。
+- 本地页面需要随 APK 打包，暂不支持运行时导入。
+- 0.6 没有应用内更新检查，APK 需手动覆盖安装。
+
 ## [0.5.0] - 2026-12-06
 
 ### 新增

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>便签</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161a20;
+    --line: #262c36;
+    --text: #e9edf5;
+    --muted: #98a2b3;
+    --faint: #6f7a8c;
+    --accent: #e8b84b;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(900px 400px at 8% -10%, rgba(232, 184, 75, .1), transparent 60%), var(--bg);
+    color: var(--text);
+    font: 14px/1.7 "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .app { height: 100%; display: flex; flex-direction: column; }
+
+  header {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+
+  .pill {
+    font-size: 11px; color: #f0d18a;
+    border: 1px solid rgba(232,184,75,.3);
+    background: rgba(232,184,75,.1);
+    padding: 2px 8px; border-radius: 999px;
+  }
+
+  header .hint { margin-left: auto; font-size: 11.5px; color: var(--faint); }
+
+  .body { flex: 1 1 auto; display: flex; min-height: 0; }
+
+  .list {
+    width: 230px; flex: 0 0 auto;
+    border-right: 1px solid rgba(255,255,255,.05);
+    display: flex; flex-direction: column;
+    padding: 12px;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .new-btn {
+    height: 34px; border-radius: 9px;
+    border: 1px solid rgba(232,184,75,.35);
+    background: rgba(232,184,75,.1);
+    color: #f2d995; font: inherit; font-size: 13px;
+    cursor: pointer;
+    transition: background .15s ease;
+  }
+
+  .new-btn:hover { background: rgba(232,184,75,.18); }
+
+  .item {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .item:hover { background: rgba(255,255,255,.035); }
+  .item.active { background: rgba(232,184,75,.09); border-color: rgba(232,184,75,.28); }
+
+  .item .t {
+    font-size: 13px; font-weight: 600; color: #e9edf5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .item .p {
+    margin-top: 2px; font-size: 11.5px; color: var(--faint);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .empty-list { color: var(--faint); font-size: 12px; padding: 14px 6px; text-align: center; }
+
+  .editor { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; padding: 20px 26px; }
+
+  .title-row { display: flex; align-items: center; gap: 12px; }
+
+  input.title {
+    flex: 1 1 auto;
+    background: transparent; border: 0; outline: none;
+    color: #f3f6fb;
+    font: 600 18px/1.4 "Microsoft YaHei UI", sans-serif;
+    padding: 4px 0;
+  }
+
+  input.title::placeholder { color: #4d5768; }
+
+  .del {
+    border: 0; background: transparent; color: #8c95a6;
+    font: inherit; font-size: 12px; cursor: pointer; padding: 6px 8px; border-radius: 7px;
+    opacity: 0; transition: opacity .15s ease, background .15s ease;
+  }
+
+  .editor:hover .del { opacity: 1; }
+  .del:hover { background: rgba(228,106,106,.12); color: #e46a6a; }
+
+  textarea {
+    flex: 1 1 auto;
+    margin-top: 14px;
+    resize: none;
+    background: transparent;
+    border: 0; outline: none;
+    color: #d7dde9;
+    font: 14px/1.9 "Microsoft YaHei UI", sans-serif;
+    padding: 0;
+  }
+
+  textarea::placeholder { color: #4d5768; }
+
+  .status {
+    flex: 0 0 auto;
+    display: flex; gap: 14px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.05);
+    color: var(--faint); font-size: 11.5px;
+  }
+  .status .save { margin-left: auto; color: #6f8f7a; }
+
+  .blank {
+    flex: 1 1 auto; display: grid; place-items: center;
+    color: var(--faint); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>便签</h1>
+    <span class="pill">本地页面</span>
+    <span class="hint">自动保存到这台电脑，不联网</span>
+  </header>
+
+  <div class="body">
+    <aside class="list">
+      <button class="new-btn" id="new">＋ 新建便签</button>
+      <div id="list"></div>
+    </aside>
+
+    <section class="editor" id="pane" hidden>
+      <div class="title-row">
+        <input class="title" id="title" placeholder="标题" maxlength="80">
+        <button class="del" id="del">删除</button>
+      </div>
+      <textarea id="body" placeholder="写点什么…"></textarea>
+      <div class="status">
+        <span id="meta"></span>
+        <span class="save" id="save"></span>
+      </div>
+    </section>
+
+    <div class="blank" id="blank">选择左侧便签，或新建一个</div>
+  </div>
+</div>
+
+<script>
+  var KEY = 'tinyshell.notes.v1';
+  var notes = [];
+  var currentId = null;
+  var saveTimer = 0;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      notes = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(notes)) notes = [];
+    } catch (e) {
+      notes = [];
+    }
+  }
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify(notes));
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function current() {
+    return notes.find(function (n) { return n.id === currentId; });
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderList() {
+    var list = document.getElementById('list');
+    list.innerHTML = '';
+
+    if (notes.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-list';
+      empty.textContent = '还没有便签';
+      list.appendChild(empty);
+      return;
+    }
+
+    notes
+      .slice()
+      .sort(function (a, b) { return b.updated - a.updated; })
+      .forEach(function (n) {
+        var item = document.createElement('div');
+        item.className = 'item' + (n.id === currentId ? ' active' : '');
+        item.innerHTML = '<div class="t">' + escapeHtml(n.title || '无标题') + '</div>' +
+                         '<div class="p">' + escapeHtml((n.body || '').replace(/\s+/g, ' ').slice(0, 40) || '空白便签') + '</div>';
+        item.addEventListener('click', function () { select(n.id); });
+        list.appendChild(item);
+      });
+  }
+
+  function select(id) {
+    flush();
+    currentId = id;
+    var note = current();
+    document.getElementById('pane').hidden = !note;
+    document.getElementById('blank').hidden = !!note;
+
+    if (!note) { renderList(); return; }
+
+    document.getElementById('title').value = note.title || '';
+    document.getElementById('body').value = note.body || '';
+    updateMeta();
+    renderList();
+    document.getElementById('body').focus();
+  }
+
+  function updateMeta() {
+    var note = current();
+    if (!note) return;
+    var chars = (note.body || '').length;
+    document.getElementById('meta').textContent =
+      chars + ' 字 · 更新于 ' + new Date(note.updated).toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function flush() {
+    var note = current();
+    if (!note) return;
+    var titleEl = document.getElementById('title');
+    var bodyEl = document.getElementById('body');
+    note.title = titleEl.value.trim();
+    note.body = bodyEl.value;
+    note.updated = Date.now();
+    persist();
+    document.getElementById('save').textContent = '已保存';
+    renderList();
+    updateMeta();
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    document.getElementById('save').textContent = '正在输入…';
+    saveTimer = setTimeout(function () { flush(); }, 500);
+  }
+
+  document.getElementById('new').addEventListener('click', function () {
+    flush();
+    var note = { id: uid(), title: '', body: '', updated: Date.now() };
+    notes.unshift(note);
+    persist();
+    select(note.id);
+  });
+
+  document.getElementById('title').addEventListener('input', scheduleSave);
+  document.getElementById('body').addEventListener('input', scheduleSave);
+
+  document.getElementById('del').addEventListener('click', function () {
+    var note = current();
+    if (!note) return;
+    if (!confirm('删除“' + (note.title || '无标题') + '”？')) return;
+
+    notes = notes.filter(function (n) { return n.id !== note.id; });
+    persist();
+    currentId = notes.length ? notes[0].id : null;
+    select(currentId);
+  });
+
+  window.addEventListener('beforeunload', flush);
+
+  load();
+  if (notes.length) select(notes[0].id);
+  else renderList();
+</script>
+</body>
+</html>

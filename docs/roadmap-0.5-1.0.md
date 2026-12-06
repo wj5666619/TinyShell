@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：0.5 已在 Windows 实现；0.6–1.0 仍是规划。
+> 状态：0.5 Windows、0.6 Android 已实现；0.7–1.0 仍是规划。
 
 ## 先说结论
 
@@ -15,7 +15,7 @@
 | 版本 | 范围 | 目标 |
 | --- | --- | --- |
 | 0.5.0 | Windows | 已实现：配置同步 + 单页 EXE 导出 |
-| 0.6.0 | Android | 共享工具库、手机 WebView、同步 |
+| 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
 | 0.7.0 | macOS / Linux | 独立桌面壳，复用同步协议 |
 | 0.8.0 | iOS | TestFlight 版本，按 App Store 规则收敛 |
 | 1.0.0 | 全平台 | 统一更新清单、统一发布流程、稳定同步 |
@@ -26,9 +26,9 @@
 
 | 能力 | Windows | Android | macOS / Linux | iOS |
 | --- | --- | --- | --- | --- |
-| 工具卡片工作台 | 已有 | 新增 | 新增 | 新增 |
-| 多标签 WebView | 已有 | 新增 | 新增 | 新增 |
-| 每工具独立会话 | WebView2 profile | Android WebView 独立 Cookie 管理 | 系统 WebView 分区 | WKWebView 数据存储 |
+| 工具卡片工作台 | 已有 | 已有 | 新增 | 新增 |
+| 多标签 WebView | 已有 | 单工具页（进程隔离） | 新增 | 新增 |
+| 每工具独立会话 | WebView2 profile | WebView 数据目录 + 独立进程 | 系统 WebView 分区 | WKWebView 数据存储 |
 | 配置同步 | 0.5 | 0.6 | 0.7 | 0.8 |
 | 导出单页 EXE | 0.5 | 不支持 | 不支持 | 不支持 |
 | 自动更新 | 已有，扩展多平台清单 | APK 下载/跳转 | 应用内下载 | App Store |
@@ -157,13 +157,14 @@
 
 ## 三、跨平台客户端
 
-### Android（0.6）
+### Android（0.6，已实现）
 
 - Kotlin + Android WebView，不引入 React Native / Flutter，保持体积。
 - 首页复用卡片式信息架构，但按手机宽度改单列。
-- 每个工具独立 Cookie 管理；`partition` 映射为 WebView 数据目录。
-- 只读/编辑工具库，支持 WebDAV 同步；不支持导出 EXE。
+- `partition` 映射为 WebView 数据目录；工具页固定运行在 `:tool` 进程，切换卡片时结束旧进程，避免 Cookie 串号。
+- 工具库读写、WebDAV 同步；不支持导出 EXE。
 - 处理返回键、后台冻结、下载文件、外部浏览器跳转。
+- 受单进程单数据目录限制，0.6 一次只保留一个工具页；多工具页留到后续版本。
 
 ### macOS / Linux（0.7）
 
@@ -221,10 +222,10 @@
 4. 单元测试：合并、删除、412、断网、损坏 payload。
 5. 文档：同步格式、EXE 导出边界、安全说明。
 
-### 0.6.0（Android）
+### 0.6.0（Android，已实现）
 
 1. 工具库读取与同步。
-2. WebView 标签/卡片。
+2. WebView 卡片工作台与工具页。
 3. 手机端设置与冲突提示。
 4. 不碰 EXE 导出。
 
