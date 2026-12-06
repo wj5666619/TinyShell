@@ -51,6 +51,9 @@ jobs:
           $root.version = $version
           $root.updatedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
           $root.notes = "Windows $version 发布；其他平台按 platforms 中的独立版本更新。"
+          $root.url = $url
+          $root.sha256 = $sha
+          $root.size = (Get-Item (Join-Path dist $asset)).Length
           $platform = [ordered]@{
             version = $version
             url = $url
