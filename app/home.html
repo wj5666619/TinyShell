@@ -637,6 +637,34 @@
   }
   .card:hover .go { color: var(--accent); transform: translate(1px, -1px); }
 
+  .pin {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--faint);
+    cursor: pointer;
+    opacity: 0;
+    transition: color .16s ease, background .16s ease, opacity .16s ease;
+  }
+  .pin svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+  .pin:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+  .pin.is-pinned { color: var(--accent); opacity: 1; }
+  .card:hover .pin { opacity: 1; }
+
+  .card.is-dragging { opacity: .42; }
+  .card.is-drop { border-color: var(--accent); background: rgba(45, 212, 191, .06); }
+
   .empty {
     display: flex;
     flex-direction: column;
@@ -1090,6 +1118,7 @@
       <div class="hint-row"><span>搜索工具</span><kbd>Ctrl K</kbd></div>
       <div class="hint-row"><span>打开卡片</span><kbd>Enter</kbd></div>
       <div class="hint-row"><span>直达工具</span><kbd>Ctrl 1–9</kbd></div>
+      <div class="hint-row"><span>调整顺序</span><kbd>拖动</kbd></div>
       <div class="hint-row"><span>桌面快捷方式</span><kbd>右键</kbd></div>
     </div>
 
@@ -1171,7 +1200,7 @@
         <span id="sync-label">配置同步</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v1.1.0</span>
+        <span id="version">v1.2.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1301,6 +1330,7 @@
   var toastTimer = 0;
   var ctxMenu = null;
   var state = { filter: 'all', query: '' };
+  var dragCardId = null;
   var editor = { id: '', kind: 'online', color: '', lastFocus: null };
   var syncing = false;
 
@@ -1362,7 +1392,21 @@
     if (kind === 'trash') {
       return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V4.5h6V7M7 7l1 12.5h8L17 7"></path><path d="M10 10.5v6M14 10.5v6"></path></svg>';
     }
+    if (kind === 'pin') {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l1 7 3 2v2H5v-2l3-2 1-7z"></path><path d="M12 15v5"></path></svg>';
+    }
     return '';
+  }
+
+  function togglePin(tool) {
+    if (!api) return;
+    var next = !tool.pinned;
+    api.setPinned(tool.id, next).then(function (res) {
+      render(res && res.tools ? res.tools : []);
+      toast(next ? '已置顶「' + tool.name + '」' : '已取消置顶');
+    }).catch(function (err) {
+      toast('置顶失败：' + (err && err.message ? err.message : String(err)));
+    });
   }
 
   function exportSingle(tool) {
@@ -1398,6 +1442,12 @@
     open.innerHTML = svgIcon('open') + '<span>打开</span><em>Enter</em>';
     open.addEventListener('click', function () { closeCtx(); openTool(tool); });
 
+    var pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.setAttribute('role', 'menuitem');
+    pinBtn.innerHTML = svgIcon('pin') + '<span>' + (tool.pinned ? '取消置顶' : '置顶卡片') + '</span>';
+    pinBtn.addEventListener('click', function () { closeCtx(); togglePin(tool); });
+
     var shortcut = document.createElement('button');
     shortcut.type = 'button';
     shortcut.setAttribute('role', 'menuitem');
@@ -1430,6 +1480,7 @@
     del.addEventListener('click', function () { closeCtx(); removeTool(tool); });
 
     menu.appendChild(open);
+    menu.appendChild(pinBtn);
     menu.appendChild(edit);
     menu.appendChild(shortcut);
     if (exportBtn) menu.appendChild(exportBtn);
@@ -1837,6 +1888,7 @@
     card.dataset.kind = tool.kind === 'online' ? 'online' : 'local';
     card.dataset.toolId = tool.id || '';
     card.dataset.name = (tool.name + ' ' + (tool.description || '')).toLowerCase();
+    card.draggable = true;
 
     var tile = document.createElement('div');
     tile.className = 'tile';
@@ -1866,6 +1918,20 @@
     var side = document.createElement('div');
     side.className = 'side';
 
+    var pin = document.createElement('button');
+    pin.type = 'button';
+    pin.className = 'pin' + (tool.pinned ? ' is-pinned' : '');
+    pin.draggable = false;
+    pin.title = tool.pinned ? '取消置顶' : '置顶';
+    pin.setAttribute('aria-label', (tool.pinned ? '取消置顶 ' : '置顶 ') + tool.name);
+    pin.innerHTML = svgIcon('pin');
+    pin.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePin(tool);
+    });
+    side.appendChild(pin);
+
     var badge = document.createElement('span');
     badge.className = 'badge';
     var dot = document.createElement('span');
@@ -1892,6 +1958,7 @@
       showCtx(tool, e.clientX, e.clientY);
     });
     card.addEventListener('keydown', function (e) {
+      if (e.target !== card) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         open();
@@ -1900,6 +1967,57 @@
         var rect = card.getBoundingClientRect();
         showCtx(tool, rect.left + 24, rect.top + 44);
       }
+    });
+
+    card.addEventListener('dragstart', function (e) {
+      dragCardId = tool.id;
+      card.classList.add('is-dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', tool.id);
+      }
+    });
+
+    card.addEventListener('dragover', function (e) {
+      if (!dragCardId || dragCardId === tool.id) return;
+      if (!card.parentElement || !card.parentElement.querySelector('[data-tool-id="' + dragCardId + '"]')) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      card.classList.add('is-drop');
+    });
+
+    card.addEventListener('dragleave', function () { card.classList.remove('is-drop'); });
+
+    card.addEventListener('drop', function (e) {
+      card.classList.remove('is-drop');
+      if (!dragCardId || dragCardId === tool.id || !api) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      var grid = card.parentElement;
+      var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+      var ids = cards.map(function (el) { return el.dataset.toolId; });
+      var from = ids.indexOf(dragCardId);
+      var to = ids.indexOf(tool.id);
+      if (from < 0 || to < 0 || from === to) return;
+
+      ids.splice(to, 0, ids.splice(from, 1)[0]);
+      var before = allTools.slice();
+      api.reorderTools(ids).then(function (res) {
+        render(res && res.tools ? res.tools : []);
+        toast('卡片顺序已保存');
+      }).catch(function (err) {
+        render(before);
+        toast('排序失败：' + (err && err.message ? err.message : String(err)));
+      });
+    });
+
+    card.addEventListener('dragend', function () {
+      dragCardId = null;
+      card.classList.remove('is-dragging');
+      Array.prototype.forEach.call(document.querySelectorAll('.card.is-drop'), function (el) {
+        el.classList.remove('is-drop');
+      });
     });
 
     return card;

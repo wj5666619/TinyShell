@@ -357,9 +357,10 @@ internal sealed class ShellWindow : Form
     {
         if (key < Keys.D1 || key > Keys.D9) return false;
         var index = (int)key - (int)Keys.D1;
-        if (index < 0 || index >= _catalog.Tools.Count || index >= 9) return false;
+        var tools = _catalog.DisplayTools;
+        if (index < 0 || index >= tools.Count || index >= 9) return false;
 
-        var tool = _catalog.Tools[index];
+        var tool = tools[index];
         BeginInvoke(new Action(() => OpenTool(tool)));
         return true;
     }
@@ -979,6 +980,25 @@ internal sealed class ShellWindow : Form
                     _ = CheckForUpdatesAsync(true);
                     result = new Dictionary<string, object?> { ["started"] = true };
                     break;
+                case "setPinned":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页置顶卡片");
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("setPinned 需要一个工具 id");
+                    var pinned = args?[1]?.ToObject<bool>() ?? false;
+                    result = SetPinned(toolId!, pinned);
+                    break;
+                }
+                case "reorderTools":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页调整卡片顺序");
+                    var ids = args?[0]?.ToObject<string[]>() ?? Array.Empty<string>();
+                    result = ReorderTools(ids);
+                    break;
+                }
                 case "toolShortcut":
                 {
                     var n = args?[0]?.ToObject<int>() ?? 0;
@@ -1445,6 +1465,50 @@ internal sealed class ShellWindow : Form
             ["id"] = saved.Id,
             ["tools"] = _catalog.ToClientArray(IconDataUri)
         };
+    }
+
+    private JObject SetPinned(string toolId, bool pinned)
+    {
+        var candidate = _catalog.Clone();
+        var tool = candidate.Tools.FirstOrDefault(t =>
+            string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+        if (tool == null) throw new InvalidOperationException("要置顶的卡片不存在");
+
+        tool.Pinned = pinned;
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"tool pinned: {tool.Id} = {pinned}");
+        return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
+    }
+
+    private JObject ReorderTools(string[] ids)
+    {
+        if (ids.Length == 0) throw new InvalidOperationException("reorderTools 需要卡片 id 列表");
+
+        var candidate = _catalog.Clone();
+        var byId = candidate.Tools.ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+        var ordered = candidate.Tools.ToList();
+        var slots = Enumerable.Range(0, ordered.Count)
+            .Where(i => ids.Any(id => string.Equals(id, ordered[i].Id, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
+
+        var slot = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var id in ids)
+        {
+            if (!seen.Add(id)) continue;
+            if (slot >= slots.Count) break;
+            var tool = byId.TryGetValue(id, out var found) ? found : null;
+            if (tool == null) continue;
+            ordered[slots[slot]] = tool;
+            slot++;
+        }
+
+        candidate.Tools = ordered;
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"tools reordered: {ids.Length} ids");
+        return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
     }
 
     private JObject DeleteTool(string toolId)

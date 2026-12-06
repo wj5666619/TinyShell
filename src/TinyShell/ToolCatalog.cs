@@ -50,6 +50,9 @@ public sealed class ToolDefinition
     public bool? DevTools { get; set; }
     public double? Zoom { get; set; }
 
+    /// <summary>置顶常用工具；置顶项排在列表前面。</summary>
+    public bool Pinned { get; set; }
+
     /// <summary>可选：给这个工具注入 CSS / JS。</summary>
     public ToolInjection? Inject { get; set; }
 
@@ -225,11 +228,32 @@ public sealed class ToolCatalog
         Tools = valid;
     }
 
+    [JsonIgnore]
+    public IReadOnlyList<ToolDefinition> OrderedTools =>
+        Tools.Select((tool, index) => (tool, index))
+            .OrderBy(item => item.tool.Pinned ? 0 : 1)
+            .ThenBy(item => item.index)
+            .Select(item => item.tool)
+            .ToList();
+
+    /// <summary>首页实际显示顺序：在线工具在前、本地页面在后，各自置顶优先。</summary>
+    [JsonIgnore]
+    public IReadOnlyList<ToolDefinition> DisplayTools
+    {
+        get
+        {
+            var ordered = OrderedTools;
+            return ordered.Where(tool => tool.IsOnline)
+                .Concat(ordered.Where(tool => !tool.IsOnline))
+                .ToList();
+        }
+    }
+
     /// <summary>给页面用的列表。图标由宿主转成 data URI 后再填；location / iconRaw 供编辑表单回填。</summary>
     public JArray ToClientArray(Func<ToolDefinition, string?> iconProvider)
     {
         var array = new JArray();
-        foreach (var tool in Tools)
+        foreach (var tool in DisplayTools)
         {
             array.Add(new JObject
             {
@@ -242,7 +266,8 @@ public sealed class ToolCatalog
                 ["colorValue"] = tool.Color ?? "",
                 ["icon"] = iconProvider(tool),
                 ["iconRaw"] = tool.Icon ?? "",
-                ["location"] = tool.Url ?? tool.Path ?? ""
+                ["location"] = tool.Url ?? tool.Path ?? "",
+                ["pinned"] = tool.Pinned
             });
         }
         return array;

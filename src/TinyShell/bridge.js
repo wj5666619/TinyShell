@@ -43,6 +43,10 @@
     listTools: function () { return call('listTools'); },
     /** 新增或更新一张卡片，返回 { id, created, tools } */
     saveTool: function (tool) { return call('saveTool', [tool]); },
+    /** 置顶或取消置顶一张卡片，返回 { tools } */
+    setPinned: function (id, pinned) { return call('setPinned', [id, !!pinned]); },
+    /** 按给定 id 顺序重排卡片，返回 { tools } */
+    reorderTools: function (ids) { return call('reorderTools', [ids || []]); },
     /** 删除一张卡片，返回 { tools } */
     deleteTool: function (id) { return call('deleteTool', [id]); },
     /** 恢复内置工具列表，返回 { tools } */
