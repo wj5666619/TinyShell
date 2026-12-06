@@ -1,4 +1,4 @@
-# 小壳 Android 0.6
+# 小壳 Android 0.6.1
 
 Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。
 
@@ -57,15 +57,27 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 
 | 文件 | 作用 |
 | --- | --- |
-| `Tool.kt` | 卡片模型；在线 `url` / 本地 `path` 映射到 `file:///android_asset/webapp/...` |
+| `Tool.kt` | 卡片模型；在线 `url` / 本地 `path` 映射到 `file:///android_asset/webapp/...`，保留并同步 `icon` |
+| `ToolIconLoader.kt` | 卡片图标：http(s)、`data:`、`webapp/` 相对路径；无图标时从网站 apple-touch-icon / favicon / `<link rel="icon">` 自动发现，带内存与磁盘缓存 |
 | `ToolRepository.kt` | 本机 `tools.json` 读写、`.tmp` 原子替换、30 天墓碑清理、损坏回退 assets |
 | `ToolProcess.kt` | 结束 `:tool` 进程，保证切换卡片时 WebView 数据目录可以重新初始化 |
 | `ToolActivity.kt` | 单工具 WebView；JS、DOM Storage、Cookie、下载、外链、返回栈、错误重试 |
 | `MainActivity.kt` | 卡片列表、添加/编辑/删除、同步入口与状态 |
-| `ToolEditorDialog.kt` | 名称/说明/地址/颜色校验 |
+| `ToolEditorDialog.kt` | 名称/说明/地址/颜色校验；编辑时保留原 `icon` |
 | `SyncManager.kt` | WebDAV GET/PUT、ETag/`If-Match`、412 重试、按 id 合并 |
 | `SecretStore.kt` | Android Keystore AES/GCM 256 加密 WebDAV 密码 |
 | `SyncDialog.kt` | WebDAV 地址、用户名、密码、上次同步时间 |
+
+## 卡片图标
+
+0.6.1 起卡片支持 `icon` 字段，Android 会按以下顺序取图：
+
+1. `icon` 是 http(s) / `data:image` / `webapp/` 相对路径，直接加载；
+2. 在线工具没有图标，先试站点 `/apple-touch-icon.png` 与 `/favicon.ico`；
+3. 读取首页 `<link rel="icon">` 或 `<link rel="apple-touch-icon">` 声明的 PNG；
+4. 最后用 Google favicon 服务兜底，仍失败就显示首字母色块。
+
+图标不会写回 `tools.json`，避免手机端为了取图改 `updatedAt` 造成同步抖动；桌面端在 `icon` 里填的图片地址会随 WebDAV 原样到手机。缓存放在 `filesDir/icon-cache`，单次下载上限 1 MB，超过 144 px 会降采样。
 
 ## 会话隔离
 
@@ -94,3 +106,5 @@ WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode())
 - `usesCleartextTraffic=true` 允许 http 网页，方便内网工具；如果只面向公网，可以收紧为 https-only。
 - 0.6 没有应用内更新检查，APK 需要手动从 Release 下载覆盖安装。
 - 未做平板/横屏专门布局；手机竖屏优先。
+
+

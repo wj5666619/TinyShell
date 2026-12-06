@@ -70,6 +70,7 @@ class ToolEditorDialog(
                     id = id,
                     name = title,
                     description = desc,
+                    icon = existing?.icon.orEmpty(),
                     url = if (isOnline) rawAddress else "",
                     path = if (isOnline) "" else rawAddress,
                     color = Tool.normalizeColor(colorValue.ifBlank { "#4F9BFF" }),

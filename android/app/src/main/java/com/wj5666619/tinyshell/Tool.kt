@@ -11,6 +11,7 @@ data class Tool(
     var id: String,
     var name: String,
     var description: String = "",
+    var icon: String = "",
     var url: String = "",
     var path: String = "",
     var color: String = "#4F9BFF",
@@ -18,9 +19,9 @@ data class Tool(
     var updatedAt: String = "",
     var deleted: Boolean = false,
     /**
-     * Unknown fields from the shared tools.json (icon, badge, devTools, zoom,
-     * inject, ...). Android does not render them yet, but keeping them intact
-     * prevents an Android sync from stripping Windows-only card settings.
+     * Unknown fields from the shared tools.json (badge, devTools, zoom,
+     * inject, ...). Android only renders [icon] itself, but keeping the rest
+     * intact prevents an Android sync from stripping Windows-only settings.
      */
     var extra: String = "{}"
 ) {
@@ -44,6 +45,7 @@ data class Tool(
     fun contentEquals(other: Tool): Boolean =
         name == other.name &&
             description == other.description &&
+            icon == other.icon &&
             url == other.url &&
             path == other.path &&
             color == other.color
@@ -57,6 +59,7 @@ data class Tool(
         put("id", id)
         put("name", name)
         put("description", description)
+        if (icon.isNotBlank()) put("icon", icon) else remove("icon")
         put("color", color)
         put("partition", partition.ifBlank { id })
         put("updatedAt", updatedAt)
@@ -69,7 +72,7 @@ data class Tool(
 
     companion object {
         private val knownFields = setOf(
-            "id", "name", "description", "url", "path", "color",
+            "id", "name", "description", "icon", "url", "path", "color",
             "partition", "updatedAt", "deleted"
         )
 
@@ -82,6 +85,7 @@ data class Tool(
                 id = json.optString("id").ifBlank { java.util.UUID.randomUUID().toString() },
                 name = json.optString("name").trim().take(40).ifBlank { "未命名工具" },
                 description = json.optString("description").trim().take(160),
+                icon = json.optString("icon").trim(),
                 url = json.optString("url").trim(),
                 path = json.optString("path").trim(),
                 color = normalizeColor(json.optString("color")),
