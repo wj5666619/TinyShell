@@ -23,7 +23,8 @@ data class UpdateInfo(
     val url: String,
     val sha256: String,
     val size: Long,
-    val notes: String
+    val notes: String,
+    val downloadUrls: List<String> = listOf(url)
 )
 
 class UpdateCheckException(val attempts: List<String>) : Exception(
@@ -115,7 +116,21 @@ class UpdateManager(private val context: Context) {
             if (!apkUrl.startsWith("https://")) throw IllegalStateException("更新地址必须是 https")
             if (!SHA256.matches(sha)) throw IllegalStateException("更新清单 SHA-256 格式不正确")
             if (size <= 0L) throw IllegalStateException("更新清单文件大小无效")
-            return UpdateInfo(version, apkUrl, sha, size, notes)
+
+            val mirrors = mutableListOf<String>()
+            val array = source.optJSONArray("downloadUrls")
+            if (array != null) {
+                for (i in 0 until array.length()) {
+                    val raw = array.optString(i).trim()
+                    if (raw.isEmpty()) continue
+                    if (!raw.startsWith("https://")) {
+                        throw IllegalStateException("下载地址必须是 https：$raw")
+                    }
+                    if (raw !in mirrors) mirrors.add(raw)
+                }
+            }
+            if (mirrors.isEmpty()) mirrors.add(apkUrl)
+            return UpdateInfo(version, apkUrl, sha, size, notes, mirrors)
         } finally {
             connection.disconnect()
         }
@@ -142,9 +157,33 @@ class UpdateManager(private val context: Context) {
             return target
         }
         val part = File(dir, "TinyShell-${info.version}.part")
-        if (part.exists()) part.delete()
+        val attempts = mutableListOf<String>()
+        for (raw in info.downloadUrls) {
+            val url = raw.trim()
+            if (url.isEmpty()) continue
+            try {
+                downloadOne(url, info, target, part)
+                if (attempts.isNotEmpty()) Log.i(TAG, "download succeeded after ${attempts.size} failures: $url")
+                return target
+            } catch (error: Exception) {
+                val reason = "${displayUrl(url)}：${friendly(error)}"
+                attempts.add(reason)
+                Log.w(TAG, "download source failed: $url: ${error.javaClass.simpleName}: ${error.message}")
+                part.delete()
+            }
+        }
+        throw IllegalStateException(
+            if (attempts.isEmpty()) {
+                "更新包下载失败：没有可用的下载地址"
+            } else {
+                "更新包下载失败，已尝试以下地址：\n\n" + attempts.joinToString("\n")
+            }
+        )
+    }
 
-        val connection = URL(info.url).openConnection() as HttpURLConnection
+    private fun downloadOne(url: String, info: UpdateInfo, target: File, part: File) {
+        if (part.exists()) part.delete()
+        val connection = URL(url).openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "GET"
             connection.connectTimeout = TimeUnit.SECONDS.toMillis(20).toInt()
@@ -174,7 +213,6 @@ class UpdateManager(private val context: Context) {
             target.delete()
             if (!part.renameTo(target)) throw IllegalStateException("无法保存更新文件")
         }
-        return target
     }
 
     /**

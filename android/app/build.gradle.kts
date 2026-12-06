@@ -20,8 +20,8 @@ android {
         applicationId = "com.wj5666619.tinyshell"
         minSdk = 28
         targetSdk = 35
-        versionCode = 605
-        versionName = "0.6.5"
+        versionCode = 606
+        versionName = "0.6.6"
         buildConfigField(
             "String",
             "UPDATE_URLS",
