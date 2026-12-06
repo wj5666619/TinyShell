@@ -10,8 +10,8 @@ permissions:
 jobs:
   release:
     # Android-only releases use tags like v0.6.1-android, desktop releases
-    # use v0.7.0-desktop, iOS simulator builds use v0.8.0-ios; none should
-    # trigger the Windows exe pipeline.
+    # use v0.7.0-desktop, iOS builds use v0.8.0-ios; none should trigger
+    # the Windows exe pipeline.
     if: ${{ !contains(github.ref_name, '-android') && !contains(github.ref_name, '-desktop') && !contains(github.ref_name, '-ios') }}
     runs-on: windows-latest
     steps:
@@ -34,45 +34,59 @@ jobs:
           $size = (Get-Item dist/TinyShell.exe).Length / 1MB
           Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
 
-      - name: 生成更新清单
+      - name: 生成更新清单与发布包
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart('v')
           $exe = Get-Item dist/TinyShell.exe
           $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/TinyShell.exe"
-          $notes = "小壳工作台 $version：WebDAV 配置同步与单页 EXE 导出"
+          $asset = "TinyShell-$version.exe"
+          Move-Item $exe.FullName (Join-Path dist $asset) -Force
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$asset"
+
+          # 以仓库里的统一清单为底，只替换 Windows 条目，保留 Android /
+          # 桌面 / iOS 的平台版本，避免单平台发布把其他条目清空。
+          $root = Get-Content 'latest.json' -Raw | ConvertFrom-Json
+          $root.version = $version
+          $root.updatedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+          $root.notes = "Windows $version 发布；其他平台按 platforms 中的独立版本更新。"
           $platform = [ordered]@{
             version = $version
             url = $url
             sha256 = $sha
-            size = $exe.Length
-            notes = $notes
+            size = (Get-Item (Join-Path dist $asset)).Length
+            notes = "Windows $version：多标签、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
           }
-          $manifest = [ordered]@{
-            schema = 3
-            version = $version
-            updatedAt = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
-            notes = $notes
-            url = $url
-            sha256 = $sha
-            size = $exe.Length
-            platforms = [ordered]@{ "windows-x64" = $platform }
+          if (-not $root.platforms) { $root | Add-Member -NotePropertyName platforms -NotePropertyValue ([pscustomobject]@{}) }
+          $root.platforms | Add-Member -NotePropertyName 'windows-x64' -NotePropertyValue $platform -Force
+          $root | ConvertTo-Json -Depth 8 | Set-Content dist/latest.json -Encoding utf8
+
+          Compress-Archive -Path (Join-Path dist $asset), (Join-Path dist 'tools.json'), (Join-Path dist 'app.json') `
+            -DestinationPath (Join-Path dist "TinyShell-$version.zip") -CompressionLevel Optimal -Force
+          $files = @($asset, "TinyShell-$version.zip")
+          $sums = foreach ($f in $files) {
+            "$((Get-FileHash (Join-Path dist $f) -Algorithm SHA256).Hash.ToLowerInvariant())  $f"
           }
-          $manifest | ConvertTo-Json -Depth 6 | Set-Content dist/latest.json -Encoding utf8
-          Get-Content dist/latest.json
+          $sums | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+
+          @"
+          # 小壳 Windows $version
+
+          Windows 单文件工作台，包含多标签、托盘、独立工具会话、桌面快捷方式、单页 EXE、WebDAV 同步与自动更新。
+
+          下载 ``TinyShell-$version.zip``，解压后双击 exe；或只下载 ``TinyShell-$version.exe`` 并放在 ``tools.json``、``app.json`` 旁边。
+
+          没有 Authenticode 签名，首次运行可能出现 SmartScreen。
+          "@ | Set-Content dist/RELEASE-notes.md -Encoding utf8
 
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/TinyShell.exe
+            dist/TinyShell-*.exe
+            dist/TinyShell-*.zip
             dist/tools.json
             dist/app.json
             dist/latest.json
-          generate_release_notes: true
-          body: |
-            下载 `TinyShell.exe`、`tools.json` 和 `app.json`，放在同一个目录，双击 exe 即可运行。
-            `tools.json` 决定首页有哪些工具，`app.json` 控制窗口尺寸、热键和更新地址，都可以直接编辑。
-
-            首次使用请阅读 [README](https://github.com/${{ github.repository }}/blob/main/README.md)。
+            dist/SHA256SUMS.txt
+          body_path: dist/RELEASE-notes.md
