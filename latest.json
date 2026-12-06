@@ -1,7 +1,7 @@
 {
   "schema": 3,
   "version": "1.4.5",
-  "updatedAt": "2026-12-06T03:50:00Z",
+  "updatedAt": "2026-12-06T03:55:00Z",
   "notes": "Windows 1.4.5：检查更新支持 Pages / jsDelivr / raw 多源回退；Android 0.6.6 增加更新包下载多源回退。",
   "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.5/TinyShell-1.4.5.exe",
   "sha256": "c6c47adb9ab0b2e684d5d399fec58cc804df092f4c036dd2646f6b29c0418309",
@@ -11,13 +11,14 @@
       "version": "0.6.6",
       "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.6.6-android/TinyShell-0.6.6.apk",
       "downloadUrls": [
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.6.6.apk",
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.6.6.apk",
         "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v0.6.6-android/TinyShell-0.6.6.apk",
-        "https://gh-proxy.com/https://github.com/wj5666619/TinyShell/releases/download/v0.6.6-android/TinyShell-0.6.6.apk",
         "https://github.com/wj5666619/TinyShell/releases/download/v0.6.6-android/TinyShell-0.6.6.apk"
       ],
       "sha256": "06cd932da2c9113b4058fbd61c63edaf8bdf54d9714055e39c04c0f53e0bf570",
       "size": 2724716,
-      "notes": "Android 0.6.6：下载更新包按 ghfast / gh-proxy / GitHub 顺序回退，每个包校验大小与 SHA-256，全部失败逐项列出地址和原因。"
+      "notes": "Android 0.6.6：下载更新包按 jsDelivr / Pages / ghfast / GitHub 顺序回退，每个包校验大小与 SHA-256，全部失败逐项列出地址和原因。"
     },
     "macos-x64": {
       "version": "0.7.2",

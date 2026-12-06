@@ -1,6 +1,6 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.5 把网页工具收进一个 1.23 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.60 MB 的 Android 0.6.5 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.4.5 把网页工具收进一个 1.23 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.60 MB 的 Android 0.6.6 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
@@ -49,33 +49,35 @@ pwsh -File .\build.ps1
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
 
-## Android 客户端（0.6.5）
+## Android 客户端（0.6.6）
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.60 MB 左右。
 
-- **安装**：从 [0.6.5 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.5-android) 下载 `TinyShell-0.6.5.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [0.6.6 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.6-android) 下载 `TinyShell-0.6.6.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
 
 <img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
 
-Android 15 模拟器实际界面：6 张卡片图标正常渲染，页脚「检查更新」返回 `已是最新版本 v0.6.5`。
+Android 15 模拟器实际界面：6 张卡片图标正常渲染，页脚「检查更新」返回 `已是最新版本 v0.6.6`。
 
-<img src="docs/android-0.6.5-home.png" width="180" alt="Android 0.6.5 应用首页"> <img src="docs/android-0.6.5-update-check.png" width="180" alt="Android 检查更新结果">
+<img src="docs/android-0.6.6-home.png" width="180" alt="Android 0.6.6 应用首页"> <img src="docs/android-0.6.6-update-check.png" width="180" alt="Android 检查更新结果">
 
 Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher，其余三种用 Lawnchair 15 的 Icon shape 设置。
 
 ![小壳图标在圆形、圆角方形、方形和 Squircle 遮罩下的实际截图](docs/android-icon-masks-actual.png)
 
-四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与更新检查截图来自 0.6.5。安装包签名、zipalign、资源映射与多源更新结果见 [Android 0.6.5 校验](docs/android-0.6.5-verification.md)。
+四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与更新检查截图来自 0.6.6。
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
 - **一次一个工具页**：受 Android WebView「一个进程只能初始化一个数据目录」的限制，0.6 不提供桌面版那样的多标签；返回首页再打开另一张卡即可，已打开的工具再次点按会直接回到原页面。
 - **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
-- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → jsDelivr → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 后校验大小与 SHA-256，再交给系统安装器。Android 8+ 首次需要在系统里允许「安装未知应用」。
+- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → jsDelivr → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 时按 jsDelivr → Pages → ghfast → GitHub 直链回退，每个源都校验大小与 SHA-256，再交给系统安装器。Android 8+ 首次需要在系统里允许「安装未知应用」。
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
+
+安装包签名、zipalign、资源映射与下载回退结果见 [Android 0.6.6 校验](docs/android-0.6.6-verification.md)。
 
 源码在 `android/`，构建需要 JDK 17、Android SDK 35 和 Gradle 8.9：
 
@@ -274,7 +276,7 @@ TinyShell.exe --open notes
       "sha256": "64 位小写十六进制",
       "size": 1290240
     },
-    "android-arm64": { "version": "0.6.5", "url": "https://…apk", "sha256": "…", "size": 2723036 }
+    "android-arm64": { "version": "0.6.6", "url": "https://…apk", "sha256": "…", "size": 2724716 }
   }
 }
 ```

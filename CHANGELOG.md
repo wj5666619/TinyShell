@@ -1,5 +1,21 @@
 # 变更记录
 
+## [0.6.6] - 2026-12-06
+
+Android 更新包下载改为多源回退，解决 GitHub Release 直链被重置后只能停在 `Connection reset` 的问题。
+
+### 新增
+
+- 清单 `platforms.android-arm64.downloadUrls` 支持按顺序列出多个 APK 地址；缺省时仍只用 `url`。
+- 下载依次尝试 jsDelivr、GitHub Pages、ghfast、GitHub 直链；单个地址失败后删除半成品并继续。
+- 每个下载源都校验文件大小与 SHA-256；全部失败时弹窗逐项列出地址和原因。
+- APK 同时托管在 `docs/downloads/`，jsDelivr 与 Pages 可直接作为官方下载源。
+
+### 验证
+
+- 仪器测试先访问不可达的 `127.0.0.1:9`，再回退到 jsDelivr，25.8 秒完成 2,724,716 B 下载并校验通过，输出 `OK (1 test)`。
+- Android 15 模拟器安装 0.6.6，页脚显示 `v0.6.6`，检查更新提示「已是最新版本 v0.6.6」。
+
 ## [0.6.5] - 2026-12-06
 
 Android 检查更新与 Windows 1.4.5 对齐，顺带修复浅色系统下的深色弹窗可读性。
