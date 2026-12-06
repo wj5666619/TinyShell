@@ -83,7 +83,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun statusText(): String {
         val config = syncManager.loadConfig()
-        if (config.url.isBlank()) return getString(R.string.local_library)
+        if (config.url.isBlank()) return "本机工具库 · v${BuildConfig.VERSION_NAME}"
         if (config.lastSyncAt.isBlank()) return "已配置 WebDAV · 尚未同步"
         return "已配置 WebDAV · 上次 ${formatTime(config.lastSyncAt)}"
     }
