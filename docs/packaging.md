@@ -59,7 +59,7 @@ cd android
 
 要求 JDK 17、Android SDK 35。产物为 `android/app/build/outputs/apk/release/app-release.apk`，约 2.3 MB。Release 签名读取本地 `android/keystore.properties`，该文件和 `android/keystore/` 都不进仓库；详细步骤见 `android/README.md`。
 
-Android 与 Windows 的版本号暂时分开：Windows 仍是 0.5.0，Android 是 0.6.0。0.6 以 GitHub **Pre-release** 发布，避免 `releases/latest` 把 Windows 自动更新指向只含 APK 的版本；Windows 的 `latest.json` 继续指向 0.5.0 exe。
+Android 与 Windows 的版本号暂时分开：Windows 仍是 0.5.0，Android 是 0.6.0。0.6 以 GitHub **Pre-release** 发布，避免 `releases/latest` 把 Windows 自动更新指向只含 APK 的版本；Windows 的 `latest.json` 继续指向 0.5.0 exe。后续 Android-only 版本请使用 `v0.6.1-android` 这类标签，`release.yml` 会跳过 `-android` 标签，避免再生成 Windows exe 资产。
 
 ## 代码签名（建议）
 
