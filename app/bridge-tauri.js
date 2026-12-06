@@ -21,6 +21,7 @@
     deleteTool: function (id) { return call('deleteTool', [id]); },
     resetTools: function () { return call('resetTools'); },
     checkUpdate: function () { return call('checkUpdate'); },
+    installUpdate: function (info) { return call('installUpdate', [info]); },
     openTool: function (id) { return call('openTool', [id]); },
     createShortcut: function (id) { return call('createShortcut', [id]); },
     getSyncConfig: function () { return call('getSyncConfig'); },

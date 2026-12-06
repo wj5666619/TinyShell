@@ -1,4 +1,4 @@
-# 小壳桌面壳（Tauri 0.7.1）
+# 小壳桌面壳（Tauri 0.7.2）
 
 0.7 把 Windows 版的工作台搬到了 **Tauri 2**：同一套 `app/home.html` 界面，Rust 宿主管工具库、窗口、WebDAV 同步。目标是让 macOS 与 Linux 也能用上小壳，而不是重写一套 UI。
 
@@ -10,7 +10,8 @@
 - 工具库写入 Tauri 应用数据目录的 `tools.json`，`.tmp` 写入、`.bak` 备份后替换。
 - WebDAV 同步：与 Windows/Android 共用 `schema: 2`，按 `id` + `updatedAt` 合并，删除墓碑保留 30 天；412 重试 3 次。
 - 密码存系统密钥库（Windows Credential Manager / macOS Keychain / Linux Secret Service），`sync-config.json` 不写明文。
-- 检查更新：读取 1.0 统一清单，按 `windows-tauri-x64` / `macos-x64` / `macos-arm64` / `linux-x64` 取资产；发现新版本打开下载页。
+- 检查更新：读取 1.0 统一清单，按 `windows-tauri-x64` / `macos-x64` / `macos-arm64` / `linux-x64` 取资产。
+- 自动更新：下载后校验大小与 SHA-256；Windows 便携版和 Linux AppImage 退出后替换并重启，macOS 打开已校验的 DMG，安装版或不可写目录回退到下载页。
 
 ## 构建
 
@@ -76,7 +77,7 @@ api.syncNow();
 - **没有每工具独立 Cookie 仓**：Tauri 的多窗口共享应用级 WebView 会话，0.7 只做“独立窗口”，不做 Windows 那种每工具 WebView2 profile。需要严格隔离时继续用 Windows 0.5。
 - **独立窗口不是标签页**：0.7 没有顶部标签栏、标签恢复和托盘。
 - **没有快捷方式 / 单页 EXE**：`createShortcut` 与 `exportExe` 会明确报“当前平台不支持”，不会假装成功。
-- **手动更新**：0.7.1 已接入统一清单，检查到新版本只打开下载页；自动下载替换留到 1.0。
+- **自动更新边界**：Windows 便携版、Linux AppImage 可自动替换；Windows 安装版若不具写权限、Linux deb 与 macOS 仍走下载页或 DMG 手动安装。
 - **没有单实例**：重复启动会开两个进程。
 - **0.7 的 Tauri 命令只对本地窗口开放**：capability 只声明 `main`，`tiny_call` 还会校验调用窗口来源；外网工具页直接 `invoke` 会被 ACL 拒绝，避免网页获得本地能力。
 - **WebDAV 已在本机模拟服务做过端到端测试**：Basic Auth、GET/PUT、ETag 与按 id 合并通过；未接坚果云 / Nextcloud 等真实服务，412 竞态分支也未实际触发。Linux 无 Secret Service 时保存密码会失败并提示。
@@ -84,10 +85,11 @@ api.syncNow();
 ## 验证记录
 
 - `cargo check`、`cargo build --release` 通过。
-- 9 个单元测试通过：远端较新覆盖、远端较旧不覆盖、30 天墓碑清理、URL/本地路径校验、版本号比较、SHA-256 格式、平台清单优先/旧格式回退/缺平台资产。
+- 13 个单元测试通过：远端较新覆盖、远端较旧不覆盖、30 天墓碑清理、URL/本地路径校验、版本号比较、SHA-256 格式、平台清单优先/旧格式回退/缺平台资产、更新文件名、下载大小/哈希、Windows 替换脚本。
 - Windows 实机打开工作台、草料二维码在线页、便签本地页均成功。
 - 通过 WebView2 调试端口调用 `window.tiny`，验证新增卡片、重启后持久化、删除卡片、恢复内置列表。
 - 本机模拟 WebDAV 服务端到端验证：保存配置、密钥库密码、首次 PUT、远端新增合并、删除墓碑同步均成功。
 - macOS/Linux 由 CI 构建；macOS 任务使用 `macos-15-intel`，Linux 任务使用 `ubuntu-22.04`，不在本机运行。
+
 
 

@@ -1,6 +1,6 @@
 [package]
 name = "tinyshell-desktop"
-version = "0.7.1"
+version = "0.7.2"
 description = "小壳 TinyShell 跨平台桌面壳"
 edition = "2021"
 rust-version = "1.77"
@@ -18,4 +18,6 @@ keyring = { version = "3", default-features = false, features = ["windows-native
 open = "5"
 tinyfiledialogs = "3"
 url = "2"
+sha2 = "0.10"
+
 

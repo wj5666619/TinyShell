@@ -3,15 +3,16 @@ use reqwest::blocking::Client;
 use reqwest::header::{HeaderMap, HeaderValue, CONTENT_TYPE, ETAG, IF_MATCH};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+use sha2::{Digest, Sha256};
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const SEED_TOOLS: &str = include_str!("../../../tools.json");
-const APP_VERSION: &str = "0.7.1";
+const APP_VERSION: &str = "0.7.2";
 const SCHEMA_VERSION: u32 = 2;
 const UPDATE_URL: &str = "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json";
 const KEYRING_SERVICE: &str = "tinyshell-sync";
@@ -464,7 +465,7 @@ fn parse_update_manifest(root: &Value, key: &str, current: &str) -> Result<Value
     if version.is_empty() || url.is_empty() {
         return Err("更新清单缺少版本号或下载地址".to_string());
     }
-    if !url.starts_with("https://") {
+    if !secure_update_url(url) {
         return Err("更新地址必须是 https".to_string());
     }
     if !valid_sha256(sha) {
@@ -495,6 +496,16 @@ fn parse_update_manifest(root: &Value, key: &str, current: &str) -> Result<Value
     }))
 }
 
+fn update_url() -> String {
+    #[cfg(debug_assertions)]
+    if let Ok(value) = std::env::var("TINYSHELL_UPDATE_URL") {
+        if valid_http(&value) {
+            return value;
+        }
+    }
+    UPDATE_URL.to_string()
+}
+
 fn check_update() -> Result<Value, String> {
     let key = update_platform_key().ok_or_else(|| "当前平台不在统一清单支持范围内".to_string())?;
     let client = Client::builder()
@@ -503,7 +514,7 @@ fn check_update() -> Result<Value, String> {
         .build()
         .map_err(|e| format!("创建更新检查客户端失败：{e}"))?;
     let response = client
-        .get(UPDATE_URL)
+        .get(update_url())
         .send()
         .map_err(|e| format!("读取更新清单失败：{e}"))?;
     if !response.status().is_success() {
@@ -513,6 +524,202 @@ fn check_update() -> Result<Value, String> {
         .json()
         .map_err(|e| format!("更新清单不是合法 JSON：{e}"))?;
     parse_update_manifest(&root, key, APP_VERSION)
+}
+
+fn update_file_name(url: &str, pid: u32) -> Result<String, String> {
+    let parsed = url::Url::parse(url).map_err(|e| format!("更新地址无效：{e}"))?;
+    let remote = parsed
+        .path_segments()
+        .and_then(|segments| segments.last())
+        .unwrap_or("update.bin");
+    let ext = Path::new(remote)
+        .extension()
+        .and_then(|v| v.to_str())
+        .unwrap_or("bin")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric())
+        .take(10)
+        .collect::<String>();
+    let ext = if ext.is_empty() { "bin".to_string() } else { ext };
+    Ok(format!("tinyshell-update-{pid}.{ext}"))
+}
+
+fn secure_update_url(url: &str) -> bool {
+    url.starts_with("https://") || (cfg!(debug_assertions) && url.starts_with("http://"))
+}
+
+fn download_update(info: &Value) -> Result<PathBuf, String> {
+    let url = info.get("url").and_then(Value::as_str).unwrap_or("").trim();
+    let sha = info.get("sha256").and_then(Value::as_str).unwrap_or("").trim();
+    let size = info.get("size").and_then(Value::as_u64).unwrap_or(0);
+    if !secure_update_url(url) {
+        return Err("更新地址必须是 https".to_string());
+    }
+    if !valid_sha256(sha) {
+        return Err("更新清单 SHA-256 格式不正确".to_string());
+    }
+    if size == 0 || size > 256 * 1024 * 1024 {
+        return Err("更新文件大小超出允许范围".to_string());
+    }
+    let file_name = update_file_name(url, std::process::id())?;
+    let dir = std::env::temp_dir().join("tinyshell-updates");
+    fs::create_dir_all(&dir).map_err(|e| format!("创建更新目录失败：{e}"))?;
+    let path = dir.join(file_name);
+    let _ = fs::remove_file(&path);
+
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(300))
+        .user_agent(format!("TinyShell-Desktop/{APP_VERSION}"))
+        .build()
+        .map_err(|e| format!("创建下载客户端失败：{e}"))?;
+    let mut response = client
+        .get(url)
+        .send()
+        .map_err(|e| format!("下载更新失败：{e}"))?;
+    if !response.status().is_success() {
+        return Err(format!("下载更新 HTTP {}", response.status()));
+    }
+    if let Some(length) = response.content_length() {
+        if length != size {
+            return Err(format!("更新文件大小不一致：清单 {size}，服务器 {length}"));
+        }
+    }
+
+    let mut file = fs::File::create(&path).map_err(|e| format!("创建更新文件失败：{e}"))?;
+    let mut hasher = Sha256::new();
+    let mut total = 0u64;
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = response
+            .read(&mut buf)
+            .map_err(|e| format!("读取更新文件失败：{e}"))?;
+        if n == 0 {
+            break;
+        }
+        total += n as u64;
+        if total > 256 * 1024 * 1024 {
+            drop(file);
+            let _ = fs::remove_file(&path);
+            return Err("更新文件超过 256 MB，已拒绝".to_string());
+        }
+        hasher.update(&buf[..n]);
+        file.write_all(&buf[..n])
+            .map_err(|e| format!("写入更新文件失败：{e}"))?;
+    }
+    drop(file);
+
+    if total != size {
+        let _ = fs::remove_file(&path);
+        return Err(format!("更新文件大小校验失败：清单 {size}，实际 {total}"));
+    }
+    let actual = format!("{:x}", hasher.finalize());
+    if actual != sha {
+        let _ = fs::remove_file(&path);
+        return Err("更新文件 SHA-256 校验失败".to_string());
+    }
+    Ok(path)
+}
+
+fn writable_directory(target: &Path) -> Result<(), String> {
+    let dir = target.parent().ok_or_else(|| "找不到程序所在目录".to_string())?;
+    let probe = dir.join(format!(".tinyshell-write-test-{}", std::process::id()));
+    let result = fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(true)
+        .open(&probe);
+    let _ = fs::remove_file(&probe);
+    result
+        .map(|_| ())
+        .map_err(|e| format!("程序目录不可写，无法自动替换：{e}"))
+}
+
+#[cfg(target_os = "windows")]
+fn windows_apply_script(download: &Path, target: &Path, restart: bool) -> String {
+    let start_line = if restart {
+        format!("start \"\" \"{}\"\r\n", target.display())
+    } else {
+        String::new()
+    };
+    format!(
+        "@echo off\r\nsetlocal\r\nping -n 3 -w 1000 127.0.0.1 >nul\r\nset tries=0\r\n:retry\r\ncopy /Y \"{}\" \"{}\" >nul 2>&1\r\nif not errorlevel 1 goto done\r\nset /a tries+=1\r\nif %tries% GEQ 30 goto fail\r\nping -n 2 -w 1000 127.0.0.1 >nul\r\ngoto retry\r\n:done\r\n{}exit /b 0\r\n:fail\r\nexit /b 1\r\n",
+        download.display(),
+        target.display(),
+        start_line
+    )
+}
+
+#[cfg(target_os = "windows")]
+fn install_platform(download: &Path) -> Result<Value, String> {
+    use std::os::windows::process::CommandExt;
+
+    let target = std::env::current_exe().map_err(|e| format!("找不到当前程序：{e}"))?;
+    writable_directory(&target)?;
+    let helper = std::env::temp_dir().join(format!("tinyshell-apply-{}.cmd", std::process::id()));
+    let script = windows_apply_script(download, &target, true);
+    fs::write(&helper, script).map_err(|e| format!("写入更新脚本失败：{e}"))?;
+    std::process::Command::new("cmd")
+        .arg("/C")
+        .arg(&helper)
+        .creation_flags(0x08000000)
+        .spawn()
+        .map_err(|e| format!("启动更新脚本失败：{e}"))?;
+    Ok(json!({
+        "staged": true,
+        "restarting": true,
+        "message": "更新已下载并校验，正在重启替换程序。",
+    }))
+}
+
+#[cfg(target_os = "linux")]
+fn install_platform(download: &Path) -> Result<Value, String> {
+    let target = std::env::var_os("APPIMAGE")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok())
+        .ok_or_else(|| "找不到当前程序".to_string())?;
+    if std::env::var_os("APPIMAGE").is_none() {
+        open::that(download).map_err(|e| format!("打开更新包失败：{e}"))?;
+        return Ok(json!({
+            "opened": true,
+            "manual": true,
+            "message": "已下载并校验更新包，当前不是 AppImage，请按发行版方式安装。",
+        }));
+    }
+    writable_directory(&target)?;
+    let helper = std::env::temp_dir().join(format!("tinyshell-apply-{}.sh", std::process::id()));
+    let script = "#!/bin/sh\nsleep 2\nfor i in $(seq 1 30); do\n  if cp \"$1\" \"$2.new\" 2>/dev/null; then\n    chmod +x \"$2.new\"\n    if mv -f \"$2.new\" \"$2\" 2>/dev/null; then\n      \"$2\" >/dev/null 2>&1 &\n      break\n    fi\n  fi\n  sleep 1\ndone\nrm -f \"$0\" \"$2.new\"\n";
+    fs::write(&helper, script).map_err(|e| format!("写入更新脚本失败：{e}"))?;
+    std::process::Command::new("sh")
+        .arg(&helper)
+        .arg(download)
+        .arg(&target)
+        .spawn()
+        .map_err(|e| format!("启动更新脚本失败：{e}"))?;
+    Ok(json!({
+        "staged": true,
+        "restarting": true,
+        "message": "更新已下载并校验，正在重启替换 AppImage。",
+    }))
+}
+
+#[cfg(target_os = "macos")]
+fn install_platform(download: &Path) -> Result<Value, String> {
+    open::that(download).map_err(|e| format!("打开 DMG 失败：{e}"))?;
+    Ok(json!({
+        "opened": true,
+        "manual": true,
+        "message": "已下载并校验 DMG，请把应用拖入「应用程序」完成安装。",
+    }))
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
+fn install_platform(_download: &Path) -> Result<Value, String> {
+    Err("当前平台不支持自动更新".to_string())
+}
+
+fn install_update(info: &Value) -> Result<Value, String> {
+    let path = download_update(info)?;
+    install_platform(&path)
 }
 
 fn is_local_window(webview: &WebviewWindow) -> bool {
@@ -673,6 +880,12 @@ async fn tiny_call(
             tauri::async_runtime::spawn_blocking(check_update)
                 .await
                 .map_err(|e| format!("更新检查线程失败：{e}"))?
+        }
+        "installUpdate" => {
+            let info = args.first().cloned().unwrap_or(Value::Null);
+            tauri::async_runtime::spawn_blocking(move || install_update(&info))
+                .await
+                .map_err(|e| format!("更新下载线程失败：{e}"))?
         }
         "getSyncConfig" => {
             let config = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?;
@@ -910,5 +1123,84 @@ mod tests {
         let result = parse_update_manifest(&root, "linux-x64", "0.7.1").unwrap();
         assert_eq!(result["available"], json!(false));
         assert_eq!(result["message"], json!("当前平台暂时没有可用的更新资产"));
+    }
+
+    #[test]
+    fn update_file_name_keeps_only_safe_extension() {
+        assert_eq!(update_file_name("https://example.com/a.exe", 7).unwrap(), "tinyshell-update-7.exe");
+        assert_eq!(
+            update_file_name("https://example.com/a.AppImage?x=1", 9).unwrap(),
+            "tinyshell-update-9.AppImage"
+        );
+        assert_eq!(update_file_name("https://example.com/a", 3).unwrap(), "tinyshell-update-3.bin");
+    }
+
+    #[test]
+    fn download_rejects_insecure_or_malformed_info() {
+        let mut info = json!({
+            "url": "ftp://example.com/a.exe",
+            "sha256": "a".repeat(64),
+            "size": 10
+        });
+        assert!(download_update(&info).is_err());
+        info["url"] = json!("https://example.com/a.exe");
+        info["sha256"] = json!("A".repeat(64));
+        assert!(download_update(&info).is_err());
+        info["sha256"] = json!("a".repeat(64));
+        info["size"] = json!(0);
+        assert!(download_update(&info).is_err());
+    }
+
+    #[test]
+    fn download_checks_size_and_sha256() {
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let body = b"tinyshell update payload".to_vec();
+        let expected = format!("{:x}", Sha256::digest(&body));
+        let server_body = body.clone();
+        std::thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut request = [0u8; 1024];
+                let _ = stream.read(&mut request);
+                let head = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    server_body.len()
+                );
+                let _ = stream.write_all(head.as_bytes());
+                let _ = stream.write_all(&server_body);
+            }
+        });
+        let info = json!({
+            "url": format!("http://{addr}/update.exe"),
+            "sha256": expected,
+            "size": body.len() as u64
+        });
+        let path = download_update(&info).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), body);
+        let _ = fs::remove_file(path);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[test]
+    fn windows_helper_replaces_target_after_copy() {
+        let dir = std::env::temp_dir().join(format!("tinyshell-helper-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let download = dir.join("payload.exe");
+        let target = dir.join("target.exe");
+        let helper = dir.join("apply.cmd");
+        fs::write(&download, b"new-version").unwrap();
+        fs::write(&target, b"old-version").unwrap();
+        fs::write(&helper, windows_apply_script(&download, &target, false)).unwrap();
+        let status = std::process::Command::new("cmd")
+            .arg("/C")
+            .arg(&helper)
+            .status()
+            .unwrap();
+        assert!(status.success());
+        assert_eq!(fs::read(&target).unwrap(), b"new-version");
+        let _ = fs::remove_dir_all(dir);
     }
 }

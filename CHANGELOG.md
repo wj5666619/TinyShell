@@ -58,6 +58,24 @@ Android 应用内更新，消费 1.0 统一清单。
 - Windows 客户端 `build.ps1` 通过；用本地 HTTP 清单验证 `platforms.windows-x64` 读到 0.5.0。
 - 旧格式清单回退顶层字段通过；平台条目缺 `sha256` / `size` 时返回 `null`，不会拿旧哈希配新 URL。
 
+## [0.7.2] - 2026-12-06
+
+桌面端自动下载、校验并替换更新。
+
+### 新增
+
+- `installUpdate`：按统一清单的 HTTPS 地址下载更新，边下边算 SHA-256，校验文件大小不超过 256 MB；校验失败立即删除。
+- Windows 便携版：退出后由临时 `.cmd` 等待文件解锁、覆盖当前 exe 并重启；安装目录不可写时回退下载页。
+- Linux AppImage：退出后用 `sh` 等待、覆盖 `$APPIMAGE`、`chmod +x` 并重启；非 AppImage 打开更新包。
+- macOS：下载并校验 DMG 后调用系统打开，用户拖入「应用程序」完成安装。
+- 工作台「检查更新」在桌面壳里改为下载并校验，成功后自动退出重启；失败打开下载页兜底。
+
+### 验证
+
+- `cargo check`、`cargo build --release` 通过。
+- 13 个 Rust 单元测试通过，新增本地 HTTP 下载大小/SHA-256、更新文件名和 Windows 替换脚本测试。
+- Windows 0.7.2 便携版启动正常；未在 macOS/Linux 实机验证替换。
+
 ## [0.7.1] - 2026-12-06
 
 Tauri 桌面壳接入 1.0 统一清单。
