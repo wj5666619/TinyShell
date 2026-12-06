@@ -205,8 +205,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.0.0",
-  "url": "https://example.com/tinyshell/TinyShell-1.0.0.exe",
+  "version": "1.0.1",
+  "url": "https://example.com/tinyshell/TinyShell-1.0.1.exe",
   "sha256": "64 位小写十六进制",
   "size": 1203712,
   "notes": "本次更新说明"
@@ -218,15 +218,15 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "platforms": {
     "windows-x64": {
-      "version": "1.0.0",
-      "url": "https://example.com/tinyshell/TinyShell-1.0.0.exe",
+      "version": "1.0.1",
+      "url": "https://example.com/tinyshell/TinyShell-1.0.1.exe",
       "sha256": "64 位小写十六进制",
       "size": 1203712
     },
-    "android-arm64": { "version": "1.0.0", "url": "https://…apk", "sha256": "…", "size": 2371142 }
+    "android-arm64": { "version": "1.0.1", "url": "https://…apk", "sha256": "…", "size": 2371142 }
   }
 }
 ```
