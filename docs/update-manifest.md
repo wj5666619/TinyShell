@@ -22,7 +22,7 @@
       "version": "1.0.0",
       "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.0/TinyShell-1.0.0.apk",
       "sha256": "…",
-      "size": 2391830
+      "size": 2392070
     },
     "macos-x64": { "version": "1.0.0", "url": "…dmg", "sha256": "…", "size": 8675314 },
     "macos-arm64": { "version": "1.0.0", "url": "…dmg", "sha256": "…", "size": 0 },
@@ -85,6 +85,7 @@
 - 删掉 `platforms.windows-x64` 后，Windows 客户端仍按顶层字段工作。
 - 任一资产哈希不符时，自动更新拒绝安装。
 - 清单中不出现 Cookie、密码、本机路径或窗口状态。
+
 
 
 
