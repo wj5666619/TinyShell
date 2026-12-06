@@ -42,19 +42,39 @@ internal static class UpdateChecker
         var root = JObject.Parse(json);
 
         // 1.0 清单优先按平台取资产；旧清单没有 platforms，继续读顶层字段。
+        // 平台条目一旦存在，就必须自带 version/url/sha256/size，不能拿顶层
+        // 的旧 Windows 资产哈希去配新 URL。
         var platform = root["platforms"]?[WindowsPlatform] as JObject;
-        var version = platform?.Value<string>("version") ?? root.Value<string>("version");
-        var link = platform?.Value<string>("url") ?? root.Value<string>("url");
-        var notes = platform?.Value<string>("notes") ?? root.Value<string>("notes");
-        var sha = platform?.Value<string>("sha256") ?? root.Value<string>("sha256");
-        var size = platform?.Value<long?>("size") ?? root.Value<long?>("size");
+        string? version;
+        string? link;
+        string? notes;
+        string? sha;
+        long? size;
+        if (platform != null)
+        {
+            version = platform.Value<string>("version");
+            link = platform.Value<string>("url");
+            notes = platform.Value<string>("notes") ?? root.Value<string>("notes");
+            sha = platform.Value<string>("sha256");
+            size = platform.Value<long?>("size");
+        }
+        else
+        {
+            version = root.Value<string>("version");
+            link = root.Value<string>("url");
+            notes = root.Value<string>("notes");
+            sha = root.Value<string>("sha256");
+            size = root.Value<long?>("size");
+        }
 
         if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(link)) return null;
         if (!IsAllowedUrl(link!, allowLocalHttp: true)) return null;
 
         sha = string.IsNullOrWhiteSpace(sha) ? null : sha!.Trim().ToLowerInvariant();
         if (sha != null && !IsSha256(sha)) return null;
+        if (platform != null && sha == null) return null;
         if (size.HasValue && size.Value <= 0) return null;
+        if (platform != null && !size.HasValue) return null;
 
         return new UpdateInfo(version!.Trim(), link!.Trim(), notes, sha, size);
     }

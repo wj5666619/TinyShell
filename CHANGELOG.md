@@ -36,6 +36,11 @@ iOS 源码与模拟器构建。
 - Android / macOS / Linux 还没有消费统一清单；iOS 交给 App Store，不做自更新。
 - 1.0 的 Windows 构建、跨平台 Release 流水线和端到端升级测试尚未开始。
 
+### 验证
+
+- Windows 客户端 `build.ps1` 通过；用本地 HTTP 清单验证 `platforms.windows-x64` 读到 0.5.0。
+- 旧格式清单回退顶层字段通过；平台条目缺 `sha256` / `size` 时返回 `null`，不会拿旧哈希配新 URL。
+
 ## [0.7.0] - 2026-12-06
 
 macOS / Linux 跨平台桌面壳首个版本。Windows 0.5 与 Android 0.6 的发布链路不变。
