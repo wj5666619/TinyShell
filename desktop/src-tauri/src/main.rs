@@ -386,6 +386,16 @@ fn do_sync(state: &AppState) -> Result<Value, String> {
     Err(format!("同步失败：{last_error}"))
 }
 
+fn is_local_window(webview: &WebviewWindow) -> bool {
+    let Ok(url) = webview.url() else { return false };
+    if matches!(url.scheme(), "tauri" | "asset") {
+        return true;
+    }
+    // Tauri 2 的生产资源域名是 tauri.localhost；dev 模式下才允许 localhost。
+    url.host_str() == Some("tauri.localhost")
+        || (cfg!(debug_assertions) && url.host_str() == Some("localhost"))
+}
+
 #[tauri::command]
 async fn tiny_call(
     app: AppHandle,
@@ -394,6 +404,9 @@ async fn tiny_call(
     method: String,
     args: Vec<Value>,
 ) -> Result<Value, String> {
+    if !is_local_window(&webview) {
+        return Err("外部网页不能调用小壳桌面接口".to_string());
+    }
     let state_arc = Arc::clone(&state);
     match method.as_str() {
         "getVersion" => Ok(json!(APP_VERSION)),
