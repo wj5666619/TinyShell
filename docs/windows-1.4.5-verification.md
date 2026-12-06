@@ -6,10 +6,13 @@
 
 - 项目：`src/TinyShell/TinyShell.csproj`
 - 配置：Release / net48 / 单文件
-- 产物：`dist-win-1.4.5/TinyShell.exe`
-- 大小：1,290,240 B
-- SHA-256：`aa0dc3d6cb94396ac6ddfd72a56625bfa9d168c5ed9eb398add0d36964bc5587`
-- 压缩包：`dist/TinyShell-1.4.5.zip`，1,085,239 B，SHA-256 `6e60cb400108b1320a51fd9e5648f22ef7a9a071bf148cca3aa71685823e5ab3`
+- 本地构建：`dist-win-1.4.5/TinyShell.exe`
+- 本地大小：1,290,240 B
+- 本地 SHA-256：`aa0dc3d6cb94396ac6ddfd72a56625bfa9d168c5ed9eb398add0d36964bc5587`
+- Release 构建由 GitHub Actions 重新打包，资产为 `TinyShell-1.4.5.exe`
+- Release 大小：1,290,752 B
+- Release SHA-256：`c6c47adb9ab0b2e684d5d399fec58cc804df092f4c036dd2646f6b29c0418309`
+- 压缩包：`TinyShell-1.4.5.zip`，1,085,328 B，SHA-256 `12e905948ba8533fe987c3caad31b34bf812dd4e1dc0dd21c3a2319b760eb41b`
 - 签名：`Get-AuthenticodeSignature` 仍为 `NotSigned`
 
 ## 多源回退逻辑

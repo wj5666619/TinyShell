@@ -59,7 +59,7 @@ jobs:
             url = $url
             sha256 = $sha
             size = (Get-Item (Join-Path dist $asset)).Length
-            notes = "Windows $version：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、离线整包、独立工具会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+            notes = "Windows $version：多标签、工具快捷键、退出恢复标签、卡片排序与置顶、命令行 pack、离线整包、独立工具会话、快捷方式、单页 EXE、WebDAV 同步、多源更新回退与自动更新。"
           }
           if (-not $root.platforms) { $root | Add-Member -NotePropertyName platforms -NotePropertyValue ([pscustomobject]@{}) }
           $root.platforms | Add-Member -NotePropertyName 'windows-x64' -NotePropertyValue $platform -Force
