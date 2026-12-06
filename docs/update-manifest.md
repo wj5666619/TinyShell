@@ -70,7 +70,7 @@
 3. 优先使用 GitHub 资产摘要，没有摘要时下载后本地算 SHA-256；
 4. 写出顶层兼容字段和 `platforms`。
 
-发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.2、Android 0.6.4、桌面 0.7.2，各平台独立比较版本。
+发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.3、Android 0.6.4、桌面 0.7.2，各平台独立比较版本。
 
 ## 各客户端接入顺序
 

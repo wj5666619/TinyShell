@@ -1,10 +1,10 @@
 {
   "schema": 3,
-  "version": "1.4.2",
-  "updatedAt": "2026-12-06T12:14:07Z",
-  "notes": "Android 0.6.4 修复更新检查；Windows 1.4.2 当前稳定版。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
-  "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+  "version": "1.4.3",
+  "updatedAt": "2026-12-06T12:19:15Z",
+  "notes": "Windows 1.4.3 与 Android 0.6.4：修复中国大陆网络下检查更新失败。",
+  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.3/TinyShell-1.4.3.exe",
+  "sha256": "48cd1d0d05237e700cbf68ae3cebdbfba6c6274e143fe15aac4cc0e83d3b98f5",
   "size": 1284608,
   "platforms": {
     "android-arm64": {
@@ -36,11 +36,11 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.2",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.2/TinyShell-1.4.2.exe",
-      "sha256": "433b367712dd245e1a89c6959f07233b44b4a721874f403458b63b907168eaa0",
+      "version": "1.4.3",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.3/TinyShell-1.4.3.exe",
+      "sha256": "48cd1d0d05237e700cbf68ae3cebdbfba6c6274e143fe15aac4cc0e83d3b98f5",
       "size": 1284608,
-      "notes": "Windows 1.4.2：6 张内置卡片彩色图标，旧工具库按 id 自动补图标；多标签、命令行 pack、离线整包、独立会话、快捷方式、单页 EXE、WebDAV 同步与自动更新。"
+      "notes": "Windows 1.4.3：更新清单切到 GitHub Pages，修复中国大陆网络下检查更新失败；多标签、快捷方式、单页 EXE、WebDAV 与自动更新保持不变。"
     }
   }
 }
