@@ -113,8 +113,48 @@ public sealed class ToolCatalog
 
         catalog.SourcePath = source;
         catalog.Validate();
+        catalog.ApplyEmbeddedIconDefaults();
         Log.Write($"tools loaded: {catalog.Tools.Count} 个，来源 {source}");
         return catalog;
+    }
+
+    private static ToolCatalog? _embeddedDefaults;
+
+    /// <summary>
+    /// 旧版本的用户工具库没有 icon 字段。升级后按 id 用内置清单补上图标，
+    /// 不覆盖用户自己填过的图标，也不改动排序和自定义卡片。
+    /// </summary>
+    private void ApplyEmbeddedIconDefaults()
+    {
+        if (SourcePath == "(内置)") return;
+
+        try
+        {
+            if (_embeddedDefaults == null)
+            {
+                using var stream = typeof(ToolCatalog).Assembly.GetManifestResourceStream(EmbeddedResource);
+                if (stream == null) return;
+                using var reader = new StreamReader(stream);
+                var embedded = JsonConvert.DeserializeObject<ToolCatalog>(reader.ReadToEnd(), AppConfig.JsonSettings);
+                if (embedded == null) return;
+                embedded.Validate();
+                _embeddedDefaults = embedded;
+            }
+
+            var icons = _embeddedDefaults.Tools
+                .Where(tool => !string.IsNullOrWhiteSpace(tool.Icon))
+                .GroupBy(tool => tool.Id, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First().Icon!, StringComparer.OrdinalIgnoreCase);
+
+            foreach (var tool in Tools.Where(tool => string.IsNullOrWhiteSpace(tool.Icon)))
+            {
+                if (icons.TryGetValue(tool.Id, out var icon)) tool.Icon = icon;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write("embedded icon defaults failed: " + ex.Message);
+        }
     }
 
     /// <summary>深拷贝一份，用于“先保存成功、再替换内存”的编辑流程。</summary>

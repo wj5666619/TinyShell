@@ -1,18 +1,18 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.1 把网页工具收进一个 1.17 MB 的窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.4.2 把网页工具收进一个 1.22 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.6.3 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.1](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.1) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.2](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.2) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.1 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.2 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
-打包出来是 **1.17 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **1.22 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.17 MB) + tools.json + app.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.22 MB) + tools.json + app.json
 ```
 
 ## 界面
@@ -45,13 +45,14 @@ pwsh -File .\build.ps1
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
 
-## Android 客户端（0.6.2）
+## Android 客户端（0.6.3）
 
-Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.39 MB 左右。
+Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.61 MB 左右。
 
-- **安装**：从 [0.6.2 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.2-android) 下载 `TinyShell-0.6.2.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [0.6.3 预发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.6.3-android) 下载 `TinyShell-0.6.3.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
-- **网站图标**：卡片优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。图标走内存 + 磁盘缓存，不写回 `tools.json`。
+- **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
+- **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **每个工具独立会话**：工具页运行在独立的 `:tool` 进程，WebView 数据目录按 `partition` 隔离；切换另一张卡时会先结束旧进程，保证 Cookie、缓存和登录态不串。
 - **一次一个工具页**：受 Android WebView「一个进程只能初始化一个数据目录」的限制，0.6 不提供桌面版那样的多标签；返回首页再打开另一张卡即可，已打开的工具再次点按会直接回到原页面。

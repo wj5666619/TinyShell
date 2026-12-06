@@ -24,7 +24,7 @@ class ToolRepository(private val context: Context) {
         if (raw != null) {
             val parsed = runCatching { parse(raw) }.getOrNull()
             if (parsed != null) {
-                val normalized = normalize(parsed)
+                val normalized = normalize(withBundledIcons(parsed))
                 if (normalized != parsed) save(normalized)
                 return normalized
             }
@@ -63,6 +63,18 @@ class ToolRepository(private val context: Context) {
 
     private fun readAssets(): String =
         context.assets.open("tools.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    /** Old local libraries have no icon field; fill it from the bundled catalog by id. */
+    private fun withBundledIcons(tools: List<Tool>): List<Tool> {
+        val bundled = runCatching { parse(readAssets()) }.getOrNull() ?: return tools
+        val icons = bundled.mapNotNull { tool ->
+            tool.icon.takeIf { it.isNotBlank() }?.let { tool.id to it }
+        }.toMap()
+        if (icons.isEmpty()) return tools
+        return tools.map { tool ->
+            if (tool.icon.isBlank()) icons[tool.id]?.let { tool.copy(icon = it) } ?: tool else tool
+        }
+    }
 
     fun active(tools: List<Tool>): List<Tool> =
         tools.filter { !it.deleted && it.target.isNotBlank() }

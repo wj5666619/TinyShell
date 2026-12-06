@@ -1,4 +1,4 @@
-# 小壳 Android 0.6.2
+# 小壳 Android 0.6.3
 
 Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。
 

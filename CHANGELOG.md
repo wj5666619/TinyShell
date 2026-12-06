@@ -1,5 +1,21 @@
 # 变更记录
 
+## [1.4.2] - 2026-12-06
+
+补齐工具卡片图标和 Android 启动图标。
+
+### 新增
+
+- 草料二维码、TinyPNG、Excalidraw、Photopea、便签、番茄钟 6 张内置卡片启用统一视觉的彩色图标，不再显示首字母占位。
+- 图标为 256×256 透明圆角 PNG，随内置网页包分发；编辑器里仍可填写自定义 `icon`。
+- 旧版本留下的本机 `tools.json` 缺少 `icon` 字段时，按工具 `id` 自动补上内置图标，不覆盖用户自己填写的图标，也不改动排序与自定义卡片。
+- Android 0.6.3 使用同一份 `tools.json` 图标资源；启动图标改为 `@mipmap/ic_launcher` 自适应图标，深色底 + 小壳 logo，新增 5 个密度 legacy PNG 与 `ic_launcher_round`。
+
+### 验证
+
+- Windows 1.4.2 首页 6 张卡片均显示图标，页脚版本为 v1.4.2。
+- Android 0.6.3 release APK 内打包了 6 个 `assets/webapp/assets/tool-icons/*.png`，`aapt dump badging` 识别到 `mipmap/ic_launcher`。
+
 ## [1.4.1] - 2026-12-06
 
 修复本地页面导出入口。
