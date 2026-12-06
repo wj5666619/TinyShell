@@ -11,6 +11,8 @@
 
 打包出来是 **1.22 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；实测过程见 [Windows 1.4.4 校验](docs/windows-1.4.4-verification.md)。
+
 ```
 home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.22 MB) + tools.json + app.json
 ```
