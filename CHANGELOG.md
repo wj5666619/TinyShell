@@ -46,7 +46,7 @@ Android 卡片图标同步补丁。Windows 0.5、桌面 0.7 不改。
 ### 新增
 
 - Android 卡片支持 `icon` 字段：优先显示工具自带的 `icon`（http(s)、`data:` 图片或 `webapp/` 相对路径），没有时按网站域名自动取 `apple-touch-icon.png` / `favicon.ico`，再读取首页 `<link rel="icon">` 声明的 PNG，最后才回退首字母色块。
-- 图标加载不引入图片库：单线程池 + 内存 LruCache + `filesDir/icon-cache` 磁盘缓存；失败不阻塞列表，也不把失败结果写进 `tools.json`。
+- 图标加载不引入图片库：固定 3 线程池 + 内存 LruCache + `filesDir/icon-cache` 磁盘缓存；失败不阻塞列表，也不把失败结果写进 `tools.json`。
 - WebDAV 同步继续透传 `icon`，桌面端设置的图标会随 `tools.json` 到手机；Android 编辑卡片时保留图标字段。
 - Android 版本升到 `versionCode 601` / `versionName 0.6.1`，沿用 0.6.0 的 Release keystore。
 
