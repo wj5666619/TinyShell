@@ -1,5 +1,24 @@
 # 变更记录
 
+## [1.4.0] - 2026-12-06
+
+离线网页整包。
+
+### 新增
+
+- `TinyShell.exe pack --dir <目录> --out <文件.exe>`：把本地 HTML 目录压成 zip 内嵌进 exe，断网也能打开。
+- 自动识别 `index.html` / `index.htm` / 唯一根目录 html；也可以用 `--entry` 指定入口。
+- 本地页面右键「导出为单页 EXE」现在可用，按页面所在目录整包导出。
+- 离线包按内容哈希解压到独立缓存目录，用 WebView2 虚拟主机加载；同目录 CSS、JS、图片都能正常引用。
+- 在线包格式不变，旧的单页 exe 继续可用。
+
+### 验证
+
+- 用 3 个文件的测试站点打包出 1,228,773 B 的 `OfflineSite.exe`，启动标题为「离线站点」。
+- 页面通过 `https://tinyshell.local/index.html` 加载，UIA 读到「离线页面已加载」；点击计数按钮从 0 变 1。
+- 解压目录落在 `%LOCALAPPDATA%\TinyShell\single\<key>\web`，日志记录 `single page bundle ready`。
+- 普通工作台启动正常，首页仍显示 v1.4.0 与 6 张卡片。
+
 ## [1.3.0] - 2026-12-06
 
 命令行打包。

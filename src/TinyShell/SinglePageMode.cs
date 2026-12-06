@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
@@ -13,22 +14,62 @@ namespace TinyShell;
 /// <summary>导出单页 exe 时附在宿主后面的说明。宿主启动时先读它，命中就不进入工作台。</summary>
 public sealed class SinglePagePayload
 {
+    private const int MaxBundleChars = 90_000_000;
+
     public string Url { get; set; } = "";
     public string Title { get; set; } = "小壳单页";
     public int Width { get; set; } = 1100;
     public int Height { get; set; } = 800;
 
+    /// <summary>离线包入口，例如 index.html。</summary>
+    public string Entry { get; set; } = "index.html";
+
+    /// <summary>离线网页 zip 的 Base64；为空表示在线网址。</summary>
+    public string Bundle { get; set; } = "";
+
+    /// <summary>离线包内容的短哈希，用于隔离每个单页 exe 的缓存目录。</summary>
+    public string BundleId { get; set; } = "";
+
     [JsonIgnore]
-    public string Key => Hash(Encoding.UTF8.GetBytes(Url)).Substring(0, 12);
+    public bool IsOffline => !string.IsNullOrWhiteSpace(Bundle);
+
+    [JsonIgnore]
+    public string Key => Hash(Encoding.UTF8.GetBytes(
+        BundleId.Length == 0 ? Url : Url + "\n" + BundleId)).Substring(0, 12);
 
     public void Validate()
     {
         Title = (Title ?? "").Trim();
         if (Title.Length == 0) Title = "小壳单页";
         if (Title.Length > 80) Title = Title.Substring(0, 80);
-        if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri)
-            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new InvalidOperationException("单页 exe 只支持 http/https 网址");
+
+        if (IsOffline)
+        {
+            if (Bundle.Length > MaxBundleChars)
+                throw new InvalidOperationException("离线网页包超过 64 MB 上限");
+            Entry = (Entry ?? "index.html").Trim().TrimStart('/');
+            if (Entry.Length == 0 || Entry.Contains("..")
+                || Entry.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+                throw new InvalidOperationException("离线入口路径不合法");
+            if (!Entry.EndsWith(".html", StringComparison.OrdinalIgnoreCase)
+                && !Entry.EndsWith(".htm", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("离线入口必须是 .html / .htm 文件");
+            if (BundleId.Length == 0)
+            {
+                try { BundleId = Hash(Convert.FromBase64String(Bundle)).Substring(0, 12); }
+                catch (FormatException)
+                {
+                    throw new InvalidOperationException("离线网页包不是有效的 Base64");
+                }
+            }
+            Url = new Uri(new Uri("https://tinyshell.local/"), Entry).AbsoluteUri;
+        }
+        else if (!Uri.TryCreate(Url, UriKind.Absolute, out var uri)
+                 || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new InvalidOperationException("单页 exe 只支持 http/https 网址，或带内嵌网页包的离线模式");
+        }
+
         Width = Math.Max(480, Math.Min(Width, 8000));
         Height = Math.Max(320, Math.Min(Height, 6000));
     }
@@ -95,6 +136,73 @@ internal static class SinglePageStore
 
     public static string Build(SinglePagePayload payload, string outputPath) =>
         BuildFrom(Application.ExecutablePath, payload, outputPath);
+
+    /// <summary>把网页目录压成 zip 并转为 Base64，供单页 exe 内嵌。目录需自包含。</summary>
+    public static string BuildBundle(string folder)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "tinyshell-pack-" + Guid.NewGuid().ToString("N") + ".zip");
+        try
+        {
+            ZipFile.CreateFromDirectory(folder, temp, CompressionLevel.Optimal, false);
+            var length = new FileInfo(temp).Length;
+            if (length > 64L * 1024 * 1024)
+                throw new InvalidOperationException("网页目录压缩后超过 64 MB 上限");
+            return Convert.ToBase64String(File.ReadAllBytes(temp));
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
+    }
+
+    /// <summary>把离线包解到按 BundleId 隔离的缓存目录，返回 WebView2 虚拟主机根目录。</summary>
+    public static string PrepareBundle(SinglePagePayload payload)
+    {
+        if (!payload.IsOffline)
+            throw new InvalidOperationException("这不是离线网页包");
+
+        var root = Path.Combine(ShellPaths.DataRoot, "single", payload.Key, "web");
+        var ready = Path.Combine(root, ".ready");
+        if (File.Exists(ready) && File.ReadAllText(ready).Trim() == payload.BundleId)
+            return root;
+
+        var temp = root + ".tmp";
+        var zipPath = root + ".zip";
+        try
+        {
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+            Directory.CreateDirectory(temp);
+            File.WriteAllBytes(zipPath, Convert.FromBase64String(payload.Bundle));
+
+            var tempRoot = Path.GetFullPath(temp) + Path.DirectorySeparatorChar;
+            using (var archive = ZipFile.OpenRead(zipPath))
+            {
+                foreach (var entry in archive.Entries)
+                {
+                    var destination = Path.GetFullPath(Path.Combine(temp, entry.FullName));
+                    if (!destination.StartsWith(tempRoot, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException("离线包包含越界路径：" + entry.FullName);
+                    if (entry.FullName.EndsWith("/", StringComparison.Ordinal))
+                    {
+                        Directory.CreateDirectory(destination);
+                        continue;
+                    }
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                    entry.ExtractToFile(destination, true);
+                }
+            }
+
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+            Directory.Move(temp, root);
+            File.WriteAllText(ready, payload.BundleId);
+            return root;
+        }
+        finally
+        {
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
+        }
+    }
 
     public static string BuildFrom(string sourcePath, SinglePagePayload payload, string outputPath)
     {
@@ -193,13 +301,37 @@ public sealed class SinglePageWindow : Form
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = true;
+
+            if (_payload.IsOffline)
+            {
+                var bundleRoot = SinglePageStore.PrepareBundle(_payload);
+                core.SetVirtualHostNameToFolderMapping(
+                    "tinyshell.local", bundleRoot, CoreWebView2HostResourceAccessKind.Allow);
+                Log.Write("single page bundle ready: " + bundleRoot);
+            }
+
             core.NewWindowRequested += (_, e) =>
             {
                 e.Handled = true;
-                Shell.OpenExternal(e.Uri);
+                if (_payload.IsOffline && e.Uri.StartsWith("https://tinyshell.local/", StringComparison.OrdinalIgnoreCase))
+                    core.Navigate(e.Uri);
+                else
+                    Shell.OpenExternal(e.Uri);
             };
             core.NavigationStarting += (_, e) =>
             {
+                if (_payload.IsOffline)
+                {
+                    if (!e.Uri.StartsWith("https://tinyshell.local/", StringComparison.OrdinalIgnoreCase))
+                    {
+                        e.Cancel = true;
+                        if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var external)
+                            && (external.Scheme == Uri.UriSchemeHttp || external.Scheme == Uri.UriSchemeHttps))
+                            Shell.OpenExternal(e.Uri);
+                    }
+                    return;
+                }
+
                 if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri)
                     || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
                     e.Cancel = true;

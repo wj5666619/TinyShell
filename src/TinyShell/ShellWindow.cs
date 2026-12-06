@@ -1547,13 +1547,14 @@ internal sealed class ShellWindow : Form
 
     private JObject ExportSingleExe(ToolDefinition tool)
     {
-        if (!tool.IsOnline || string.IsNullOrWhiteSpace(tool.Url))
-            throw new InvalidOperationException("0.5 先支持在线网页；本地页面导出留到后续版本");
+        if (string.IsNullOrWhiteSpace(tool.Url) && string.IsNullOrWhiteSpace(tool.Path))
+            throw new InvalidOperationException("这张卡片没有可导出的网址或本地页面");
 
         var answer = MessageBox.Show(this,
             $"将把「{tool.Name}」打包成一个单页 Windows 程序。\n\n" +
             "· 生成的是未签名 exe，首次运行可能出现 SmartScreen 提示\n" +
             "· 请只导出你有权打包的网页\n" +
+            "· 本地页面按所在目录整包导出，CSS/JS/图片要放在同一目录\n" +
             "· 目标电脑需要 WebView2 运行时（Windows 10/11 通常已有）\n\n继续吗？",
             "导出单页 EXE", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
         if (answer != DialogResult.Yes)
@@ -1572,13 +1573,38 @@ internal sealed class ShellWindow : Form
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return new JObject { ["canceled"] = true };
 
-        var payload = new SinglePagePayload
+        SinglePagePayload payload;
+        if (tool.IsOnline)
         {
-            Url = tool.Url!,
-            Title = tool.Name,
-            Width = 1100,
-            Height = 800
-        };
+            payload = new SinglePagePayload
+            {
+                Url = tool.Url!,
+                Title = tool.Name,
+                Width = 1100,
+                Height = 800
+            };
+        }
+        else
+        {
+            var entryPath = Path.GetFullPath(Path.Combine(_webRoot, tool.Path!));
+            var root = Path.GetFullPath(_webRoot);
+            if (!entryPath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("本地页面不在网页目录内，不能导出");
+            if (!File.Exists(entryPath))
+                throw new InvalidOperationException("本地页面文件不存在：" + entryPath);
+
+            var folder = Path.GetDirectoryName(entryPath)!;
+            payload = new SinglePagePayload
+            {
+                Url = "",
+                Entry = Path.GetFileName(entryPath),
+                Bundle = SinglePageStore.BuildBundle(folder),
+                Title = tool.Name,
+                Width = 1100,
+                Height = 800
+            };
+        }
+
         var hash = SinglePageStore.Build(payload, dialog.FileName);
         return new JObject
         {

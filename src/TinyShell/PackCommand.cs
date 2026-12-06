@@ -41,6 +41,8 @@ internal static class PackCommand
         }
 
         string? url = null;
+        string? directory = null;
+        string? entry = null;
         string? output = null;
         string? title = null;
         var width = 1100;
@@ -54,6 +56,12 @@ internal static class PackCommand
             {
                 case "--url":
                     url = NextValue(args, ref i, "--url");
+                    break;
+                case "--dir":
+                    directory = NextValue(args, ref i, "--dir");
+                    break;
+                case "--entry":
+                    entry = NextValue(args, ref i, "--entry");
                     break;
                 case "-o":
                 case "--out":
@@ -81,17 +89,52 @@ internal static class PackCommand
             }
         }
 
-        if (string.IsNullOrWhiteSpace(url))
-            throw new ArgumentException("缺少网址。示例：TinyShell.exe pack https://example.com --out Example.exe");
+        var online = !string.IsNullOrWhiteSpace(url);
+        var offline = !string.IsNullOrWhiteSpace(directory);
+        if (online && offline)
+            throw new ArgumentException("网址和 --dir 只能选一个");
+        if (!online && !offline)
+            throw new ArgumentException("缺少网址或 --dir。示例：TinyShell.exe pack https://example.com --out Example.exe");
 
-        var payload = new SinglePagePayload { Url = url!.Trim(), Title = title ?? "", Width = width, Height = height };
-
-        if (string.IsNullOrWhiteSpace(payload.Title))
+        SinglePagePayload payload;
+        string sourceText;
+        if (offline)
         {
-            var host = new Uri(payload.Url).Host;
-            payload.Title = host.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
-                ? host.Substring(4)
-                : host;
+            var folder = Path.GetFullPath(directory!);
+            if (!Directory.Exists(folder))
+                throw new ArgumentException("网页目录不存在：" + folder);
+            entry ??= DetectEntry(folder);
+            if (string.IsNullOrWhiteSpace(entry))
+                throw new ArgumentException("目录里没有入口页，请用 --entry 指定一个 .html 文件");
+            var bundle = SinglePageStore.BuildBundle(folder);
+            payload = new SinglePagePayload
+            {
+                Url = "",
+                Entry = entry!.Replace('\\', '/'),
+                Bundle = bundle,
+                Title = title ?? new DirectoryInfo(folder).Name,
+                Width = width,
+                Height = height
+            };
+            sourceText = "offline " + folder;
+        }
+        else
+        {
+            payload = new SinglePagePayload
+            {
+                Url = url!.Trim(),
+                Title = title ?? "",
+                Width = width,
+                Height = height
+            };
+            if (string.IsNullOrWhiteSpace(payload.Title))
+            {
+                var host = new Uri(payload.Url).Host;
+                payload.Title = host.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
+                    ? host.Substring(4)
+                    : host;
+            }
+            sourceText = payload.Url;
         }
 
         payload.Validate();
@@ -106,10 +149,21 @@ internal static class PackCommand
         var hash = SinglePageStore.BuildFrom(Application.ExecutablePath, payload, output);
         var info = new FileInfo(output);
         Out.WriteLine("packed: " + output);
+        Out.WriteLine("mode:   " + sourceText);
         Out.WriteLine("title:  " + payload.Title);
         Out.WriteLine("size:   " + info.Length.ToString(CultureInfo.InvariantCulture) + " bytes");
         Out.WriteLine("sha256: " + hash);
         return 0;
+    }
+
+
+    private static string? DetectEntry(string folder)
+    {
+        foreach (var name in new[] { "index.html", "index.htm", "default.html", "default.htm" })
+            if (File.Exists(Path.Combine(folder, name))) return name;
+
+        var rootPages = Directory.GetFiles(folder, "*.htm*", SearchOption.TopDirectoryOnly);
+        return rootPages.Length == 1 ? Path.GetFileName(rootPages[0]) : null;
     }
 
     private static int ParseInt(string value, string flag)
@@ -148,10 +202,13 @@ internal static class PackCommand
 
         用法：
           TinyShell.exe pack <网址> --out <文件.exe> [选项]
+          TinyShell.exe pack --dir <目录> --out <文件.exe> [选项]
 
         选项：
-          -o, --out <文件>        输出路径；不填则用网址主机名放在当前目录
-          --title <标题>          窗口标题，默认取网址主机名
+          --dir <目录>            把本地 HTML 目录打进 exe，断网也能用
+          --entry <文件>          离线入口页，默认自动找 index.html / 唯一 html
+          -o, --out <文件>        输出路径；不填则用标题放在当前目录
+          --title <标题>          窗口标题，默认取网址主机名或目录名
           --width <像素>          初始宽度，默认 1100
           --height <像素>         初始高度，默认 800
           --force                 覆盖已存在的输出文件
@@ -160,7 +217,8 @@ internal static class PackCommand
         示例：
           TinyShell.exe pack https://example.com --out Example.exe
           TinyShell.exe pack https://example.com/docs --out Docs.exe --title "内部文档" --width 1280 --height 900
+          TinyShell.exe pack --dir .\site --out Site.exe --title "离线站点"
 
-        生成的 exe 复用当前小壳宿主，只追加网页地址与窗口参数；输出旁边会写一个 .sha256。
+        生成的 exe 复用当前小壳宿主：在线只追加网址与窗口参数，--dir 会内嵌网页 zip；输出旁边会写一个 .sha256。
         """;
 }
