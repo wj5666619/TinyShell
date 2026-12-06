@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -58,6 +60,12 @@ public sealed class AppConfig
     /// <summary>版本清单地址（静态 JSON），留空则不检查更新。</summary>
     public string? UpdateUrl { get; set; }
 
+    /// <summary>
+    /// 更新清单候选地址，按顺序尝试。留空时自动在 updateUrl 后追加
+    /// GitHub Pages 对应的 jsDelivr 和 raw.githubusercontent 镜像。
+    /// </summary>
+    public List<string> UpdateUrls { get; set; } = new();
+
     /// <summary>发现新版时自动下载并在校验通过后提示重启；关闭后只打开下载页。</summary>
     public bool AutoUpdate { get; set; } = true;
 
@@ -73,6 +81,57 @@ public sealed class AppConfig
 
     public string DisplayTitle =>
         string.IsNullOrWhiteSpace(Title) ? Name : Title!.Trim();
+
+    /// <summary>
+    /// 返回按顺序尝试的清单地址。updateUrls 为空时，对 GitHub Pages
+    /// 地址自动补 jsDelivr 和 raw.githubusercontent 两个镜像。
+    /// </summary>
+    public IReadOnlyList<string> ResolveUpdateUrls()
+    {
+        var urls = new List<string>();
+        void Add(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            var trimmed = value!.Trim();
+            if (!urls.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
+                urls.Add(trimmed);
+        }
+
+        Add(UpdateUrl);
+        var explicitCount = 0;
+        if (UpdateUrls != null)
+        {
+            foreach (var url in UpdateUrls)
+            {
+                if (string.IsNullOrWhiteSpace(url)) continue;
+                explicitCount++;
+                Add(url);
+            }
+        }
+
+        if (explicitCount == 0 && urls.Count > 0)
+            AddOfficialMirrors(urls[0], urls);
+
+        return urls;
+    }
+
+    private static void AddOfficialMirrors(string primary, List<string> target)
+    {
+        if (!Uri.TryCreate(primary, UriKind.Absolute, out var uri)) return;
+        if (!uri.Host.EndsWith(".github.io", StringComparison.OrdinalIgnoreCase)) return;
+
+        var segments = uri.AbsolutePath.Trim('/').Split('/');
+        if (segments.Length < 2) return;
+
+        // owner.github.io/repo/file：owner 在域名里，repo 和文件在路径里。
+        var owner = uri.Host.Substring(0, uri.Host.Length - ".github.io".Length);
+        var repo = segments[0];
+        var file = string.Join("/", segments.Skip(1));
+        if (owner.Length == 0 || repo.Length == 0 || file.Length == 0) return;
+
+        target.Add($"https://cdn.jsdelivr.net/gh/{owner}/{repo}@main/{file}");
+        target.Add($"https://raw.githubusercontent.com/{owner}/{repo}/main/{file}");
+    }
 
     public static AppConfig Load(string? path)
     {
@@ -117,6 +176,16 @@ public sealed class AppConfig
     {
         if (string.IsNullOrWhiteSpace(Name)) Name = "小壳";
         Name = Name.Trim();
+
+        if (string.IsNullOrWhiteSpace(UpdateUrl)) UpdateUrl = null;
+        else UpdateUrl = UpdateUrl!.Trim();
+        UpdateUrls ??= new List<string>();
+        UpdateUrls = UpdateUrls
+            .Where(url => !string.IsNullOrWhiteSpace(url))
+            .Select(url => url.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(8)
+            .ToList();
 
         Width = Compat.Clamp(Width, 240, 8000);
         Height = Compat.Clamp(Height, 200, 8000);

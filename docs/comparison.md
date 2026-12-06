@@ -17,7 +17,7 @@
 
 | 项目 | 产品形态 | 运行时 | 平台 | 典型体积 | 多工具工作台 | 本地 HTML | 配置同步 | 移动端 | 维护状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 1.22 MB；Android APK 2.61 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
+| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 1.23 MB；Android APK 2.61 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
 | **Pake** | 单站点打包 CLI | 系统 WebView（Tauri） | macOS、Windows、Linux | 通常小于 10 MB | 否 | 支持本地静态构建 | 无 | 无 | 活跃，社区大 |
 | **PakePlus** | 单站点打包 GUI | Tauri 2 + 原生移动壳 | 桌面三平台 + Android/iOS | 声称小于 5 MB | 否 | 支持静态 dist | 无 | Android、iOS | 活跃 |
 | **Nativefier** | 单站点打包 CLI | Electron / Chromium | macOS、Windows、Linux | 常见 100 MB 以上 | 否 | 非主要场景 | 无 | 无 | 2023-09 归档 |
@@ -147,9 +147,9 @@
 
 - 一个窗口管理多张工具卡，在线网站和本地 HTML 页面可以混排，不需要在浏览器标签里翻找。
 - 每个工具独立 WebView2 profile / Android partition，登录态、Cookie、缓存互不串。
-- Windows exe 约 1.22 MB，Android APK 约 2.61 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
+- Windows exe 约 1.23 MB，Android APK 约 2.61 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
 - 单工具桌面快捷方式、单页 EXE 导出、WebDAV 配置同步、托盘/全局热键/开机启动，都是围绕「常用工具」做的。
-- 更新清单带版本、大小和 SHA-256，下载后校验再安装；Windows 1.4.4 起补了 TLS 1.2。
+- 更新清单带版本、大小和 SHA-256，下载后校验再安装；Windows 1.4.4 起补了 TLS 1.2，1.4.5 起支持 Pages / jsDelivr / raw 三源回退。
 - Windows、Android、iOS 三端都有自己的原生壳，macOS/Linux 用 Tauri 接入，不依赖一套 Electron 打天下。
 
 **不足**
@@ -158,8 +158,8 @@
 - Windows 发布 exe 目前没有 Authenticode 签名，SmartScreen 可能提示未知发布者。
 - iOS 只有 Simulator 构建，没有 `.ipa`、TestFlight 或 App Store 包；仓库也没有 Apple 开发者证书和描述文件。
 - Android 受 WebView 单数据目录限制，一次只能打开一个工具页，没有桌面版的多标签。
-- macOS/Linux 的 Tauri 0.7.2 与 Windows 1.4.4 不是完全同权，部分桌面能力仍以 Windows 为主。
-- 更新默认依赖 GitHub Pages 单一地址；网络或 DNS 异常时，检查更新会失败（1.4.4 已修 TLS，但没有多源回退）。
+- macOS/Linux 的 Tauri 0.7.2 与 Windows 1.4.5 不是完全同权，部分桌面能力仍以 Windows 为主。
+- 更新默认仍以 GitHub Pages 为主源；1.4.5 已有 jsDelivr / raw 回退，但镜像本身也依赖 GitHub 生态可达。
 - 没有浏览器扩展生态、没有应用目录/配方市场、没有国际化、没有崩溃上报；工具库仍以手动添加为主。
 
 **边界**
@@ -193,4 +193,4 @@ TinyShell 不适合「只想要一个网站、一个独立窗口」的极简需�
 - [WebApp Manager GitHub](https://github.com/linuxmint/webapp-manager)
 - [Ferdium GitHub](https://github.com/ferdium/ferdium-app) · [Ferdium 官网](https://ferdium.org/)
 - [Rambox Community Edition（已归档）](https://github.com/ramboxapp/community-edition)
-- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 1.4.4 校验](windows-1.4.4-verification.md) · [Android 0.6.4 校验](android-0.6.4-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
+- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 1.4.5 校验](windows-1.4.5-verification.md) · [Android 0.6.4 校验](android-0.6.4-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)

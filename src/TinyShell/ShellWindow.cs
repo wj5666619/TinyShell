@@ -894,7 +894,7 @@ internal sealed class ShellWindow : Form
                             : (_catalog.SourcePath == _userToolsPath ? "本机工具库" : Path.GetFileName(_catalog.SourcePath)),
                         ["toolsSavePath"] = _toolsSavePath,
                         ["canResetTools"] = _canResetTools,
-                        ["updateConfigured"] = !string.IsNullOrWhiteSpace(_config.UpdateUrl),
+                        ["updateConfigured"] = _config.ResolveUpdateUrls().Count > 0,
                         ["autoUpdate"] = _config.AutoUpdate,
                         ["toolCount"] = _catalog.Tools.Count,
                         ["activeTool"] = tab.Tool?.Id
@@ -1770,12 +1770,16 @@ internal sealed class ShellWindow : Form
 
     private void ShowAbout()
     {
+        var updateSources = _config.ResolveUpdateUrls();
+        var updateText = updateSources.Count == 0
+            ? "未配置"
+            : (_config.AutoUpdate ? "自动下载" : "手动下载") + "，" + updateSources.Count + " 个源";
         var message =
             $"{_config.DisplayTitle}\n\n" +
             $"版本：{Program.VersionText()}\n" +
             $"工具数量：{_catalog.Tools.Count}\n" +
             $"工具列表：{_catalog.SourcePath}\n" +
-            $"更新检查：{(_config.UpdateUrl == null ? "未配置" : (_config.AutoUpdate ? "自动下载" : "手动下载"))}\n" +
+            $"更新检查：{updateText}\n" +
             $"网页目录：{_webRoot}\n" +
             $"数据目录：{_dataDir}\n" +
             $"日志文件：{Log.FilePath}\n\n" +
@@ -2061,10 +2065,11 @@ internal sealed class ShellWindow : Form
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_config.UpdateUrl))
+        var updateSources = _config.ResolveUpdateUrls();
+        if (updateSources.Count == 0)
         {
             if (manual) MessageBox.Show(this,
-                "还没有配置更新地址。\n\n在 app.json 里填写 updateUrl（版本清单 JSON 地址）后再试。",
+                "还没有配置更新地址。\n\n在 app.json 里填写 updateUrl，或用 updateUrls 配多个候选地址后再试。",
                 _config.DisplayTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -2072,17 +2077,19 @@ internal sealed class ShellWindow : Form
         _updateBusy = true;
         try
         {
-            var info = await UpdateChecker.CheckAsync(_config.UpdateUrl!);
+            var result = await UpdateChecker.CheckAsync(updateSources);
+            var info = result.Info;
             if (info == null || !UpdateChecker.IsNewer(info.Version, Program.VersionText()))
             {
-                Log.Write("update check: latest is " + Program.VersionText());
+                Log.Write("update check: latest is " + Program.VersionText() +
+                          (result.SourceUrl == null ? "" : " via " + result.SourceUrl));
                 if (manual) MessageBox.Show(this,
                     $"当前已是最新版本 v{Program.VersionText()}。",
                     _config.DisplayTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            Log.Write("update available: " + info.Version);
+            Log.Write("update available: " + info.Version + " via " + result.SourceUrl);
             var notes = string.IsNullOrWhiteSpace(info.Notes) ? "" : $"\n\n{info.Notes}";
 
             if (!_config.AutoUpdate)
@@ -2139,15 +2146,19 @@ internal sealed class ShellWindow : Form
         catch (Exception ex)
         {
             Log.Write("update check failed: " + ex);
+            var message = ex is UpdateChecker.UpdateCheckException updateError
+                ? (manual ? updateError.Message : updateError.ShortMessage)
+                : "更新检查失败：" + ex.Message;
+
             if (manual)
             {
-                MessageBox.Show(this, "更新检查失败：\n" + ex.Message,
+                MessageBox.Show(this, message,
                     _config.DisplayTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             else
             {
                 _tray?.ShowBalloonTip(2500, _config.DisplayTitle,
-                    "更新检查失败：" + ex.Message, ToolTipIcon.Warning);
+                    "更新检查失败：" + message, ToolTipIcon.Warning);
             }
         }
         finally

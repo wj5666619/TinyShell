@@ -1,5 +1,23 @@
 # 变更记录
 
+## [1.4.5] - 2026-12-06
+
+更新检查改为多源回退，单点 DNS 或网络故障不再直接报「检查更新失败」。
+
+### 新增
+
+- `app.json` 新增 `updateUrls` 数组，按顺序尝试；`updateUrl` 仍作为主地址，旧配置不需要迁移。
+- 未填写 `updateUrls` 时，GitHub Pages 地址会自动补两个镜像：`cdn.jsdelivr.net/gh/<owner>/<repo>@main/...` 与 `raw.githubusercontent.com/<owner>/<repo>/main/...`。
+- 检查失败时会列出每个地址的失败原因，例如域名、端口、网络错误或超时；自动检查只在托盘提示「所有 N 个更新源均不可用」，避免气泡过长。
+- 成功时日志记录实际使用的源，便于区分 Pages、jsDelivr 和 raw。
+
+### 验证
+
+- 本机 `127.0.0.1:9` 作为必失败主源、`127.0.0.1:8765` 作为清单服务时，返回 `OK version=1.4.4 source=http://127.0.0.1:8765/latest.json`。
+- 两个地址都失败时返回 `UpdateCheckException`，逐项列出 `127.0.0.1:9/latest.json：网络错误：无法连接到远程服务器`。
+- GitHub Pages 地址可自动解析出 jsDelivr 与 raw 两个镜像；三地实测均返回 200。
+- 更新下载仍只使用清单里的单个 `url`，SHA-256 和大小校验逻辑未变。
+
 ## [1.4.4] - 2026-12-06
 
 修复 Windows 更新检查仍未建立 TLS 通道的问题。

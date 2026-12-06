@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
@@ -22,6 +24,30 @@ internal static class UpdateChecker
         string? Sha256,
         long? Size);
 
+    public sealed record UpdateCheckResult(
+        UpdateInfo? Info,
+        string? SourceUrl,
+        IReadOnlyList<string> Attempts);
+
+    public sealed class UpdateCheckException : Exception
+    {
+        public UpdateCheckException(IReadOnlyList<string> attempts)
+            : base(BuildMessage(attempts))
+        {
+            Attempts = attempts;
+        }
+
+        public IReadOnlyList<string> Attempts { get; }
+
+        public string ShortMessage => $"所有 {Attempts.Count} 个更新源均不可用";
+
+        private static string BuildMessage(IReadOnlyList<string> attempts)
+        {
+            if (attempts.Count == 0) return "更新检查失败：没有可用的更新地址。";
+            return "更新检查失败，已尝试以下地址：\n\n" + string.Join("\n", attempts);
+        }
+    }
+
     private const string WindowsPlatform = "windows-x64";
 
     private static readonly HttpClient Http = CreateClient();
@@ -33,10 +59,45 @@ internal static class UpdateChecker
         return client;
     }
 
-    public static async Task<UpdateInfo?> CheckAsync(string url)
+    public static Task<UpdateCheckResult> CheckAsync(string url) =>
+        CheckAsync(new[] { url });
+
+    /// <summary>按顺序尝试多个清单地址；全部失败时抛出带逐项原因的异常。</summary>
+    public static async Task<UpdateCheckResult> CheckAsync(IReadOnlyList<string> urls)
+    {
+        if (urls == null || urls.Count == 0)
+            throw new ArgumentException("没有配置更新地址", nameof(urls));
+
+        var attempts = new List<string>();
+        foreach (var raw in urls)
+        {
+            var url = raw?.Trim() ?? "";
+            if (url.Length == 0) continue;
+
+            try
+            {
+                var info = await CheckOneAsync(url).ConfigureAwait(false);
+                if (info == null)
+                    throw new InvalidOperationException("清单缺少 version/url，或字段不合法");
+
+                Log.Write($"update check source ok: {url}");
+                return new UpdateCheckResult(info, url, attempts);
+            }
+            catch (Exception ex)
+            {
+                var reason = $"{DisplayUrl(url)}：{Friendly(ex)}";
+                attempts.Add(reason);
+                Log.Write($"update check source failed: {url}: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
+
+        throw new UpdateCheckException(attempts);
+    }
+
+    private static async Task<UpdateInfo?> CheckOneAsync(string url)
     {
         if (!IsAllowedUrl(url, allowLocalHttp: true))
-            throw new InvalidOperationException("更新地址必须是 https，或本机 http://127.0.0.1 调试地址");
+            throw new InvalidOperationException("必须是 https，或本机 http://127.0.0.1 调试地址");
 
         var json = await Http.GetStringAsync(url).ConfigureAwait(false);
         var root = JObject.Parse(json);
@@ -93,6 +154,29 @@ internal static class UpdateChecker
         return allowLocalHttp
                && uri.Scheme == Uri.UriSchemeHttp
                && (uri.Host == "127.0.0.1" || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string DisplayUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return url;
+        var host = uri.IsDefaultPort ? uri.Host : uri.Host + ":" + uri.Port;
+        return host + uri.AbsolutePath;
+    }
+
+    private static string Friendly(Exception ex)
+    {
+        if (ex is TaskCanceledException) return "请求超时";
+        if (ex is HttpRequestException http)
+            return "网络错误：" + Detail(http);
+        if (ex is WebException web)
+            return "网络错误：" + Detail(web);
+        return ex.Message;
+    }
+
+    private static string Detail(Exception ex)
+    {
+        var inner = ex.InnerException?.Message;
+        return string.IsNullOrWhiteSpace(inner) ? ex.Message : inner!;
     }
 
     private static bool IsSha256(string value) =>
