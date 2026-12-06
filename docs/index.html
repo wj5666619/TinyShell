@@ -556,21 +556,14 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="7" y="3" width="10" height="18" rx="2.4" stroke="currentColor" stroke-width="1.5"/><path d="M10 18h4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">ICON MASK</span></div>
             <h3>不同启动器的裁切</h3>
-            <p>自适应图标按 108dp 画布、中间 72dp 可见区合成。圆形遮罩已在 Android 15 模拟器的 Pixel Launcher 里实际确认；圆角方形、Squircle 和方形仍用规范预览检查安全区。</p>
+            <p>四种形态都已在 Android 15 模拟器里实际切换确认：圆形由 Pixel Launcher 渲染，圆角方形、方形和 Squircle 由 Lawnchair 15 的 Icon shape 设置渲染。logo 均完整落在 66dp 安全区内。</p>
           </div>
           <div class="mini-code"><b>圆形</b> 多数 Android<br><b>圆角方形</b> 部分 OEM<br><b>Squircle</b> Pixel 风格<br><b>安全区</b> 66dp 直径</div>
         </div>
       </article>
     </div>
-    <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:18px">
-      <img src="android-launcher-app.png" alt="小壳在 Android 15 模拟器应用抽屉中的圆形遮罩图标" width="240" height="300" style="width:min(240px,50vw);height:auto;border:1px solid #26303a;border-radius:18px;background:#e7e9ee">
-      <div>
-        <p style="margin:0 0 6px"><strong>模拟器实测</strong> Android 15 / API 35 / Pixel 6，安装 0.6.4 release APK。</p>
-        <p style="margin:0;color:#8b98a5;font-size:12px">圆形遮罩下 logo 完整、无裁切。Pixel Launcher 固定圆形，不能切到圆角方形；下方剩余三格仍是规范合成预览。</p>
-      </div>
-    </div>
-    <img src="android-icon-masks.png" alt="Android 启动图标在圆形、圆角方形、Squircle 和方形遮罩下的合成预览" width="1760" height="500" style="width:100%;height:auto;display:block;margin-top:18px;border:1px solid #26303a;border-radius:16px">
-    <p style="color:#8b98a5;font-size:12px;margin-top:10px">合成预览按 108dp 画布 / 72dp 可见区 / 66dp 安全区生成，不是实机截图。<a href="android-0.6.4-verification.md" style="color:#6ee7d8">查看 0.6.4 安装包与图标校验</a></p>
+    <img src="android-icon-masks-actual.png" alt="小壳图标在圆形、圆角方形、方形和 Squircle 四种真实启动器遮罩下的截图" width="1160" height="420" style="width:100%;height:auto;display:block;margin-top:18px;border:1px solid #26303a;border-radius:16px">
+    <p style="color:#8b98a5;font-size:12px;margin-top:10px">四格均为 Android 15 / API 35 模拟器实际截图，应用版本 0.6.4。<a href="android-0.6.4-verification.md" style="color:#6ee7d8">查看 0.6.4 安装包与图标校验</a></p>
   </section>
 
   <section class="section" id="ios">
