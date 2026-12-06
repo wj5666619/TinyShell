@@ -119,12 +119,17 @@ object ToolIconLoader {
         if (icon.isSupportedIcon()) result.add(icon)
 
         if (tool.isOnline) {
-            val host = runCatching { Uri.parse(tool.url).host }.getOrNull()
-            if (!host.isNullOrBlank()) {
+            val uri = runCatching { Uri.parse(tool.url) }.getOrNull()
+            val authority = uri?.authority
+            if (!authority.isNullOrBlank()) {
                 // apple-touch-icon is usually a square PNG; favicon.ico is
                 // frequently an ICO, which BitmapFactory cannot decode.
-                result.add("https://$host/apple-touch-icon.png")
-                result.add("https://$host/favicon.ico")
+                result.add("https://$authority/apple-touch-icon.png")
+                result.add("https://$authority/favicon.ico")
+                if (tool.url.startsWith("http://")) {
+                    result.add("http://$authority/apple-touch-icon.png")
+                    result.add("http://$authority/favicon.ico")
+                }
             }
         }
         return result.distinct()
