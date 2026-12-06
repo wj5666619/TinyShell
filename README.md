@@ -1,12 +1,12 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.0.1 把网页工具收进一个 1.15 MB 的窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.1.0 把网页工具收进一个 1.15 MB 的窗口；手机上是 2.39 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.0.1](https://github.com/wj5666619/TinyShell/releases/tag/v1.0.1) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.1.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.0.1) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.0.1 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.1.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
 打包出来是 **1.15 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
@@ -20,14 +20,14 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.15 MB)
 - **工作台布局**：左侧分类导航（全部 / 在线 / 本地），右侧是两列工具卡片；顶部搜索、`+ 添加工具`、`+ 新标签` 与状态统计在同一视线内。
 - **首页宫格**：按「在线工具 / 本地页面」分组，支持搜索（`Ctrl+K`），卡片显示图标、说明和来源角标。
 - **卡片管理**：顶栏「添加工具」打开表单；卡片右键「编辑卡片 / 删除卡片」。保存后立即重绘首页，并写入本机工具库。
-- **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动。
+- **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动；退出时保存打开的标签，下次启动恢复（`rememberTabs`，可用 `--open` 跳过）。\n- **工具快捷键**：`Ctrl+1`…`Ctrl+9` 直达工具列表前 9 张卡片，`Ctrl+0` 回首页。
 - **一个工具一个会话**：每个在线工具独立 WebView2 profile，Cookie、登录、缓存互不干扰；本地页面也各自独立存储。
 - **弹窗留在应用内**：网页里的 `window.open` 会变成新标签，而不是丢给系统浏览器。
 - **独立桌面快捷方式**：卡片右键即可为单个工具生成带自己图标的 `.lnk`，双击直接进入该工具。
 - **配置同步**：在页脚「配置同步」里填 WebDAV 文件地址、用户名和密码，工具卡片会按 id 合并到两台电脑；密码用 Windows DPAPI 加密，只存本机。Cookie、登录态、窗口位置不会上传。
 - **单页 EXE**：在线工具右键「导出为单页 EXE」，会生成一个只打开该网页的独立 Windows 程序，旁边同时写一份 `.sha256`。
 - **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
-- **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、深色标题栏。
+- **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、退出恢复标签、深色标题栏。
 
 ![本地页面：便签](docs/tool-notes.png)
 
@@ -205,8 +205,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.0.1",
-  "url": "https://example.com/tinyshell/TinyShell-1.0.1.exe",
+  "version": "1.1.0",
+  "url": "https://example.com/tinyshell/TinyShell-1.1.0.exe",
   "sha256": "64 位小写十六进制",
   "size": 1203712,
   "notes": "本次更新说明"
@@ -218,15 +218,15 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "platforms": {
     "windows-x64": {
-      "version": "1.0.1",
-      "url": "https://example.com/tinyshell/TinyShell-1.0.1.exe",
+      "version": "1.1.0",
+      "url": "https://example.com/tinyshell/TinyShell-1.1.0.exe",
       "sha256": "64 位小写十六进制",
       "size": 1203712
     },
-    "android-arm64": { "version": "1.0.1", "url": "https://…apk", "sha256": "…", "size": 2371142 }
+    "android-arm64": { "version": "0.6.2", "url": "https://…apk", "sha256": "…", "size": 2392070 }
   }
 }
 ```

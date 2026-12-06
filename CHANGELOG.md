@@ -1,5 +1,21 @@
 # 变更记录
 
+## [1.1.0] - 2026-12-06
+
+Windows 工作流增强。
+
+### 新增
+
+- `Ctrl+1`…`Ctrl+9` 直达工具列表前 9 张卡片，`Ctrl+0` 回首页；快捷键由注入脚本捕获，不依赖 WebView2 的浏览器快捷键。
+- 退出时保存打开的标签到 `tabs.json`，下次启动自动恢复；`rememberTabs` 默认开启，命令行 `--open` 时不恢复，避免快捷方式一次弹出多个页面。
+- 首页侧栏增加「直达工具 Ctrl 1–9」提示。
+
+### 验证
+
+- `Ctrl+1` 在首页成功打开第 1 张卡片，日志记录 `bridge[home]: toolShortcut`。
+- 关闭窗口后 `tabs.json` 写入 `caoliao` 标签与 `activeIndex`；重启后日志记录 `tab open: caoliao` 和 `tabs restored: 1`。
+- 1.1.0 单文件 1,212,416 B，FileVersion 1.1.0.0。
+
 ## [1.0.1] - 2026-12-06
 
 Windows 更新助手修复。

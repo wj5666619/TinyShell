@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：Windows 1.0.0 已发布；Android 0.6.2、macOS/Linux 0.7.2、iOS 0.8 作为平台预览继续独立更新；1.0 统一清单已接入 Windows、Android 和 Tauri 桌面壳。
+> 状态：Windows 1.1.0 已发布；Android 0.6.2、macOS/Linux 0.7.2、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
 
 ## 先说结论
 
@@ -18,7 +18,7 @@
 | 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
 | 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |
 | 0.8.0 | iOS | 源码与模拟器构建完成；TestFlight 待 Apple 签名 |
-| 1.0.0 | Windows | 已发布：Windows 稳定版 1.0，统一清单、自动下载校验与替换 |
+| 1.0.0 | Windows | 已发布：Windows 稳定版 1.0，统一清单、自动下载校验与替换 |\n| 1.1.0 | Windows | 已发布：`Ctrl+1…9` 工具快捷键、退出恢复标签、`rememberTabs` |
 
 不推荐一上来把 Windows 壳重写成 Tauri 2 全平台。那会同时改动窗口、标签、WebView、托盘、更新器和安装包，回归面太大。更稳的做法是：**保留 Windows 壳，新增移动端和 macOS/Linux 壳，共用一套 `tools.json` / `sync.json` 协议**。
 

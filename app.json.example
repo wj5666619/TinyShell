@@ -12,6 +12,7 @@
   "tray": true,
   "singleInstance": true,
   "rememberWindow": true,
+  "rememberTabs": true,
   "autoStart": false,
   "devTools": false,
   "contextMenu": false,

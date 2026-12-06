@@ -40,6 +40,10 @@ internal sealed class ShellWindow : Form
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
+    private sealed record SavedTab(string Kind, string? ToolId, string? Url, string Title);
+
+    private sealed record SavedTabs(int Schema, List<SavedTab> Tabs, int ActiveIndex);
+
     private sealed class Tab
     {
         public string Id = "";
@@ -60,6 +64,7 @@ internal sealed class ShellWindow : Form
     private readonly string _appId;
     private readonly string _dataDir;
     private readonly string _statePath;
+    private readonly string _tabsStatePath;
     private readonly string _userToolsPath;
     private readonly string _toolsSavePath;
     private readonly bool _canResetTools;
@@ -97,6 +102,7 @@ internal sealed class ShellWindow : Form
         _appId = ShellPaths.Sanitize(config.Name);
         _dataDir = ShellPaths.AppData(_appId);
         _statePath = Path.Combine(_dataDir, "window.json");
+        _tabsStatePath = Path.Combine(_dataDir, "tabs.json");
         _userToolsPath = Path.Combine(_dataDir, "tools.json");
         _toolsSavePath = !string.IsNullOrWhiteSpace(_options.ToolsPath)
             ? Path.GetFullPath(_options.ToolsPath!)
@@ -168,6 +174,12 @@ internal sealed class ShellWindow : Form
 
             await CreateHomeTabAsync();
 
+            // 快捷方式带 --open 时以目标工具为准，不恢复上次标签，避免一次弹出多个页面。
+            if (string.IsNullOrWhiteSpace(_options.OpenToolId))
+            {
+                await RestoreTabsAsync();
+            }
+
             if (!string.IsNullOrWhiteSpace(_options.OpenToolId))
             {
                 var tool = _catalog.Tools.FirstOrDefault(t =>
@@ -233,6 +245,60 @@ internal sealed class ShellWindow : Form
 
     // ───────────────────────── 标签 ─────────────────────────
 
+    private async Task RestoreTabsAsync()
+    {
+        if (!_config.RememberTabs || !File.Exists(_tabsStatePath)) return;
+
+        SavedTabs? saved;
+        try
+        {
+            saved = JsonConvert.DeserializeObject<SavedTabs>(
+                File.ReadAllText(_tabsStatePath), AppConfig.JsonSettings);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("read tabs state failed: " + ex.Message);
+            return;
+        }
+
+        if (saved?.Tabs is not { Count: > 0 }) return;
+
+        var restored = new List<Tab?>();
+        foreach (var item in saved.Tabs)
+        {
+            Tab? tab = null;
+            try
+            {
+                ToolDefinition? tool = null;
+                if (!string.IsNullOrWhiteSpace(item.ToolId))
+                {
+                    tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, item.ToolId, StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (tool != null)
+                {
+                    tab = await CreateToolTabAsync(tool, select: false);
+                }
+                else if (!string.IsNullOrWhiteSpace(item.Url))
+                {
+                    tab = await OpenUrlTabAsync(item.Url!, item.Title, null, select: false);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Write($"restore tab failed: {item.ToolId ?? item.Title}: {ex.Message}");
+            }
+            restored.Add(tab);
+        }
+
+        var active = saved.ActiveIndex >= 0 && saved.ActiveIndex < restored.Count
+            ? restored[saved.ActiveIndex]
+            : restored.LastOrDefault(t => t != null);
+        if (active != null) SelectTab(active);
+        Log.Write($"tabs restored: {restored.Count(t => t != null)}");
+    }
+
     private Tab? FindTab(string id) => _tabs.FirstOrDefault(t => t.Id == id);
 
     private void OnTabBarSelected(string id)
@@ -265,6 +331,46 @@ internal sealed class ShellWindow : Form
 
         _tabBar.Select(tab.Id);
         UpdateWindowTitle();
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if ((keyData & Keys.Control) == Keys.Control && (keyData & Keys.Alt) == 0)
+        {
+            var key = (Keys)(keyData & Keys.KeyCode);
+            if (TryOpenToolShortcut(key)) return true;
+            if (key == Keys.Tab)
+            {
+                CycleTab((keyData & Keys.Shift) == Keys.Shift ? -1 : 1);
+                return true;
+            }
+            if (key == Keys.D0)
+            {
+                ShowHome();
+                return true;
+            }
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private bool TryOpenToolShortcut(Keys key)
+    {
+        if (key < Keys.D1 || key > Keys.D9) return false;
+        var index = (int)key - (int)Keys.D1;
+        if (index < 0 || index >= _catalog.Tools.Count || index >= 9) return false;
+
+        var tool = _catalog.Tools[index];
+        BeginInvoke(new Action(() => OpenTool(tool)));
+        return true;
+    }
+
+    private void CycleTab(int delta)
+    {
+        if (_tabs.Count == 0) return;
+        var index = _active == null ? 0 : _tabs.IndexOf(_active);
+        if (index < 0) index = 0;
+        var next = (index + delta + _tabs.Count) % _tabs.Count;
+        SelectTab(_tabs[next]);
     }
 
     private void CloseTab(Tab tab)
@@ -347,7 +453,7 @@ internal sealed class ShellWindow : Form
         _ = CreateToolTabAsync(tool);
     }
 
-    private async Task CreateToolTabAsync(ToolDefinition tool)
+    private async Task<Tab> CreateToolTabAsync(ToolDefinition tool, bool select = true)
     {
         var tab = new Tab
         {
@@ -362,12 +468,12 @@ internal sealed class ShellWindow : Form
         };
 
         _tabs.Add(tab);
-        SelectTab(tab);
+        if (select) SelectTab(tab);
         RefreshTabBar();
 
         var view = CreateView(tab);
         await CreateTabViewAsync(tab, view);
-        if (view.CoreWebView2 == null) return;
+        if (view.CoreWebView2 == null) return tab;
 
         string? uri = null;
         if (tool.IsOnline)
@@ -383,20 +489,27 @@ internal sealed class ShellWindow : Form
                 Log.Write("local tool missing: " + path);
                 view.CoreWebView2!.NavigateToString(
                     ErrorPage("页面不存在", $"找不到本地页面：{path}"));
-                return;
+                return tab;
             }
         }
 
         view.CoreWebView2!.Navigate(uri);
-        Log.Write($"tab open: {tool.Id} -> {uri}");    }
+        Log.Write($"tab open: {tool.Id} -> {uri}");
+        return tab;
+    }
 
     private void OpenUrlTab(string url, string? title, string? profile)
+    {
+        _ = OpenUrlTabAsync(url, title, profile);
+    }
+
+    private async Task<Tab?> OpenUrlTabAsync(string url, string? title, string? profile, bool select = true)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
             || (uri.Scheme != "http" && uri.Scheme != "https"))
         {
             Log.Write("invalid url: " + url);
-            return;
+            return null;
         }
 
         var tab = new Tab
@@ -411,19 +524,16 @@ internal sealed class ShellWindow : Form
         };
 
         _tabs.Add(tab);
-        SelectTab(tab);
+        if (select) SelectTab(tab);
         RefreshTabBar();
 
-        _ = OpenAdHocAsync(tab, uri.AbsoluteUri);
-    }
-
-    private async Task OpenAdHocAsync(Tab tab, string url)
-    {
         var view = CreateView(tab);
         await CreateTabViewAsync(tab, view);
-        if (view.CoreWebView2 == null) return;
-        view.CoreWebView2.Navigate(url);
-        Log.Write($"tab open (ad hoc): {url}");
+        if (view.CoreWebView2 == null) return tab;
+
+        view.CoreWebView2.Navigate(uri.AbsoluteUri);
+        Log.Write($"tab open (ad hoc): {uri.AbsoluteUri}");
+        return tab;
     }
 
     private async Task CreateTabViewAsync(Tab tab, WebView2 view)
@@ -869,6 +979,19 @@ internal sealed class ShellWindow : Form
                     _ = CheckForUpdatesAsync(true);
                     result = new Dictionary<string, object?> { ["started"] = true };
                     break;
+                case "toolShortcut":
+                {
+                    var n = args?[0]?.ToObject<int>() ?? 0;
+                    if (n < 1 || n > 9 || n > _catalog.Tools.Count)
+                        throw new InvalidOperationException("没有第 " + n + " 个工具");
+                    OpenTool(_catalog.Tools[n - 1]);
+                    result = true;
+                    break;
+                }
+                case "homeShortcut":
+                    ShowHome();
+                    result = true;
+                    break;
                 case "openTool":
                 {
                     var toolId = ArgString(args, 0);
@@ -1056,6 +1179,48 @@ internal sealed class ShellWindow : Form
     // ───────────────────────── 窗口状态 ─────────────────────────
 
     private sealed record WindowBounds(int X, int Y, int W, int H, bool Maximized);
+
+    private void SaveTabsState()
+    {
+        if (!_config.RememberTabs) return;
+        try
+        {
+            var tabs = new List<SavedTab>();
+            var activeIndex = -1;
+            foreach (var tab in _tabs)
+            {
+                if (tab.Kind == TabKind.Home) continue;
+                if (ReferenceEquals(tab, _active)) activeIndex = tabs.Count;
+
+                string? url = null;
+                if (tab.Kind == TabKind.Online)
+                {
+                    try
+                    {
+                        var source = tab.View?.CoreWebView2?.Source ?? "";
+                        if (source.Length > 0 &&
+                            (source.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                             source.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+                        {
+                            url = source;
+                        }
+                    }
+                    catch { }
+                }
+
+                tabs.Add(new SavedTab(tab.Kind.ToString(), tab.Tool?.Id, url, tab.Title));
+            }
+
+            var state = new SavedTabs(1, tabs, activeIndex);
+            Directory.CreateDirectory(Path.GetDirectoryName(_tabsStatePath)!);
+            File.WriteAllText(_tabsStatePath,
+                JsonConvert.SerializeObject(state, AppConfig.JsonSettings));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("save tabs failed: " + ex.Message);
+        }
+    }
 
     private void LoadWindowState()
     {
@@ -1677,6 +1842,8 @@ internal sealed class ShellWindow : Form
 
         Log.Write($"closing: reason={e.CloseReason} reallyExit={_reallyExit} forced={forced} " +
                   $"hideOnClose={_config.HideOnClose} trayVisible={_tray?.Visible}");
+
+        SaveTabsState();
 
         if (!_reallyExit && !forced && _config.HideOnClose && _tray is { Visible: true })
         {

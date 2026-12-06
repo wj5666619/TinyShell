@@ -83,5 +83,21 @@
     quit: function () { return call('quit'); }
   };
 
+  // Ctrl+1…9 直达卡片；Ctrl+0 回首页。捕获阶段先于网页自身快捷键处理。
+  window.addEventListener('keydown', function (event) {
+    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    if (event.key === '0') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('homeShortcut');
+      return;
+    }
+    if (event.key.length === 1 && event.key >= '1' && event.key <= '9') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('toolShortcut', [event.key.charCodeAt(0) - 48]);
+    }
+  }, true);
+
   window.dispatchEvent(new Event('tiny-ready'));
 })();

@@ -31,6 +31,9 @@ public sealed class AppConfig
     public bool SingleInstance { get; set; } = true;
     public bool RememberWindow { get; set; } = true;
 
+    /// <summary>退出时保存打开的标签，下次启动恢复；命令行 --open 时不恢复。</summary>
+    public bool RememberTabs { get; set; } = true;
+
     /// <summary>写入 HKCU 启动项（之后由托盘菜单接管开关）。</summary>
     public bool AutoStart { get; set; }
 
