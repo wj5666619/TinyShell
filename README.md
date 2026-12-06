@@ -108,6 +108,8 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 
 ![iOS 0.8 模拟器截图](docs/ios-0.8.png)
 
+0.8.0 模拟器包（`v0.8.0-ios` Release）已替换为带 6 张内置图标的新构建；包内 `tools.json`、6 张 PNG 哈希与截图见 [iOS 0.8.0 构建校验](docs/ios-0.8.0-verification.md)。
+
 - **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一套 6 张内置图标。
 - **网站图标**：优先 `icon`；`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
 - **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。

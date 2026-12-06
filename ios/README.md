@@ -5,6 +5,7 @@ SwiftUI + WKWebView 的 iOS 客户端。它复用 `tools.json` 与 WebDAV 同步
 ## 当前状态
 
 - 源码、XcodeGen 工程描述、GitHub Actions 模拟器构建已落地。
+- 6 张内置工具图标已打进 `WebApp/assets/tool-icons/`；`v0.8.0-ios` 模拟器资产已更新为带图标的新构建，校验见 [`docs/ios-0.8.0-verification.md`](../docs/ios-0.8.0-verification.md)。
 - CI 会构建 `TinyShell.app`、在 iPhone 模拟器安装并启动，输出截图。
 - 未申请 Apple Developer 签名，因此还没有 `.ipa`、TestFlight 或 App Store 包。
 - 真机安装必须用你自己的 Apple Developer Team 重新签名。
