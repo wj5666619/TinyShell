@@ -1,10 +1,10 @@
 # 小壳工作台 TinyShell
 
-> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.35 MB 的 Android 应用；macOS / Linux 正在用 Tauri 2 接入。
+> 把网页工具收进一个 1.15 MB 的 Windows 窗口；手机上是 2.35 MB 的 Android 应用；macOS / Linux 用 Tauri 2 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [0.7 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 版共用标签、托盘、窗口记忆和独立登录态；0.5 起支持 WebDAV 同步卡片和单页 EXE，0.6 起有了 Android 客户端，0.7 起用 Tauri 2 接入 macOS / Linux。
 
@@ -83,7 +83,7 @@ cd desktop\src-tauri
 cargo build --release
 ```
 
-macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在四个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG）。
+macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在三个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG，macOS runner 使用 `macos-15-intel`）。
 
 ## 在界面里管理工具
 

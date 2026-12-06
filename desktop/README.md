@@ -38,7 +38,7 @@ cargo install tauri-cli --version "^2" --locked
 cargo tauri build --bundles dmg
 ```
 
-`../.github/workflows/desktop.yml` 提供 GitHub Actions 的 Windows / Linux / macOS Intel 三路构建，手动触发或推 `v*-desktop` 标签。
+`../.github/workflows/desktop.yml` 提供 GitHub Actions 的 Windows / Linux / macOS Intel 三路构建（macOS 使用 `macos-15-intel`），手动触发或推 `v*-desktop` 标签。
 
 ## 结构
 
@@ -77,6 +77,7 @@ api.syncNow();
 - **没有快捷方式 / 单页 EXE**：`createShortcut` 与 `exportExe` 会明确报“当前平台不支持”，不会假装成功。
 - **没有自动更新**：`checkUpdate` 返回“已是最新”，更新留到 1.0 的统一清单。
 - **没有单实例**：重复启动会开两个进程。
+- **0.7 的 Tauri 命令只对本地窗口开放**：capability 只声明 `main`，`tiny_call` 还会校验调用窗口来源；外网工具页直接 `invoke` 会被 ACL 拒绝，避免网页获得本地能力。
 - **WebDAV 已在本机模拟服务做过端到端测试**：Basic Auth、GET/PUT、ETag 与按 id 合并通过；未接坚果云 / Nextcloud 等真实服务，412 竞态分支也未实际触发。Linux 无 Secret Service 时保存密码会失败并提示。
 
 ## 验证记录
@@ -86,4 +87,4 @@ api.syncNow();
 - Windows 实机打开工作台、草料二维码在线页、便签本地页均成功。
 - 通过 WebView2 调试端口调用 `window.tiny`，验证新增卡片、重启后持久化、删除卡片、恢复内置列表。
 - 本机模拟 WebDAV 服务端到端验证：保存配置、密钥库密码、首次 PUT、远端新增合并、删除墓碑同步均成功。
-- macOS/Linux 由 CI 构建，未在本机运行。
+- macOS/Linux 由 CI 构建；macOS 任务使用 `macos-15-intel`，Linux 任务使用 `ubuntu-22.04`，不在本机运行。

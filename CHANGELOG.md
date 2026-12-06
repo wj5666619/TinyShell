@@ -13,7 +13,11 @@ macOS / Linux 跨平台桌面壳首个版本。Windows 0.5 与 Android 0.6 的�
 - WebDAV 同步：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、ETag/`If-Match`、412 最多重试 3 次。
 - WebDAV 密码写系统密钥库（Windows Credential Manager / macOS Keychain / Linux Secret Service），`sync-config.json` 不含明文。
 - `tiny_call` 覆盖工作台现有接口：卡片增删改、打开工具、打开网址、标题、最小化/最大化/置顶、刷新、关闭、退出、同步配置与立即同步；不支持的接口返回明确错误。
-- GitHub Actions 三路构建：Windows NSIS、Linux deb/AppImage、macOS Intel DMG。
+- GitHub Actions 三路构建：Windows NSIS、Linux deb/AppImage、macOS Intel DMG；macOS 使用 `macos-15-intel`。
+
+### 安全
+
+- Tauri capability 只声明 `main` 窗口，`tiny_call` 再校验调用来源；外网工具页直接 `invoke` 被 ACL 拒绝，避免网页获得本地文件、密钥库和同步能力。
 
 ### 界面
 
