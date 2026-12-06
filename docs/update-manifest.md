@@ -37,7 +37,8 @@
 
 | 标识 | 产物 | 更新方式 |
 | --- | --- | --- |
-| `windows-x64` | `TinyShell-*-windows-setup.exe` 或 0.5 的 `TinyShell.exe` | 应用内下载、校验、替换并重启 |
+| `windows-x64` | Windows 原生 0.5 的 `TinyShell.exe` | 应用内下载、校验、替换并重启 |
+| `windows-tauri-x64` | Tauri 桌面壳的 `TinyShell-*-windows-portable.exe` | 检查到新版本后打开下载页 |
 | `android-arm64` | `TinyShell-*.apk` | 应用内下载、校验 SHA-256、交给系统安装器 |
 | `macos-x64` | Intel DMG | 应用内下载后打开 DMG |
 | `macos-arm64` | Apple Silicon DMG | 同上 |
@@ -75,7 +76,7 @@
 
 1. Windows：`UpdateChecker` 已优先读 `platforms.windows-x64`，并回退旧字段；其余下载、校验、替换逻辑不变。
 2. Android：0.6.2 已接入 `platforms.android-arm64`，应用内下载 APK、校验 SHA-256 后交给系统安装器；1.0 继续复用。
-3. macOS / Linux：0.7 还没有自动更新；1.0 接 Tauri updater 或自建下载器。
+3. macOS / Linux：0.7.1 起桌面壳读取同一清单，检查到新版本后打开下载页；自动替换留到 1.0。
 4. iOS：只显示 App Store / TestFlight 提示，不做自更新。
 
 ## 验收
@@ -85,6 +86,7 @@
 - 删掉 `platforms.windows-x64` 后，Windows 客户端仍按顶层字段工作。
 - 任一资产哈希不符时，自动更新拒绝安装。
 - 清单中不出现 Cookie、密码、本机路径或窗口状态。
+
 
 
 

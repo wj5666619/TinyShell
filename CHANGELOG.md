@@ -58,6 +58,23 @@ Android 应用内更新，消费 1.0 统一清单。
 - Windows 客户端 `build.ps1` 通过；用本地 HTTP 清单验证 `platforms.windows-x64` 读到 0.5.0。
 - 旧格式清单回退顶层字段通过；平台条目缺 `sha256` / `size` 时返回 `null`，不会拿旧哈希配新 URL。
 
+## [0.7.1] - 2026-12-06
+
+Tauri 桌面壳接入 1.0 统一清单。
+
+### 新增
+
+- `checkUpdate` 从占位实现改为读取 `latest.json`，按平台选择 `windows-tauri-x64` / `macos-x64` / `macos-arm64` / `linux-x64`。
+- 校验 HTTPS、版本号、64 位小写 SHA-256 与文件大小；发现新版本返回版本、说明和下载页。
+- 工作台「检查更新」在 Tauri 下显示新版本详情，确认后调用系统浏览器打开下载页；Windows 0.5 仍走原来的自动更新链路。
+- 版本升到 `0.7.1`。
+
+### 验证
+
+- `cargo check`、`cargo build --release` 通过。
+- 6 个 Rust 单元测试通过，新增版本号比较与 SHA-256 格式测试。
+- macOS / Linux 的 0.7.1 包由 `.github/workflows/desktop.yml` 构建；本机只验证 Windows 编译。
+
 ## [0.7.0] - 2026-12-06
 
 macOS / Linux 跨平台桌面壳首个版本。Windows 0.5 与 Android 0.6 的发布链路不变。

@@ -52,6 +52,7 @@ function Get-Sha256 {
 
 $specs = @(
     @{ Key = "windows-x64"; Patterns = @("*-windows-setup.exe", "*-windows-portable.exe", "TinyShell.exe") },
+    @{ Key = "windows-tauri-x64"; Patterns = @("*-windows-portable.exe") },
     @{ Key = "android-arm64"; Patterns = @("*.apk") },
     @{ Key = "linux-x64"; Patterns = @("*-linux-amd64.AppImage", "*.AppImage", "*.deb") },
     @{ Key = "macos-x64"; Patterns = @("*-macos-intel.dmg", "*-x64.dmg", "*.dmg") },

@@ -11,8 +11,9 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 const SEED_TOOLS: &str = include_str!("../../../tools.json");
-const APP_VERSION: &str = "0.7.0";
+const APP_VERSION: &str = "0.7.1";
 const SCHEMA_VERSION: u32 = 2;
+const UPDATE_URL: &str = "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json";
 const KEYRING_SERVICE: &str = "tinyshell-sync";
 const KEYRING_USER: &str = "webdav";
 
@@ -386,6 +387,130 @@ fn do_sync(state: &AppState) -> Result<Value, String> {
     Err(format!("同步失败：{last_error}"))
 }
 
+fn update_platform_key() -> Option<&'static str> {
+    match std::env::consts::OS {
+        "windows" => Some("windows-tauri-x64"),
+        "macos" => {
+            if std::env::consts::ARCH == "aarch64" {
+                Some("macos-arm64")
+            } else {
+                Some("macos-x64")
+            }
+        }
+        "linux" => {
+            if std::env::consts::ARCH == "aarch64" {
+                Some("linux-arm64")
+            } else {
+                Some("linux-x64")
+            }
+        }
+        _ => None,
+    }
+}
+
+fn valid_sha256(value: &str) -> bool {
+    value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
+fn version_newer(candidate: &str, current: &str) -> bool {
+    let left: Vec<u64> = candidate
+        .trim_start_matches('v')
+        .split('-')
+        .next()
+        .unwrap_or("")
+        .split('.')
+        .map(|part| part.parse::<u64>().unwrap_or(0))
+        .collect();
+    let right: Vec<u64> = current
+        .trim_start_matches('v')
+        .split('-')
+        .next()
+        .unwrap_or("")
+        .split('.')
+        .map(|part| part.parse::<u64>().unwrap_or(0))
+        .collect();
+    for i in 0..left.len().max(right.len()) {
+        let l = left.get(i).copied().unwrap_or(0);
+        let r = right.get(i).copied().unwrap_or(0);
+        if l != r {
+            return l > r;
+        }
+    }
+    false
+}
+
+fn check_update() -> Result<Value, String> {
+    let key = update_platform_key().ok_or_else(|| "当前平台不在统一清单支持范围内".to_string())?;
+    let client = Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent(format!("TinyShell-Desktop/{APP_VERSION}"))
+        .build()
+        .map_err(|e| format!("创建更新检查客户端失败：{e}"))?;
+    let response = client
+        .get(UPDATE_URL)
+        .send()
+        .map_err(|e| format!("读取更新清单失败：{e}"))?;
+    if !response.status().is_success() {
+        return Err(format!("更新清单 HTTP {}", response.status()));
+    }
+    let root: Value = response
+        .json()
+        .map_err(|e| format!("更新清单不是合法 JSON：{e}"))?;
+    let platform = root.get("platforms").and_then(|v| v.get(key));
+    let source = match root.get("platforms") {
+        Some(_) => match platform {
+            Some(value) => value,
+            None => {
+                return Ok(json!({
+                    "available": false,
+                    "version": APP_VERSION,
+                    "platform": key,
+                    "message": "当前平台暂时没有可用的更新资产",
+                }))
+            }
+        },
+        None => &root,
+    };
+
+    let version = source.get("version").and_then(Value::as_str).unwrap_or("").trim();
+    let url = source.get("url").and_then(Value::as_str).unwrap_or("").trim();
+    let sha = source.get("sha256").and_then(Value::as_str).unwrap_or("").trim();
+    let size = source.get("size").and_then(Value::as_u64).unwrap_or(0);
+    let notes = source.get("notes").and_then(Value::as_str).unwrap_or("");
+    if version.is_empty() || url.is_empty() {
+        return Err("更新清单缺少版本号或下载地址".to_string());
+    }
+    if !url.starts_with("https://") {
+        return Err("更新地址必须是 https".to_string());
+    }
+    if !valid_sha256(sha) {
+        return Err("更新清单 SHA-256 格式不正确".to_string());
+    }
+    if size == 0 {
+        return Err("更新清单文件大小无效".to_string());
+    }
+    if !version_newer(version, APP_VERSION) {
+        return Ok(json!({
+            "available": false,
+            "version": APP_VERSION,
+            "remoteVersion": version,
+            "platform": key,
+            "message": "已是最新版本",
+        }));
+    }
+    Ok(json!({
+        "available": true,
+        "version": version,
+        "currentVersion": APP_VERSION,
+        "url": url,
+        "sha256": sha,
+        "size": size,
+        "notes": notes,
+        "platform": key,
+        "message": format!("发现新版本 {version}，当前桌面版打开下载页手动安装。"),
+    }))
+}
+
 fn is_local_window(webview: &WebviewWindow) -> bool {
     let Ok(url) = webview.url() else { return false };
     if matches!(url.scheme(), "tauri" | "asset") {
@@ -540,7 +665,11 @@ async fn tiny_call(
         }
         "createShortcut" => Err("macOS / Linux 暂不支持创建桌面快捷方式，请从启动器打开".to_string()),
         "exportExe" => Err("单页 EXE 导出目前仅 Windows 版支持".to_string()),
-        "checkUpdate" => Ok(json!({ "available": false, "version": APP_VERSION, "message": "已是最新版本" })),
+        "checkUpdate" => {
+            tauri::async_runtime::spawn_blocking(check_update)
+                .await
+                .map_err(|e| format!("更新检查线程失败：{e}"))?
+        }
         "getSyncConfig" => {
             let config = state.sync.lock().map_err(|_| "同步配置被占用".to_string())?;
             Ok(json!({
@@ -721,5 +850,21 @@ mod tests {
         assert!(valid_local("tools/notes/index.html"));
         assert!(!valid_local("../../etc/passwd.html"));
         assert!(!valid_local("C:\\temp\\x.html"));
+    }
+
+    #[test]
+    fn version_compare_handles_patch_levels() {
+        assert!(version_newer("0.7.2", "0.7.1"));
+        assert!(version_newer("1.0.0", "0.7.1"));
+        assert!(!version_newer("0.7.1", "0.7.1"));
+        assert!(!version_newer("0.7.0", "0.7.1"));
+        assert!(version_newer("v0.7.2", "0.7.1"));
+    }
+
+    #[test]
+    fn sha256_requires_lowercase_hex() {
+        assert!(valid_sha256(&"a".repeat(64)));
+        assert!(!valid_sha256(&"A".repeat(64)));
+        assert!(!valid_sha256("abc"));
     }
 }

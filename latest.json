@@ -34,6 +34,13 @@
       "sha256": "469b03daafd973c85dc21c7ffb327c57b390a3f77469c1f9d56adc204221fbc1",
       "size": 83327480,
       "notes": "Linux x64 0.7：Tauri 2 桌面壳。"
+    },
+    "windows-tauri-x64": {
+      "version": "0.7.0",
+      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-desktop/TinyShell-0.7.0-windows-portable.exe",
+      "sha256": "3af57dfa67ebaecbb63fa448cee5f7f6bae9d1aef8c2fe93afdd6c1aa4f8cefd",
+      "size": 12743168,
+      "notes": "Windows Tauri 0.7 桌面壳"
     }
   }
 }
