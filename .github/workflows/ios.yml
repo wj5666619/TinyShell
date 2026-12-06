@@ -50,10 +50,31 @@ jobs:
           shasum -a 256 dist/TinyShell-0.8.0-ios-simulator.zip \
             | tee dist/SHA256SUMS-0.8.0-ios.txt
 
+      - name: 模拟器启动冒烟测试
+        working-directory: ios
+        run: |
+          set -o pipefail
+          UDID=$(xcrun simctl list devices available \
+            | sed -nE 's/.*iPhone.*\(([0-9A-Fa-f-]+)\).*/\1/p' \
+            | head -1)
+          if [ -z "$UDID" ]; then
+            echo "没有可用 iPhone 模拟器"
+            exit 1
+          fi
+          echo "simulator=$UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" \
+            build/Build/Products/Release-iphonesimulator/TinyShell.app
+          xcrun simctl launch "$UDID" com.wj5666619.tinyshell
+          sleep 5
+          xcrun simctl io "$UDID" screenshot dist/ios-smoke.png
+
       - uses: actions/upload-artifact@v4
         with:
           name: TinyShell-0.8.0-ios-simulator
           path: |
             ios/dist/TinyShell-0.8.0-ios-simulator.zip
             ios/dist/SHA256SUMS-0.8.0-ios.txt
+            ios/dist/ios-smoke.png
           if-no-files-found: error
