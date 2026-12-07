@@ -33,52 +33,120 @@ internal static class UpdateService
         return dir;
     }
 
+    public sealed class UpdateDownloadException : Exception
+    {
+        public UpdateDownloadException(IReadOnlyList<string> attempts)
+            : base(BuildMessage(attempts))
+        {
+            Attempts = attempts;
+        }
+
+        public IReadOnlyList<string> Attempts { get; }
+
+        public string ShortMessage => $"所有 {Attempts.Count} 个下载地址均不可用";
+
+        private static string BuildMessage(IReadOnlyList<string> attempts)
+        {
+            if (attempts.Count == 0) return "更新包下载失败：没有可用的下载地址。";
+            return "更新包下载失败，已尝试以下地址：\n\n" + string.Join("\n", attempts);
+        }
+    }
+
     public static async System.Threading.Tasks.Task<string> DownloadAsync(
         UpdateChecker.UpdateInfo info, string dataDir)
     {
-        if (!UpdateChecker.IsAllowedUrl(info.Url, allowLocalHttp: true))
-            throw new InvalidOperationException("下载地址不是允许的 https 地址");
         if (string.IsNullOrWhiteSpace(info.Sha256))
             throw new InvalidOperationException("更新清单缺少 sha256，已拒绝自动下载");
+
+        var urls = info.DownloadUrls ?? Array.Empty<string>();
+        if (urls.Count == 0) urls = new[] { info.Url };
 
         var safeVersion = Regex.Replace(info.Version, "[^A-Za-z0-9._-]", "_");
         var dir = UpdateDir(dataDir);
         var target = Path.Combine(dir, $"TinyShell-{safeVersion}.exe");
         var temp = target + ".part";
+        var attempts = new List<string>();
 
-        try
+        foreach (var raw in urls)
         {
-            using (var response = await Http.GetAsync(info.Url, HttpCompletionOption.ResponseHeadersRead)
-                       .ConfigureAwait(false))
+            var url = raw?.Trim() ?? "";
+            if (url.Length == 0) continue;
+            if (!UpdateChecker.IsAllowedUrl(url, allowLocalHttp: true))
             {
-                response.EnsureSuccessStatusCode();
-                var total = response.Content.Headers.ContentLength;
-                if (info.Size.HasValue && total.HasValue && total.Value != info.Size.Value)
-                    throw new InvalidOperationException("下载大小与清单不一致");
-
-                using var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                using var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None);
-                await input.CopyToAsync(output).ConfigureAwait(false);
+                attempts.Add($"{DisplayUrl(url)}：不是允许的 https 地址");
+                continue;
             }
 
-            var length = new FileInfo(temp).Length;
-            if (info.Size.HasValue && length != info.Size.Value)
-                throw new InvalidOperationException($"下载大小不匹配：期望 {info.Size.Value}，实际 {length}");
-
-            var actual = Sha256File(temp);
-            if (!string.Equals(actual, info.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("SHA-256 校验失败，已丢弃下载文件");
-
-            if (File.Exists(target)) File.Delete(target);
-            File.Move(temp, target);
-            Log.Write($"update downloaded: {target}, {length} bytes, sha256 ok");
-            return target;
+            try
+            {
+                var downloaded = await DownloadOneAsync(url, info, target, temp).ConfigureAwait(false);
+                if (attempts.Count > 0)
+                    Log.Write($"update download succeeded after {attempts.Count} failures: {url}");
+                return downloaded;
+            }
+            catch (Exception ex)
+            {
+                var reason = $"{DisplayUrl(url)}：{Friendly(ex)}";
+                attempts.Add(reason);
+                Log.Write($"update download source failed: {url}: {ex.GetType().Name}: {ex.Message}");
+                TryDelete(temp);
+            }
         }
-        catch
+
+        throw new UpdateDownloadException(attempts);
+    }
+
+    private static async System.Threading.Tasks.Task<string> DownloadOneAsync(
+        string url, UpdateChecker.UpdateInfo info, string target, string temp)
+    {
+        TryDelete(temp);
+        using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead)
+                   .ConfigureAwait(false))
         {
-            TryDelete(temp);
-            throw;
+            response.EnsureSuccessStatusCode();
+            var total = response.Content.Headers.ContentLength;
+            if (info.Size.HasValue && total.HasValue && total.Value != info.Size.Value)
+                throw new InvalidOperationException("下载大小与清单不一致");
+
+            using var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            using var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None);
+            await input.CopyToAsync(output).ConfigureAwait(false);
         }
+
+        var length = new FileInfo(temp).Length;
+        if (info.Size.HasValue && length != info.Size.Value)
+            throw new InvalidOperationException($"下载大小不匹配：期望 {info.Size.Value}，实际 {length}");
+
+        var actual = Sha256File(temp);
+        if (!string.Equals(actual, info.Sha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("SHA-256 校验失败，已丢弃下载文件");
+
+        if (File.Exists(target)) File.Delete(target);
+        File.Move(temp, target);
+        Log.Write($"update downloaded: {target}, {length} bytes, sha256 ok");
+        return target;
+    }
+
+    private static string DisplayUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return url;
+        var host = uri.IsDefaultPort ? uri.Host : uri.Host + ":" + uri.Port;
+        return host + uri.AbsolutePath;
+    }
+
+    private static string Friendly(Exception ex)
+    {
+        if (ex is TaskCanceledException) return "请求超时";
+        if (ex is HttpRequestException) return "网络错误：" + Detail(ex);
+        if (ex is System.Net.WebException) return "网络错误：" + Detail(ex);
+        if (ex is IOException) return "网络中断：" + Detail(ex);
+        return ex.Message;
+    }
+
+    private static string Detail(Exception ex)
+    {
+        var inner = ex.InnerException?.Message;
+        return string.IsNullOrWhiteSpace(inner) ? ex.Message : inner!;
     }
 
     public static bool CanWriteExeDir()

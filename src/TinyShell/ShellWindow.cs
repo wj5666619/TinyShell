@@ -2145,10 +2145,15 @@ internal sealed class ShellWindow : Form
         }
         catch (Exception ex)
         {
-            Log.Write("update check failed: " + ex);
-            var message = ex is UpdateChecker.UpdateCheckException updateError
-                ? (manual ? updateError.Message : updateError.ShortMessage)
-                : "更新检查失败：" + ex.Message;
+            Log.Write("update failed: " + ex);
+            var message = ex switch
+            {
+                UpdateChecker.UpdateCheckException updateError =>
+                    manual ? updateError.Message : updateError.ShortMessage,
+                UpdateService.UpdateDownloadException downloadError =>
+                    manual ? downloadError.Message : downloadError.ShortMessage,
+                _ => "更新失败：" + ex.Message
+            };
 
             if (manual)
             {
@@ -2158,7 +2163,7 @@ internal sealed class ShellWindow : Form
             else
             {
                 _tray?.ShowBalloonTip(2500, _config.DisplayTitle,
-                    "更新检查失败：" + message, ToolTipIcon.Warning);
+                    "更新失败：" + message, ToolTipIcon.Warning);
             }
         }
         finally

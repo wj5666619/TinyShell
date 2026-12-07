@@ -22,7 +22,8 @@ internal static class UpdateChecker
         string Url,
         string? Notes,
         string? Sha256,
-        long? Size);
+        long? Size,
+        IReadOnlyList<string> DownloadUrls);
 
     public sealed record UpdateCheckResult(
         UpdateInfo? Info,
@@ -111,6 +112,7 @@ internal static class UpdateChecker
         string? notes;
         string? sha;
         long? size;
+        JArray? downloadArray;
         if (platform != null)
         {
             version = platform.Value<string>("version");
@@ -118,6 +120,7 @@ internal static class UpdateChecker
             notes = platform.Value<string>("notes") ?? root.Value<string>("notes");
             sha = platform.Value<string>("sha256");
             size = platform.Value<long?>("size");
+            downloadArray = platform["downloadUrls"] as JArray;
         }
         else
         {
@@ -126,6 +129,7 @@ internal static class UpdateChecker
             notes = root.Value<string>("notes");
             sha = root.Value<string>("sha256");
             size = root.Value<long?>("size");
+            downloadArray = root["downloadUrls"] as JArray;
         }
 
         if (string.IsNullOrWhiteSpace(version) || string.IsNullOrWhiteSpace(link)) return null;
@@ -137,7 +141,28 @@ internal static class UpdateChecker
         if (size.HasValue && size.Value <= 0) return null;
         if (platform != null && !size.HasValue) return null;
 
-        return new UpdateInfo(version!.Trim(), link!.Trim(), notes, sha, size);
+        var downloads = new List<string>();
+        if (downloadArray != null)
+        {
+            foreach (var token in downloadArray)
+            {
+                var candidate = token?.ToString().Trim() ?? "";
+                if (candidate.Length == 0) continue;
+                if (!IsAllowedUrl(candidate, allowLocalHttp: true))
+                {
+                    Log.Write("update manifest ignored invalid download url: " + candidate);
+                    continue;
+                }
+                if (!downloads.Contains(candidate, StringComparer.OrdinalIgnoreCase))
+                    downloads.Add(candidate);
+            }
+        }
+        var primary = link!.Trim();
+        if (!downloads.Contains(primary, StringComparer.OrdinalIgnoreCase))
+            downloads.Add(primary);
+        if (downloads.Count == 0) downloads.Add(primary);
+
+        return new UpdateInfo(version!.Trim(), primary, notes, sha, size, downloads);
     }
 
     public static bool IsNewer(string remote, string local)
