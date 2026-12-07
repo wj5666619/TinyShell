@@ -10,7 +10,13 @@
 <meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.66 MB，Android APK 2.79 MB，iOS 0.8 源码。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wj5666619.github.io/TinyShell/">
-<meta property="og:image" content="https://wj5666619.github.io/TinyShell/home-1.4.8.png">
+<meta property="og:image" content="https://wj5666619.github.io/TinyShell/windows-1.6.0.png">
+<meta property="og:image:width" content="1409">
+<meta property="og:image:height" content="831">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小壳 TinyShell · 把网页工具收进一个壳">
+<meta name="twitter:description" content="Windows 1.6.0：14 张工具卡、8 个实验室功能、独立登录态与 WebDAV 同步。">
+<meta name="twitter:image" content="https://wj5666619.github.io/TinyShell/windows-1.6.0.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e12'/%3E%3Cpath d='M14 22l18-8 18 8v20l-18 8-18-8z' fill='none' stroke='%2365e6d6' stroke-width='3'/%3E%3Cpath d='M14 22l18 8 18-8M32 30v20' stroke='%2365e6d6' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -337,6 +343,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#why">为什么</a>
       <a href="#compare">对比</a>
       <a href="#features">能力</a>
+      <a href="#lab">实验室</a>
       <a href="#android">Android</a>
       <a href="#ios">iOS 0.8</a>
       <a href="#desktop">桌面 0.7.4</a>
@@ -382,12 +389,12 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       </div>
       <a class="demo-link" href="demo-0.4.0.gif" target="_blank" rel="noreferrer">
         <span class="play" aria-hidden="true">▶</span>
-        <span>30 秒完整演示：添加卡片、右键菜单、筛选与更新</span>
+        <span>0.4 交互演示（历史）：添加卡片、右键菜单、筛选与更新</span>
       </a>
       <div class="hero-meta">
         <span><i></i>无需安装依赖</span>
         <span><i></i>Windows 1.66 MB</span>
-        <span><i></i>APK 2.61 MB</span>
+        <span><i></i>APK 2.79 MB</span>
       </div>
     </div>
 
@@ -656,7 +663,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <div style="flex:1;min-width:260px">
         <div class="bcard-inner" style="border:1px solid #26303a;border-radius:18px;padding:22px;background:#11151a">
           <h3 style="margin-top:0">已完成</h3>
-          <p>卡片工作台、添加/编辑/删除、网站图标、WebDAV 合并、Keychain 密码、内置便签与番茄钟。iOS 源码已同步 Windows / Android 的 6 张彩色图标，0.8.0 模拟器构建已确认全部生效；GitHub Actions 已在 iPhone 模拟器里构建、安装、启动并截图。<a href="ios-0.8.0-verification.md" style="color:#6ee7d8">查看构建与包内资源校验</a></p>
+          <p>卡片工作台、添加/编辑/删除、网站图标、WebDAV 合并、Keychain 密码、内置便签与番茄钟。iOS 源码已同步 Windows / Android 的前 6 张彩色图标，0.8.0 模拟器构建已确认全部生效；GitHub Actions 已在 iPhone 模拟器里构建、安装、启动并截图。<a href="ios-0.8.0-verification.md" style="color:#6ee7d8">查看构建与包内资源校验</a></p>
           <h3>没有 .ipa</h3>
           <p>仓库没有 Apple Developer 证书，当前只出未签名模拟器包。TestFlight / 真机需要用自己的 Team 重签名，步骤在 <a href="https://github.com/wj5666619/TinyShell/blob/main/ios/README.md">ios/README.md</a>。</p>
           <p style="color:#8b98a5;font-size:12px;margin-bottom:0">边界：在线工具只接受 https；0.8 首版使用应用级 WKWebView 数据存储；不导出 EXE。</p>
@@ -768,11 +775,11 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <pre>{
   <b>"version"</b>: "1.6.0",
   <b>"url"</b>: "https://github.com/.../TinyShell-1.6.0.exe",
-  <b>"sha256"</b>: "8475a8fa…75d438e3",
-  <b>"size"</b>: 1359360,
+  <b>"sha256"</b>: "0a9859ec…af84882e",
+  <b>"size"</b>: 1669120,
   <b>"notes"</b>: "小壳工作台 1.6.0：8 个实验室功能、Ctrl+K 命令面板、阅读模式与状态点"
 }</pre>
-        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json</div>
+        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json · <a href="https://github.com/wj5666619/TinyShell/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">完整更新日志</a></div>
       </div>
     </div>
   </section>
@@ -821,6 +828,8 @@ if(copy){
 </script>
 </body>
 </html>
+
+
 
 
 

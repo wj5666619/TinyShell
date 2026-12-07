@@ -1,0 +1,54 @@
+name: Bug 报告
+description: 报告小壳 Windows / Android / iOS / Tauri 端的可复现问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先确认不是网页工具本身的问题。小壳只负责窗口、卡片、会话隔离、更新与同步。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - Windows 1.6.0
+        - Windows 1.5.x
+        - Android 0.8.1
+        - iOS 0.8
+        - macOS / Linux Tauri 0.7.4
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号
+      placeholder: 例如 1.6.0，页脚 v1.6.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从启动开始，按顺序写清每一步；能附截图更好
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图
+      description: Windows 日志在 `%LOCALAPPDATA%\TinyShell\apps\<应用名>\logs`
+    validations:
+      required: false

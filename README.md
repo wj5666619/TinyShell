@@ -2,9 +2,9 @@
 
 > Windows 1.6.0 把网页工具收进一个 1.66 MB 的窗口，14 张内置卡片覆盖在线工具、本地页面与 8 个实验室功能；手机上是 2.79 MB 的 Android 0.8.1 应用，支持 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
-![小壳工作台](docs/preview-0.4.0.gif)
+![小壳工作台 1.6.0](docs/windows-1.6.0.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.6.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.6.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [0.4 交互演示（历史）](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.6.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.6.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.6.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式、在线工具状态点与 8 个实验室功能；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
@@ -142,7 +142,7 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 
 0.8.0 模拟器包（`v0.8.0-ios` Release）已替换为带 6 张内置图标的新构建；包内 `tools.json`、6 张 PNG 哈希与截图见 [iOS 0.8.0 构建校验](docs/ios-0.8.0-verification.md)。
 
-- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一套 6 张内置图标。
+- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；iOS / Android 的 6 张种子卡片与 Windows 前 6 张共用同一套彩色图标。
 - **网站图标**：优先 `icon`；`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
 - **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。
 - **边界**：在线工具只接受 `https`；0.8 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
@@ -286,7 +286,7 @@ TinyShell.exe --open notes
   "version": "1.6.0",
   "url": "https://example.com/tinyshell/TinyShell-1.6.0.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1359360,
+  "size": 1669120,
   "notes": "本次更新说明"
 }
 ```
@@ -306,7 +306,7 @@ TinyShell.exe --open notes
         "https://example.org/tinyshell/TinyShell-1.6.0.exe"
       ],
       "sha256": "64 位小写十六进制",
-      "size": 1359360
+      "size": 1669120
     },
     "android-arm64": { "version": "0.8.1", "url": "https://…apk", "sha256": "…", "size": 2787760 }
   }
@@ -494,6 +494,8 @@ build.ps1               打包脚本
 ## 许可
 
 [MIT](LICENSE)
+
+
 
 
 
