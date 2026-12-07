@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：Windows 1.5.0 已发布（命令面板、阅读模式、在线工具状态点）；Android 0.8.1 已对齐三项能力并发布 APK；macOS/Linux 0.7.4、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
+> 状态：Windows 1.5.1 已发布（命令面板、阅读模式、在线工具状态点；修复 WebView 目录占用的 0x800700AA）；Android 0.8.1 已对齐三项能力并发布 APK；macOS/Linux 0.7.4、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
 
 ## 先说结论
 
@@ -17,7 +17,7 @@
 | 0.5.0 | Windows | 已实现：配置同步 + 单页 EXE 导出 |
 | 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
 | 0.7.0 | Android | 已实现：3 个工具标签、3 个独立进程槽、重启恢复 |
-| 0.8.1 | Android | 已实现：命令面板、在线工具状态点、阅读模式，对齐 Windows 1.5.0 |
+| 0.8.1 | Android | 已实现：命令面板、在线工具状态点、阅读模式，对齐 Windows 1.5.0 / 1.5.1 |
 | 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |
 | 0.7.4 | macOS / Linux | 已实现：命令面板、阅读模式、状态点、单实例、托盘、热键、退出恢复；安装包待 CI |
 | 0.8.0 | iOS | 源码与模拟器构建完成；TestFlight 待 Apple 签名 |

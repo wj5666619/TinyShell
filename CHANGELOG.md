@@ -1,5 +1,30 @@
 # 变更记录
 
+## [1.5.1] - 2026-12-07
+
+修复启动时 WebView2 数据目录被旧子进程占用，导致 `0x800700AA` 和空白窗口的问题。
+
+### 修复
+
+- `StartAsync` 创建 WebView2 环境时，遇到 `0x800700AA` 每 1.5 秒重试，最多 6 次。
+- `EnsureCoreAsync` 创建 profile controller 时同样重试，最多 8 次；其他错误仍回退默认 profile。
+- 自动更新助手等待旧进程退出后，再等 5 秒启动新版，给 WebView2 子进程留退出时间。
+- 重试仍失败时的弹窗改为可操作提示：从托盘打开已有实例，或结束任务管理器里的 `TinyShell.exe` 再启动。
+- 版本号、UA、首页页脚更新为 1.5.1。
+
+### 验证
+
+- 独占 `webview\EBWebView\lockfile` 模拟占用：前 3 次报 `0x800700AA`，释放后第 4 次自动成功，`profile ready: home`。
+- 关闭窗口后 0.4 秒内立即重开，1.5.1 正常进入首页，无空白弹窗。
+- 第二个实例仍只通知首个实例显示窗口并退出。
+- exe 1,361,920 B，SHA-256 `a11f25b919d054ba4a948e406877a7a09eb38c04c2eeca71924b5e87c614bd56`。
+- 记录见 `docs/windows-1.5.1-verification.md`，截图 `docs/windows-1.5.1.png`。
+
+### 已知边界
+
+- 未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+- 只在 WebView2 158 上回归，其他运行时版本未逐一测试。
+
 ## [0.8.1] - 2026-12-07
 
 Android 对齐 Windows 1.5.0 的命令面板、阅读模式与在线工具状态点。

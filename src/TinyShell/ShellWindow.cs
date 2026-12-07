@@ -174,7 +174,7 @@ internal sealed class ShellWindow : Form
         {
             var userData = Path.Combine(_dataDir, "webview");
             Directory.CreateDirectory(userData);
-            _environment = await CoreWebView2Environment.CreateAsync(null, userData);
+            _environment = await CreateEnvironmentWithRetryAsync(userData);
             Log.Write("webview environment ready: " + userData);
 
             await CreateHomeTabAsync();
@@ -209,10 +209,51 @@ internal sealed class ShellWindow : Form
         catch (Exception ex)
         {
             Log.Write("startup failed: " + ex);
-            MessageBox.Show(this,
-                $"网页内核启动失败：\n{ex.Message}\n\n日志：{Log.FilePath}",
-                Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            var message = IsWebViewFolderBusy(ex)
+                ? "网页内核启动失败：WebView 数据目录仍被占用。\n\n"
+                  + "小壳可能还在后台退出，或托盘里已有一个实例。请从托盘双击打开；"
+                  + "如果托盘里没有小壳，打开任务管理器结束 TinyShell.exe 后再启动。\n\n"
+                  + $"日志：{Log.FilePath}"
+                : $"网页内核启动失败：\n{ex.Message}\n\n日志：{Log.FilePath}";
+            MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private const int ErrorSharingViolation = unchecked((int)0x800700AA);
+
+    private static bool IsWebViewFolderBusy(Exception ex)
+    {
+        if (ex.HResult == ErrorSharingViolation) return true;
+        var message = ex.Message ?? "";
+        return message.IndexOf("0x800700AA", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("在使用中", StringComparison.Ordinal) >= 0
+            || message.IndexOf("being used by another process", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("in use", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    /// <summary>
+    /// WebView2 的自定义数据目录同一时间只能被一个浏览器进程占用。
+    /// 自动更新或快速重启时，旧 WebView2 进程可能还没释放目录，这里等它退出再重试。
+    /// </summary>
+    private static async Task<CoreWebView2Environment> CreateEnvironmentWithRetryAsync(string userData)
+    {
+        Exception? last = null;
+        for (var attempt = 1; attempt <= 6; attempt++)
+        {
+            try
+            {
+                return await CoreWebView2Environment.CreateAsync(null, userData);
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (!IsWebViewFolderBusy(ex) || attempt == 6) throw;
+                Log.Write($"webview environment busy ({attempt}/6), retrying: {ex.Message}");
+                await Task.Delay(1500);
+            }
+        }
+
+        throw last!;
     }
 
     private async Task CreateHomeTabAsync()
@@ -585,20 +626,52 @@ internal sealed class ShellWindow : Form
             throw new InvalidOperationException("WebView2 环境还没有准备好");
 
         var profile = SafeProfile(tab.Profile);
+        Exception? last = null;
 
-        try
+        for (var attempt = 1; attempt <= 8; attempt++)
         {
-            var options = _environment.CreateCoreWebView2ControllerOptions();
-            options.ProfileName = profile;
-            await view.EnsureCoreWebView2Async(_environment, options);
-            Log.Write($"profile ready: {profile}");
+            try
+            {
+                var options = _environment.CreateCoreWebView2ControllerOptions();
+                options.ProfileName = profile;
+                await view.EnsureCoreWebView2Async(_environment, options);
+                Log.Write($"profile ready: {profile}");
+                last = null;
+                break;
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (IsWebViewFolderBusy(ex))
+                {
+                    Log.Write($"profile {profile} busy ({attempt}/8), retrying: {ex.Message}");
+                    await Task.Delay(1500);
+                    continue;
+                }
+
+                // 老运行时可能不支持多 profile，退回共享默认档，功能不受影响
+                Log.Write($"profile {profile} failed, fallback to default: {ex.Message}");
+                try
+                {
+                    await view.EnsureCoreWebView2Async(_environment);
+                    last = null;
+                    break;
+                }
+                catch (Exception fallbackEx)
+                {
+                    last = fallbackEx;
+                    if (!IsWebViewFolderBusy(fallbackEx))
+                    {
+                        throw;
+                    }
+
+                    Log.Write($"default profile busy ({attempt}/8), retrying: {fallbackEx.Message}");
+                    await Task.Delay(1500);
+                }
+            }
         }
-        catch (Exception ex)
-        {
-            // 老运行时可能不支持多 profile，退回共享默认档，功能不受影响
-            Log.Write($"profile {profile} failed, fallback to default: {ex.Message}");
-            await view.EnsureCoreWebView2Async(_environment);
-        }
+
+        if (last != null) throw last;
 
         var core = view.CoreWebView2;
         ApplySettings(tab, core.Settings);
@@ -1190,7 +1263,7 @@ internal sealed class ShellWindow : Form
             UseCookies = false
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.5.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.5.1");
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml");
         return client;
     }
