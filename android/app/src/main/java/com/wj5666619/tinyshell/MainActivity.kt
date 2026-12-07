@@ -1,8 +1,13 @@
 package com.wj5666619.tinyshell
 
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -20,6 +25,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var toolList: RecyclerView
     private lateinit var emptyView: TextView
     private lateinit var syncStatus: TextView
+    private lateinit var openTabsScroll: HorizontalScrollView
+    private lateinit var openTabs: LinearLayout
     private lateinit var btnAdd: View
     private lateinit var btnSync: View
     private lateinit var btnUpdate: TextView
@@ -40,6 +47,8 @@ class MainActivity : AppCompatActivity() {
         toolList = findViewById(R.id.toolList)
         emptyView = findViewById(R.id.emptyView)
         syncStatus = findViewById(R.id.syncStatus)
+        openTabsScroll = findViewById(R.id.openTabsScroll)
+        openTabs = findViewById(R.id.openTabs)
         btnAdd = findViewById(R.id.btnAdd)
         btnSync = findViewById(R.id.btnSync)
         btnUpdate = findViewById(R.id.btnUpdate)
@@ -60,12 +69,17 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::repo.isInitialized && !syncRunning) reload()
+        if (::repo.isInitialized) {
+            if (!syncRunning) reload() else renderOpenTabs()
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        if (isFinishing) executor.shutdownNow()
+        if (isFinishing) {
+            executor.shutdownNow()
+            ToolProcess.stopAll(this)
+        }
     }
 
     private fun reload() {
@@ -79,6 +93,69 @@ class MainActivity : AppCompatActivity() {
         adapter.submit(active)
         emptyView.visibility = if (active.isEmpty()) View.VISIBLE else View.GONE
         syncStatus.text = statusText()
+        renderOpenTabs()
+    }
+
+    private fun renderOpenTabs() {
+        val tabs = TabStore.load(this)
+        openTabs.removeAllViews()
+        openTabsScroll.visibility = if (tabs.isEmpty()) View.GONE else View.VISIBLE
+        for (tab in tabs) {
+            val chip = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), 0, dp(6), 0)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(16).toFloat()
+                    setColor(Color.parseColor("#16202A"))
+                }
+            }
+            val label = TextView(this).apply {
+                text = tab.name
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                maxWidth = dp(150)
+                textSize = 12f
+                setTextColor(Color.parseColor("#C9D4DF"))
+                setPadding(dp(4), dp(8), dp(6), dp(8))
+                setOnClickListener { openOpenTab(tab) }
+            }
+            val close = TextView(this).apply {
+                text = "×"
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#8B98A5"))
+                setPadding(dp(4), dp(4), dp(4), dp(4))
+                setOnClickListener { closeOpenTab(tab) }
+            }
+            chip.addView(label)
+            chip.addView(close, LinearLayout.LayoutParams(dp(26), dp(30)))
+            openTabs.addView(
+                chip,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    dp(32)
+                ).apply { marginEnd = dp(6) }
+            )
+        }
+    }
+
+    private fun openOpenTab(tab: OpenTab) {
+        startActivity(
+            Intent(this, ToolActivity.activityClass(tab.slot))
+                .putExtra("tool_id", tab.id)
+                .putExtra("tool_name", tab.name)
+                .putExtra("tool_target", tab.target)
+                .putExtra("tool_partition", tab.partition)
+                .putExtra("tool_slot", tab.slot)
+        )
+        TabStore.touch(this, tab.id, TabStore.nextActive())
+    }
+
+    private fun closeOpenTab(tab: OpenTab) {
+        TabStore.remove(this, tab.id)
+        ToolProcess.stopSlot(this, tab.slot)
+        renderOpenTabs()
     }
 
     private fun statusText(): String {
@@ -126,25 +203,46 @@ class MainActivity : AppCompatActivity() {
             return
         }
         val partition = tool.partition.ifBlank { tool.id }
-        val session = getSharedPreferences("tool-session", MODE_PRIVATE)
-        val sameSession = session.getString("partition", "") == partition &&
-            session.getString("target", "") == tool.target
-        if (!sameSession) {
-            // A different tool needs a fresh :tool process; otherwise WebView
-            // can only keep the first card's cookie jar.
-            ToolProcess.stop(this)
+        val tabs = TabStore.load(this)
+        val existing = tabs.firstOrNull { it.id == tool.id }
+        if (existing != null) {
+            if (existing.target == tool.target && existing.partition == partition) {
+                openOpenTab(existing)
+                return
+            }
+            // The URL changed. Reuse the slot only after its old WebView
+            // process has exited, so the new target gets a clean data dir.
+            TabStore.remove(this, tool.id)
+            ToolProcess.stopSlot(this, existing.slot)
+            tabs.removeAll { it.id == tool.id }
         }
-        session.edit()
-            .putString("partition", partition)
-            .putString("target", tool.target)
-            .apply()
-        startActivity(
-            Intent(this, ToolActivity::class.java)
-                .putExtra("tool_id", tool.id)
-                .putExtra("tool_name", tool.name)
-                .putExtra("tool_target", tool.target)
-                .putExtra("tool_partition", partition)
+
+        val used = tabs.map { it.slot }.toSet()
+        val free = (0 until TabStore.MAX_TABS).firstOrNull { it !in used }
+        val slot: Int
+        if (free != null) {
+            slot = free
+            // A process can outlive the tab store (for example after a crash).
+            // Kill it before giving this slot to a new tool.
+            if (ToolProcess.isRunning(this, slot)) ToolProcess.stopSlot(this, slot)
+        } else {
+            val evicted = tabs.minByOrNull { it.lastActive } ?: return
+            TabStore.remove(this, evicted.id)
+            ToolProcess.stopSlot(this, evicted.slot)
+            slot = evicted.slot
+            Toast.makeText(this, "最多同时打开 ${TabStore.MAX_TABS} 个工具，已替换最久未用的一个", Toast.LENGTH_SHORT).show()
+        }
+
+        val tab = OpenTab(
+            id = tool.id,
+            name = tool.name,
+            target = tool.target,
+            partition = partition,
+            slot = slot,
+            lastActive = TabStore.nextActive()
         )
+        TabStore.upsert(this, tab)
+        openOpenTab(tab)
     }
 
     private fun startSync() {
@@ -282,4 +380,6 @@ class MainActivity : AppCompatActivity() {
                 .format(Instant.parse(value))
         }.getOrDefault(value)
     }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }

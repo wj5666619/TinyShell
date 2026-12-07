@@ -22,6 +22,7 @@ src/TinyShell/webapp.zip
 *.suo
 .idea/
 *.DotSettings.user
+android/.kotlin/
 
 # 系统
 Thumbs.db

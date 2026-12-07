@@ -1,6 +1,6 @@
-# 小壳 Android 0.6.4
+# 小壳 Android 0.7.0
 
-Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。
+Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。0.7 起最多同时保留 3 个工具页，每个工具仍有独立 Cookie 仓。
 
 ## 环境
 
@@ -60,9 +60,11 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 | `Tool.kt` | 卡片模型；在线 `url` / 本地 `path` 映射到 `file:///android_asset/webapp/...`，保留并同步 `icon` |
 | `ToolIconLoader.kt` | 卡片图标：http(s)、`data:`、`webapp/` 相对路径；无图标时从网站 apple-touch-icon / favicon / `<link rel="icon">` 自动发现，带内存与磁盘缓存 |
 | `ToolRepository.kt` | 本机 `tools.json` 读写、`.tmp` 原子替换、30 天墓碑清理、损坏回退 assets |
-| `ToolProcess.kt` | 结束 `:tool` 进程，保证切换卡片时 WebView 数据目录可以重新初始化 |
-| `ToolActivity.kt` | 单工具 WebView；JS、DOM Storage、Cookie、下载、外链、返回栈、错误重试 |
-| `MainActivity.kt` | 卡片列表、添加/编辑/删除、同步入口与状态、检查更新入口 |
+| `ToolProcess.kt` | 3 个固定进程槽 `:tool0` / `:tool1` / `:tool2` 的存活检测与结束 |
+| `ToolActivity.kt` | 单工具 WebView；JS、DOM Storage、Cookie、下载、外链、返回栈、错误重试；顶部多标签栏 |
+| `ToolActivity1.kt` / `ToolActivity2.kt` | 第 2、3 个工具页入口，Manifest 分别固定到 `:tool1` 和 `:tool2` |
+| `TabStore.kt` | 已打开工具页的持久化列表（id、名称、地址、分区、槽位、最近使用时间），文件锁 + `.tmp` 原子替换 |
+| `MainActivity.kt` | 卡片列表、已打开标签条、添加/编辑/删除、同步入口与状态、检查更新入口 |
 | `UpdateManager.kt` | 读取 `latest.json`、平台校验、APK 下载与 SHA-256 校验、交给系统安装器 |
 | `ToolEditorDialog.kt` | 名称/说明/地址/颜色校验；编辑时保留原 `icon` |
 | `SyncManager.kt` | WebDAV GET/PUT、ETag/`If-Match`、412 重试、按 id 合并 |
@@ -80,15 +82,23 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 
 图标不会写回 `tools.json`，避免手机端为了取图改 `updatedAt` 造成同步抖动；桌面端在 `icon` 里填的图片地址会随 WebDAV 原样到手机。缓存放在 `filesDir/icon-cache`，单次下载上限 1 MB，超过 144 px 会降采样。
 
-## 会话隔离
+## 会话隔离与多工具页
 
-Android 的 `CookieManager` 是进程级全局，同一个进程里不能给两个工具不同的 Cookie 存储。因此工具页固定在 `android:process=":tool"` 进程，并在创建第一个 WebView 之前调用：
+Android 的 `CookieManager` 是进程级全局，同一个进程里不能给两个工具不同的 Cookie 存储。0.7 用 3 个固定进程槽解决：
+
+- 槽 0：`ToolActivity` → `:tool0`
+- 槽 1：`ToolActivity1` → `:tool1`
+- 槽 2：`ToolActivity2` → `:tool2`
+
+每个进程在创建第一个 WebView 之前调用：
 
 ```kotlin
 WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode()))
 ```
 
-打开另一张卡时，首页进程会结束旧的 `:tool` 进程，新进程重新设置自己的数据目录。代价是 0.6 **一次只保留一个工具页**，没有桌面版的多标签；返回首页再打开另一张卡即可。已经打开的那张卡再次点按会直接回到原页面，不会重建。
+因此每个槽有自己的 `app_webview_ts_*` 数据目录、Cookie 和 DOM Storage。打开第 4 个工具时，按 `lastActive` 淘汰最久未用的一个，先结束它的进程，再把该槽交给新工具。工具页顶部和首页都会显示已打开标签；点标签切换，点 `×` 关闭。标签列表保存在 `filesDir/open-tabs.json`，应用重启后仍能恢复并重新拉起对应进程。
+
+`ToolActivity` 返回首页使用 `CLEAR_TOP`，只结束工具页 Activity，不结束工具进程；重新点标签会恢复同一份数据目录。
 
 ## 同步
 
@@ -114,7 +124,8 @@ WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode())
 
 ## 已知限制
 
-- 一次一个工具页；没有多标签。
+- 最多同时保留 3 个工具页；第 4 个会替换最久未用的一个，不是无限标签。
+- 每个槽是一个独立进程，3 个工具页同时打开会比单页多占内存；低内存设备建议只留常用工具。
 - 本地页面只打包了 `assets/webapp/tools/notes` 和 `timer`，新增本地页面需要重新构建。
 - `usesCleartextTraffic=true` 允许 http 网页，方便内网工具；如果只面向公网，可以收紧为 https-only。
 - 应用内更新依赖系统安装器；部分厂商 ROM 可能额外拦截，需要在系统设置里允许安装未知应用。

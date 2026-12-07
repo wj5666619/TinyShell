@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：Windows 1.4.1 已发布；Android 0.6.2、macOS/Linux 0.7.2、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
+> 状态：Windows 1.4.8 已发布；Android 0.7.0、macOS/Linux 0.7.3、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
 
 ## 先说结论
 
@@ -15,8 +15,8 @@
 | 版本 | 范围 | 目标 |
 | --- | --- | --- |
 | 0.5.0 | Windows | 已实现：配置同步 + 单页 EXE 导出 |
-| 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
-| 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |
+| 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |\n| 0.7.0 | Android | 已实现：3 个工具标签、3 个独立进程槽、重启恢复 |
+| 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |\n| 0.7.3 | macOS / Linux | 已实现：单实例、托盘、全局热键、退出恢复、桌面快捷方式；安装包待 CI |
 | 0.8.0 | iOS | 源码与模拟器构建完成；TestFlight 待 Apple 签名 |
 | 1.0.0 | Windows | 已发布：Windows 稳定版 1.0，统一清单、自动下载校验与替换 |
 | 1.1.0 | Windows | 已发布：`Ctrl+1…9` 工具快捷键、退出恢复标签、`rememberTabs` |
@@ -32,7 +32,7 @@
 | 能力 | Windows | Android | macOS / Linux | iOS |
 | --- | --- | --- | --- | --- |
 | 工具卡片工作台 | 已有 | 已有 | 新增 | 新增 |
-| 多标签 WebView | 已有 | 单工具页（进程隔离） | 新增 | 新增 |
+| 多标签 WebView | 已有 | 3 个工具标签（进程隔离） | 新增 | 新增 |
 | 每工具独立会话 | WebView2 profile | WebView 数据目录 + 独立进程 | 应用级 WebView 会话（0.7.1） | WKWebView 数据存储 |
 | 配置同步 | 0.5 | 0.6 | 0.7 | 0.8 |
 | 导出单页 EXE | 0.5 | 不支持 | 不支持 | 不支持 |
@@ -255,6 +255,7 @@
 3. EXE 形态：先在线外壳，还是在线 + 离线整包一起做。
 
 默认建议：**0.5 先做 WebDAV 同步 + 在线单页 EXE；0.6 做 Android；macOS/Linux/iOS 后置。**
+
 
 
 

@@ -1,13 +1,13 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小壳 TinyShell · 把网页工具收进一个壳</title>
-<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 多标签、Android 卡片式 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.2 桌面壳，支持 WebDAV 同步。Windows 1.4.8 单文件 1.24 MB，APK 2.61 MB。">
+<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 多标签、Android 0.7 三工具标签 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.3 桌面壳，支持 WebDAV 同步。Windows 1.4.8 单文件 1.24 MB，APK 2.61 MB。">
 <meta name="theme-color" content="#090b0e">
 <meta property="og:title" content="小壳 TinyShell · 把网页工具收进一个壳">
-<meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.23 MB，Android APK 2.61 MB，iOS 0.8 源码。">
+<meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.30 MB，Android APK 2.61 MB，iOS 0.8 源码。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wj5666619.github.io/TinyShell/">
 <meta property="og:image" content="https://wj5666619.github.io/TinyShell/home-0.4.0.png">
@@ -339,7 +339,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#features">能力</a>
       <a href="#android">Android</a>
       <a href="#ios">iOS 0.8</a>
-      <a href="#desktop">桌面 0.7.2</a>
+      <a href="#desktop">桌面 0.7.3</a>
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
       <a href="#update">更新</a>
@@ -363,15 +363,15 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <main id="top">
   <section class="hero">
     <div class="hero-copy reveal">
-      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.4.8 · ANDROID 0.6.6 · IOS 0.8 · MACOS / LINUX 0.7.2</span></span>
+      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.4.8 · ANDROID 0.7.0 · IOS 0.8 · MACOS / LINUX 0.7.3</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.4.8 多标签，6 张内置卡片有自己的图标，Android 卡片式单页，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>Windows 1.4.8 支持 WebDAV 同步、单页 exe 与自动更新；检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.6 起有了手机客户端，0.7.2 起桌面壳接入统一更新清单，0.8 起有了 iOS 客户端。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.4.8 多标签，6 张内置卡片有自己的图标，Android 0.7 多工具页最多同开 3 个工具，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>Windows 1.4.8 支持 WebDAV 同步、单页 exe 与自动更新；检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.7 起 Android 支持 3 个工具标签，0.7.3 起桌面壳补齐单实例、托盘、热键与窗口恢复，0.8 起有了 iOS 客户端。</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>下载 Windows 版</span>
         </a>
-        <a class="btn" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.6.6-android" target="_blank" rel="noreferrer">
+        <a class="btn" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-android" target="_blank" rel="noreferrer">
           <span>下载 Android APK</span>
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
@@ -475,9 +475,9 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">TINYSHELL</span></div>
             <h3>一个工作台，不是一堆单站点应用</h3>
             <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，Windows / Android / iOS 都有自己的原生壳。Windows exe 约 1.24 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
-            <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 一次只能开一个工具页；macOS/Linux 能力弱于 Windows；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
+            <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 最多 3 个工具标签，不能无限开；macOS/Linux 仍无每工具独立会话与单页 EXE；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
           </div>
-          <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名、IPA 仍是短板；更新已有三源回退<br><b>许可证</b> MIT</div>
+          <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名/TestFlight 流水线已就绪，等证书；更新已有三源回退<br><b>许可证</b> MIT</div>
         </div>
       </article>
     </div>
@@ -558,7 +558,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>1</span></span>
         <h3>下载一键包</h3>
-        <p>Windows 在 1.4.8 Release 下载 <code>TinyShell-1.4.8.zip</code>；Android 在 0.6.6 Release 下载 <code>TinyShell-0.6.6.apk</code>。</p>
+        <p>Windows 在 1.4.8 Release 下载 <code>TinyShell-1.4.8.zip</code>；Android 在 0.7.0 Release 下载 <code>TinyShell-0.7.0.apk</code>。</p>
         <p style="color:#8b98a5;font-size:12px">如果你还在 Windows 1.4.3，请手动下载 1.4.4 覆盖一次；1.4.3 在部分系统上缺少 TLS 1.2，无法自动检查到新版。1.4.7 起清单源并行检查，1.4.8 起会忽略过期清单；更新包仍会逐源回退。</p>
       </article>
       <article class="step">
@@ -577,10 +577,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="android">
     <div class="section-head">
       <div>
-        <span class="kicker">ANDROID 0.6.6</span>
+        <span class="kicker">ANDROID 0.7.0</span>
         <h2>手机上，<br>也是一张张卡片。</h2>
       </div>
-      <p>Kotlin + 原生 View + WebView，不套 React Native / Flutter。安装包约 2.60 MB，最低 Android 9，目标 Android 15。工具定义与 Windows 共用同一套同步协议，检查更新和更新包下载都支持多源回退。</p>
+      <p>Kotlin + 原生 View + WebView，不套 React Native / Flutter。安装包约 2.61 MB，最低 Android 9，目标 Android 15；0.7 起最多同时开 3 个工具页。工具定义与 Windows 共用同一套同步协议，检查更新和更新包下载都支持多源回退。</p>
     </div>
     <div class="steps">
       <article class="step">
@@ -591,7 +591,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>2</span></span>
         <h3>独立登录态</h3>
-        <p>工具页运行在独立的 <code>:tool</code> 进程，WebView 数据目录按 <code>partition</code> 隔离。切换卡片先结束旧进程，Cookie 和缓存不串号。</p>
+        <p>工具页运行在 <code>:tool0</code> / <code>:tool1</code> / <code>:tool2</code> 三个独立进程，每个槽有自己的 WebView 数据目录；打开新工具优先用空槽，满 3 个按最久未用替换。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>3</span></span>
@@ -600,11 +600,11 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       </article>
     </div>
     <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:22px">
-      <img src="android-0.6.6-home.png" alt="小壳 Android 0.6.6 应用首页" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
-      <img src="android-0.6.6-update-check.png" alt="小壳 Android 检查更新返回已是最新版本" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
+      <img src="android-0.7.0-home.png" alt="小壳 Android 0.7.0 应用首页" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
+      <img src="android-0.7.0-tabs-3.png" alt="小壳 Android 0.7.0 三个工具标签" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
       <div style="flex:1;min-width:220px">
-        <p style="margin:0 0 6px"><strong>模拟器实机</strong> Android 15 / API 35，安装 0.6.6 release APK。</p>
-        <p style="margin:0;color:#8b98a5;font-size:12px">6 张卡片图标全部正常渲染，页脚显示 <code>v0.6.6</code>，检查更新提示「已是最新版本 v0.6.6」。0.6.6 的下载链路按 jsDelivr → Pages → ghfast → GitHub 回退，每个源校验大小与 SHA-256；仪器测试先访问不可达地址，再回退 jsDelivr，25.8 秒完成下载并校验通过。</p>
+        <p style="margin:0 0 6px"><strong>模拟器实机</strong> Android 15 / API 35，安装 0.7.0 release APK。</p>
+        <p style="margin:0;color:#8b98a5;font-size:12px">打开草料、TinyPNG、Excalidraw 后出现 3 个标签；点标签可切回，第 4 个 Photopea 按最久未用替换草料并提示；强停重启后标签从 <code>open-tabs.json</code> 恢复，返回首页不杀进程。页脚显示 <code>v0.7.0</code>。</p>
       </div>
     </div>
     <div class="bento" style="margin-top:18px">
@@ -648,10 +648,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="desktop">
     <div class="section-head">
       <div>
-        <span class="kicker">MACOS / LINUX 0.7.2</span>
+        <span class="kicker">MACOS / LINUX 0.7.3 源码</span>
         <h2>不重写界面，<br>换一个跨平台壳。</h2>
       </div>
-      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；安装包由 GitHub Actions 三路构建。</p>
+      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；0.7.3 补了单实例、托盘、全局热键、退出恢复工具窗口和桌面快捷方式；安装包仍由 GitHub Actions 三路构建，下面下载指向 0.7.2 已发布包。</p>
     </div>
     <div class="steps">
       <article class="step">
@@ -662,7 +662,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>2</span></span>
         <h3>一卡一窗口</h3>
-        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.2 暂不做标签栏。</p>
+        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.3 仍不做标签栏，但工具窗口 id 会写入 <code>open-windows.json</code>，下次启动自动恢复。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>3</span></span>
@@ -675,8 +675,8 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <div class="bcard-inner">
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">EARLY DESKTOP</span></div>
-            <h3>第一版边界</h3>
-            <p>多窗口共享应用级 WebView 会话，不做 Windows 那种每工具独立 Cookie 仓；Windows 便携版与 Linux AppImage 会下载校验后退出替换，Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG。暂无快捷方式、单页 EXE、单实例。</p>
+            <h3>0.7.3 能力与边界</h3>
+            <p>多窗口仍共享应用级 WebView 会话，不做 Windows 那种每工具独立 Cookie 仓；已有单实例、托盘、<code>Ctrl+Shift+Alt+T</code> 全局热键和 macOS/Linux 桌面快捷方式。Windows 便携版与 Linux AppImage 可自动替换，Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG；仍没有单页 EXE。</p>
           </div>
           <div class="mini-code"><b>Windows</b> NSIS<br><b>Linux</b> deb / AppImage<br><b>macOS</b> Intel DMG（Apple Silicon 可源码构建）<br><b>源码</b> desktop/</div>
         </div>
@@ -685,7 +685,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     <div class="cta" style="margin-top:22px">
       <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span>下载 0.7.2 桌面版</span>
+        <span>下载 0.7.2 桌面安装包</span>
       </a>
       <a class="btn" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop" target="_blank" rel="noreferrer">
         <span>Windows / Linux / macOS</span>
@@ -801,6 +801,11 @@ if(copy){
 </script>
 </body>
 </html>
+
+
+
+
+
 
 
 

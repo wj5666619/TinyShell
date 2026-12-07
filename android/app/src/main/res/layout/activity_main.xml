@@ -64,6 +64,24 @@
             app:cornerRadius="24dp" />
     </LinearLayout>
 
+    <HorizontalScrollView
+        android:id="@+id/openTabsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:overScrollMode="never"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/openTabs"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

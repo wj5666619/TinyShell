@@ -21,6 +21,9 @@ jobs:
     # the Windows exe pipeline.
     if: ${{ inputs.tag != '' && !contains(inputs.tag, '-android') && !contains(inputs.tag, '-desktop') && !contains(inputs.tag, '-ios') }}
     runs-on: windows-latest
+    env:
+      WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +43,17 @@ jobs:
           if (-not (Test-Path dist/app.json)) { throw "缺少 app.json" }
           $size = (Get-Item dist/TinyShell.exe).Length / 1MB
           Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
+
+      - name: Authenticode 签名（有证书时）
+        if: ${{ env.WINDOWS_CERT_PFX_BASE64 != '' }}
+        shell: pwsh
+        run: |
+          $cert = Join-Path $env:RUNNER_TEMP 'tinyshell-code-sign.pfx'
+          [IO.File]::WriteAllBytes($cert, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+          $env:TINYSHELL_SIGN_PFX = $cert
+          $env:TINYSHELL_SIGN_PASSWORD = $env:WINDOWS_CERT_PASSWORD
+          ./scripts/sign-windows.ps1 -Exe dist/TinyShell.exe
+          Remove-Item $cert -Force
 
       - name: 生成更新清单与发布包
         shell: pwsh
@@ -87,7 +101,7 @@ jobs:
 
           下载 ``TinyShell-$version.zip``，解压后双击 exe；或只下载 ``TinyShell-$version.exe`` 并放在 ``tools.json``、``app.json`` 旁边。
 
-          没有 Authenticode 签名，首次运行可能出现 SmartScreen。
+          已配置签名证书时本包做过 Authenticode 签名；未配置时首次运行可能触发 SmartScreen。
           "@ | Set-Content dist/RELEASE-notes.md -Encoding utf8
 
       - uses: softprops/action-gh-release@v2

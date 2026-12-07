@@ -30,7 +30,21 @@
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
             android:exported="false"
             android:launchMode="singleTask"
-            android:process=":tool" />
+            android:process=":tool0" />
+
+        <activity
+            android:name=".ToolActivity1"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":tool1" />
+
+        <activity
+            android:name=".ToolActivity2"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:process=":tool2" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

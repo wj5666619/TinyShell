@@ -1,5 +1,41 @@
 # 变更记录
 
+## [0.7.3] - 2026-12-07
+
+macOS / Linux 桌面壳补齐单实例、托盘、全局热键、退出恢复和桌面快捷方式。
+
+### 新增
+
+- `main.rs` 引入 `tauri-plugin-single-instance` 与 `tauri-plugin-global-shortcut`，第二次启动只把已有工作台唤到前面，并支持 `--open-tool <id>` 复用首实例。
+- `open-windows.json` 记录已打开的工具窗口；正常启动时自动重开，`--no-restore` 可跳过，窗口销毁时同步删除记录。
+- 托盘菜单「显示工作台 / 退出小壳」，左键托盘图标显示主窗口；`Ctrl+Shift+Alt+T` 全局热键显示工作台。
+- `createShortcut` 支持 macOS 桌面 `.command` 与 Linux `~/Desktop/小壳 - 名称.desktop`，内部带 `--open-tool id`；Windows 仍走原生版 `.lnk`。
+
+### 验证
+
+- `cargo check`、`cargo build --release` 通过，Windows release exe 13,422,080 B。
+- Windows 连续启动两次只保留一个 `tinyshell-desktop` 进程；第二实例带 `--open-tool caoliao` 打开草料窗口。
+- 强制结束后重启，`open-windows.json` 恢复草料窗口；托盘与热键已注册，但热键前台切换未能用截图确认。
+- macOS / Linux 分支只编译通过，未在对应真机运行；0.7.3 安装包尚未发布。
+
+## [0.7.0] - 2026-12-07
+
+Android 从一次一个工具页升级为最多 3 个工具标签，每个标签独立进程与 WebView 数据目录。
+
+### 新增
+
+- 新增 `:tool0` / `:tool1` / `:tool2` 三个进程槽，`ToolActivity1`、`ToolActivity2` 复用同一套 WebView 逻辑。
+- `TabStore` 用 `open-tabs.json` 保存已打开标签，跨进程文件锁与临时文件原子替换；强停重启后恢复。
+- 首页与工具页都加横向标签栏：点标签切槽、`×` 关闭；满 3 个时按 `lastActive` 淘汰最久未用的工具并 Toast 提示。
+- 返回首页不再 `killProcess`，标签和 Cookie 仓保留；重新打开同一工具直接聚焦。
+
+### 验证
+
+- Release APK 2,739,292 B，versionCode 700 / versionName 0.7.0，SHA-256 `11db4b48012169321cae017a7803682dd928d12a069433ced504fbaa7daae1f5`。
+- Android 15 / API 35 模拟器依次打开草料、TinyPNG、Excalidraw，出现 3 个标签；点标签切回草料成功。
+- 第 4 个 Photopea 淘汰草料，`:tool0` PID 变化；强停重启后 3 个标签恢复，点标签重新拉起进程。
+- Debug 包 `run-as` 确认多个独立 `app_webview_ts_*` 数据目录，`open-tabs.json` 只保留 3 条。
+
 ## [1.4.8] - 2026-12-07
 
 更新检查忽略低于当前版本的过期清单，防止 CDN 分支缓存把旧版本当成最新。

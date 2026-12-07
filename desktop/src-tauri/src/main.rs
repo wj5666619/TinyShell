@@ -7,16 +7,21 @@ use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::str::FromStr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const SEED_TOOLS: &str = include_str!("../../../tools.json");
-const APP_VERSION: &str = "0.7.2";
+const APP_VERSION: &str = "0.7.3";
 const SCHEMA_VERSION: u32 = 2;
 const UPDATE_URL: &str = "https://wj5666619.github.io/TinyShell/latest.json";
 const KEYRING_SERVICE: &str = "tinyshell-sync";
 const KEYRING_USER: &str = "webdav";
+const SHOW_SHORTCUT: &str = "Ctrl+Shift+Alt+T";
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -71,6 +76,69 @@ fn parse_time(value: &str) -> DateTime<Utc> {
 
 fn path_of(state: &AppState, name: &str) -> PathBuf {
     state.data_dir.join(name)
+}
+
+fn open_windows_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_data_dir().ok().map(|dir| dir.join("open-windows.json"))
+}
+
+fn load_open_windows(app: &AppHandle) -> Vec<String> {
+    let Some(path) = open_windows_path(app) else { return Vec::new() };
+    let Ok(text) = fs::read_to_string(path) else { return Vec::new() };
+    serde_json::from_str::<Vec<String>>(&text).unwrap_or_default()
+}
+
+fn save_open_windows(app: &AppHandle, ids: &[String]) {
+    let Some(path) = open_windows_path(app) else { return };
+    let text = serde_json::to_string(ids).unwrap_or_else(|_| "[]".to_string());
+    let _ = fs::write(path, text);
+}
+
+fn remember_open_window(app: &AppHandle, id: &str) {
+    let mut ids = load_open_windows(app);
+    if !ids.iter().any(|item| item == id) {
+        ids.push(id.to_string());
+        save_open_windows(app, &ids);
+    }
+}
+
+fn forget_open_window(app: &AppHandle, id: &str) {
+    let mut ids = load_open_windows(app);
+    ids.retain(|item| item != id);
+    save_open_windows(app, &ids);
+}
+
+fn show_main(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+fn open_tool_by_id(app: &AppHandle, id: &str) {
+    if id.is_empty() {
+        return;
+    }
+    let state = app.state::<Arc<AppState>>();
+    if let Err(error) = open_tool_window(app, state.inner(), id) {
+        eprintln!("打开工具失败：{error}");
+    }
+}
+
+fn handle_cli_args(app: &AppHandle, args: &[String]) {
+    show_main(app);
+    if let Some(index) = args.iter().position(|arg| arg == "--open-tool") {
+        if let Some(id) = args.get(index + 1) {
+            open_tool_by_id(app, id);
+        }
+    }
+}
+
+fn restore_open_windows(app: &AppHandle) {
+    for id in load_open_windows(app) {
+        open_tool_by_id(app, &id);
+    }
 }
 
 fn load_tools_file(path: &Path) -> Result<Vec<Tool>, String> {
@@ -213,7 +281,9 @@ fn open_tool_window(app: &AppHandle, state: &AppState, id: &str) -> Result<Value
     } else {
         return Err("工具地址无效".to_string());
     };
-    build_window(app, label, url, title)
+    let result = build_window(app, label, url, title)?;
+    remember_open_window(app, &tool.id);
+    Ok(result)
 }
 
 fn open_url_window(app: &AppHandle, state: &AppState, url: &str, title: &str) -> Result<Value, String> {
@@ -732,6 +802,55 @@ fn is_local_window(webview: &WebviewWindow) -> bool {
         || (cfg!(debug_assertions) && url.host_str() == Some("localhost"))
 }
 
+fn create_shortcut(state: &AppState, id: &str) -> Result<Value, String> {
+    let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+    let tool = get_tool(&tools, id).ok_or_else(|| "找不到这张工具卡片".to_string())?;
+    let exe = std::env::current_exe().map_err(|e| format!("无法定位小壳程序：{e}"))?;
+    let home = std::env::var("HOME").map_err(|_| "无法定位用户主目录".to_string())?;
+    let safe_name: String = tool
+        .name
+        .chars()
+        .map(|c| if c.is_whitespace() || c == '/' || c == '\\' { '_' } else { c })
+        .collect();
+    #[cfg(target_os = "linux")]
+    {
+        let desktop = PathBuf::from(&home).join("Desktop");
+        fs::create_dir_all(&desktop).map_err(|e| format!("创建桌面目录失败：{e}"))?;
+        let path = desktop.join(format!("小壳 - {safe_name}.desktop"));
+        let body = format!(
+            "[Desktop Entry]\nType=Application\nName=小壳 · {}\nComment={}\nExec=\"{}\" --open-tool \"{}\"\nTerminal=false\nCategories=Utility;\n",
+            tool.name,
+            tool.description.replace('\n', " "),
+            exe.display(),
+            tool.id
+        );
+        fs::write(&path, body).map_err(|e| format!("写入快捷方式失败：{e}"))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o755));
+        }
+        return Ok(json!({ "path": path.display().to_string(), "created": true }));
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let desktop = PathBuf::from(&home).join("Desktop");
+        fs::create_dir_all(&desktop).map_err(|e| format!("创建桌面目录失败：{e}"))?;
+        let path = desktop.join(format!("小壳 - {safe_name}.command"));
+        let body = format!("#!/bin/sh\nexec \"{}\" --open-tool \"{}\"\n", exe.display(), tool.id);
+        fs::write(&path, body).map_err(|e| format!("写入快捷方式失败：{e}"))?;
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o755))
+            .map_err(|e| format!("设置快捷方式权限失败：{e}"))?;
+        return Ok(json!({ "path": path.display().to_string(), "created": true }));
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        let _ = (exe, home, safe_name);
+        Err("当前平台暂不支持桌面快捷方式".to_string())
+    }
+}
+
 #[tauri::command]
 async fn tiny_call(
     app: AppHandle,
@@ -874,8 +993,11 @@ async fn tiny_call(
             }
             Ok(Value::Null)
         }
-        "createShortcut" => Err("macOS / Linux 暂不支持创建桌面快捷方式，请从启动器打开".to_string()),
-        "exportExe" => Err("单页 EXE 导出目前仅 Windows 版支持".to_string()),
+        "createShortcut" => {
+            let id = arg_string(&args, 0);
+            create_shortcut(&state, &id)
+        }
+        "exportExe" => Err("单页 EXE 导出目前仅 Windows 版支持；macOS / Linux 可建桌面快捷方式".to_string()),
         "checkUpdate" => {
             tauri::async_runtime::spawn_blocking(check_update)
                 .await
@@ -968,8 +1090,49 @@ async fn tiny_call(
     }
 }
 
+fn build_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let show = MenuItem::with_id(app, "show", "显示工作台", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "退出小壳", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&show, &quit])?;
+    let mut builder = TrayIconBuilder::new()
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "show" => show_main(app),
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                show_main(&tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    builder.build(app)?;
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            handle_cli_args(app, &args);
+        }))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state() == ShortcutState::Pressed {
+                        show_main(app);
+                    }
+                })
+                .build(),
+        )
         .setup(|app| {
             let data_dir = app
                 .path()
@@ -1000,11 +1163,32 @@ fn main() {
                 sync: Mutex::new(sync),
                 next_window: AtomicU64::new(1),
             }));
+
+            build_tray(app.handle())?;
+            if let Ok(shortcut) = Shortcut::from_str(SHOW_SHORTCUT) {
+                if let Err(error) = app.global_shortcut().register(shortcut) {
+                    eprintln!("注册全局热键失败：{error}");
+                }
+            }
+
+            let args: Vec<String> = std::env::args().collect();
+            let open_tool = args.iter().any(|arg| arg == "--open-tool");
+            if open_tool {
+                handle_cli_args(app.handle(), &args);
+            } else if !args.iter().any(|arg| arg == "--no-restore") {
+                restore_open_windows(app.handle());
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+            let label = window.label().to_string();
+            if label == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
                 window.app_handle().exit(0);
+            }
+            if let Some(id) = label.strip_prefix("tool-") {
+                if matches!(event, tauri::WindowEvent::Destroyed) {
+                    forget_open_window(window.app_handle(), id);
+                }
             }
         })
         .invoke_handler(tauri::generate_handler![tiny_call])

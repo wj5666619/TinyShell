@@ -110,17 +110,18 @@ Invoke-RestMethod 'https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest
 ## 各客户端接入顺序
 
 1. Windows：1.4.7 起并行请求所有清单源，1.4.8 起忽略低于当前版本的过期清单；优先读 `platforms.windows-x64`，并回退旧字段。
-2. Android：0.6.6 已接入 `platforms.android-arm64`，检查更新按 Pages → jsDelivr → raw 顺序回退；下载 APK 按 `downloadUrls` 的 jsDelivr → Pages → ghfast → GitHub 顺序回退，每个源校验大小与 SHA-256 后交给系统安装器。
-3. macOS / Linux：0.7.2 起桌面壳读取同一清单；Windows 便携版与 Linux AppImage 自动替换，macOS 打开 DMG，安装版不可写时回退下载页。
+2. Android：0.6.6 起接入 `platforms.android-arm64`，0.7.0 起清单指向 Pages 优先的 `TinyShell-0.7.0.apk`；下载仍按 `downloadUrls` 逐源回退，每个源校验大小与 SHA-256 后交给系统安装器。
+3. macOS / Linux：0.7.2 起桌面壳读取同一清单；0.7.3 补了单实例、托盘、全局热键与窗口恢复，但安装包仍由 CI 构建，清单暂保持 0.7.2，等 0.7.3 包上传后再切。
 4. iOS：只显示 App Store / TestFlight 提示，不做自更新。
 
 ## 验收
 
 - 旧版 Windows 0.5 对 `schema: 3` 清单仍能判断版本，读不到平台键时回退顶层。
-- Android 0.6.6、桌面 0.7.2 的资产 URL、SHA-256、大小与 `latest.json` 一致。
+- Android 0.7.0、桌面 0.7.2 的资产 URL、SHA-256、大小与 `latest.json` 一致。
 - 删掉 `platforms.windows-x64` 后，Windows 客户端仍按顶层字段工作。
 - 任一资产哈希不符时，自动更新拒绝安装。
 - 清单中不出现 Cookie、密码、本机路径或窗口状态。
+
 
 
 

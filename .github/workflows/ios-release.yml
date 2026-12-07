@@ -1,0 +1,155 @@
+name: iOS IPA
+
+# 只在手工触发时构建。需要以下仓库 Secrets（缺一个就会在对应步骤失败，
+# 不会生成“看起来可安装”的假 IPA）：
+#   IOS_CERT_P12_BASE64       Apple Distribution .p12 的 base64
+#   IOS_CERT_PASSWORD         .p12 密码
+#   IOS_PROFILE_BASE64        .mobileprovision 的 base64
+#   IOS_PROFILE_NAME          描述文件名称（与 Xcode 里一致）
+#   IOS_TEAM_ID               10 位 Apple Team ID
+#   APPLE_ID                  App Store Connect 登录邮箱
+#   APP_SPECIFIC_PASSWORD     App Store Connect App 专用密码
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布 tag，例如 v0.8.0-ios'
+        required: true
+        default: 'v0.8.0-ios'
+      upload_testflight:
+        description: '导出后上传 TestFlight'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+      IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+      IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+      IOS_PROFILE_NAME: ${{ secrets.IOS_PROFILE_NAME }}
+      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_APP_PASSWORD: ${{ secrets.APP_SPECIFIC_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查签名秘密
+        shell: bash
+        run: |
+          test -n "$IOS_CERT_P12_BASE64" || { echo "缺少 IOS_CERT_P12_BASE64"; exit 1; }
+          test -n "$IOS_PROFILE_BASE64" || { echo "缺少 IOS_PROFILE_BASE64"; exit 1; }
+          test -n "$IOS_TEAM_ID" || { echo "缺少 IOS_TEAM_ID"; exit 1; }
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 导入证书与描述文件
+        shell: bash
+        run: |
+          set -euo pipefail
+          CERT="$RUNNER_TEMP/tinyshell.p12"
+          PROFILE="$RUNNER_TEMP/tinyshell.mobileprovision"
+          echo "$IOS_CERT_P12_BASE64" | base64 -D > "$CERT"
+          echo "$IOS_PROFILE_BASE64" | base64 -D > "$PROFILE"
+
+          KEYCHAIN="$RUNNER_TEMP/tinyshell.keychain-db"
+          KEYCHAIN_PASSWORD="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$CERT" -k "$KEYCHAIN" -P "$IOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE" "$HOME/Library/MobileDevice/Provisioning Profiles/tinyshell.mobileprovision"
+          rm -f "$CERT" "$PROFILE"
+
+      - name: 生成 Xcode 工程
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Archive
+        working-directory: ios
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project TinyShell.xcodeproj \
+            -scheme TinyShell \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/TinyShell.xcarchive" \
+            DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$IOS_PROFILE_NAME" \
+            -allowProvisioningUpdates \
+            archive
+
+      - name: 导出 IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>${IOS_TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>stripSwiftSymbols</key><true/>
+            <key>uploadSymbols</key><true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.wj5666619.tinyshell</key><string>${IOS_PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/TinyShell.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/ipa" \
+            -allowProvisioningUpdates
+          ls -lh "$RUNNER_TEMP/ipa"
+          test -f "$RUNNER_TEMP/ipa/TinyShell.ipa"
+
+      - name: 上传 TestFlight
+        if: ${{ inputs.upload_testflight }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$APPLE_ID" && test -n "$APPLE_APP_PASSWORD" || { echo "缺少 APPLE_ID / APP_SPECIFIC_PASSWORD"; exit 1; }
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$RUNNER_TEMP/ipa/TinyShell.ipa" \
+            --username "$APPLE_ID" \
+            --password "$APPLE_APP_PASSWORD" \
+            --verbose
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinyshell-ios-ipa
+          path: ${{ runner.temp }}/ipa/TinyShell.ipa
+          if-no-files-found: error
+
+      - name: 发布 IPA 到 Release
+        if: ${{ inputs.tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          files: ${{ runner.temp }}/ipa/TinyShell.ipa
+          body: |
+            小壳 iOS ${{ inputs.tag }}。
+            未上传 TestFlight 时，也可以用 Apple Configurator / Xcode 安装到已登记设备。
