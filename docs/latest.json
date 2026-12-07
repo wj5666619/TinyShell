@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "1.5.1",
-  "updatedAt": "2026-12-07T13:54:33Z",
-  "notes": "Windows 1.5.1：修复 WebView 数据目录被占用时报 0x800700AA、启动空白的问题；命令面板、阅读模式与状态点保持不变。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.5.1.exe",
-  "sha256": "a11f25b919d054ba4a948e406877a7a09eb38c04c2eeca71924b5e87c614bd56",
-  "size": 1361920,
+  "version": "1.6.0",
+  "updatedAt": "2026-12-07T14:44:27Z",
+  "notes": "Windows 1.6.0：新增局域网快传、语音转文字、硬件监控、扫码识别、API 调试、Syncthing、朗读与本地 AI；旧工具库自动补齐到 14 张卡。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.6.0.exe",
+  "sha256": "b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd",
+  "size": 1669120,
   "platforms": {
     "android-arm64": {
       "version": "0.8.1",
@@ -42,17 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.5.1",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.5.1.exe",
+      "version": "1.6.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.6.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.5.1.exe",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.5.1.bin",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v1.5.1/TinyShell-1.5.1.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v1.5.1/TinyShell-1.5.1.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.6.0.exe",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.6.0.bin",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v1.6.0/TinyShell-1.6.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v1.6.0/TinyShell-1.6.0.exe"
       ],
-      "sha256": "a11f25b919d054ba4a948e406877a7a09eb38c04c2eeca71924b5e87c614bd56",
-      "size": 1361920,
-      "notes": "Windows 1.5.1：修复启动时 WebView 目录被占用导致的 0x800700AA；保留 Ctrl+K 命令面板、阅读模式和状态点。"
+      "sha256": "b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd",
+      "size": 1669120,
+      "notes": "Windows 1.6.0：8 个实验室功能与旧工具库自动补齐；保留命令面板、阅读模式与状态点。"
     }
   }
 }

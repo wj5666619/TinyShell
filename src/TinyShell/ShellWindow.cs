@@ -72,6 +72,7 @@ internal sealed class ShellWindow : Form
     private readonly string _toolsSavePath;
     private readonly bool _canResetTools;
     private readonly SyncService _sync;
+    private readonly LabService _lab;
     private readonly Panel _host;
     private readonly TabStrip _tabBar;
     private readonly List<Tab> _tabs = new();
@@ -114,6 +115,7 @@ internal sealed class ShellWindow : Form
             : _userToolsPath;
         _canResetTools = string.IsNullOrWhiteSpace(_options.ToolsPath);
         _sync = new SyncService(_dataDir);
+        _lab = new LabService(_dataDir, _webRoot);
 
         Text = config.DisplayTitle;
         AutoScaleMode = AutoScaleMode.None;
@@ -1055,6 +1057,118 @@ internal sealed class ShellWindow : Form
                     result = true;
                     break;
                 }
+                case "labInfo":
+                    result = _lab.GetStatus();
+                    break;
+                case "labPickFolder":
+                {
+                    using var dialog = new FolderBrowserDialog
+                    {
+                        Description = "选择要共享给手机的文件夹",
+                        ShowNewFolderButton = false
+                    };
+                    var initial = ArgString(args, 0);
+                    if (!string.IsNullOrWhiteSpace(initial) && Directory.Exists(initial))
+                        dialog.SelectedPath = initial!;
+                    result = dialog.ShowDialog(this) == DialogResult.OK ? dialog.SelectedPath : null;
+                    break;
+                }
+                case "labPickFile":
+                {
+                    using var dialog = new OpenFileDialog
+                    {
+                        Title = "选择音频或图片",
+                        Filter = ArgString(args, 0) ?? "音频|*.wav;*.mp3;*.m4a;*.ogg;*.flac|所有文件|*.*"
+                    };
+                    result = dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+                    break;
+                }
+                case "labLanStart":
+                {
+                    var folder = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(folder))
+                        throw new InvalidOperationException("先选择一个文件夹");
+                    var port = args?[1]?.ToObject<int>() ?? 8765;
+                    result = _lab.StartLan(folder!, port);
+                    break;
+                }
+                case "labLanStop":
+                    result = _lab.StopLan();
+                    break;
+                case "labWhisper":
+                {
+                    var file = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(file))
+                        throw new InvalidOperationException("先选择一个音频文件");
+                    result = await _lab.TranscribeAsync(file!);
+                    break;
+                }
+                case "labHardware":
+                    result = _lab.GetHardware();
+                    break;
+                case "labScan":
+                {
+                    var image = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(image))
+                        throw new InvalidOperationException("先选择一张图片");
+                    result = _lab.ScanBarcode(image!);
+                    break;
+                }
+                case "labHttp":
+                {
+                    var httpMethod = ArgString(args, 0) ?? "GET";
+                    var url = ArgString(args, 1);
+                    if (string.IsNullOrWhiteSpace(url))
+                        throw new InvalidOperationException("填写请求地址");
+                    Dictionary<string, string>? headers = null;
+                    if (args?[2] is JObject headerObject)
+                    {
+                        headers = new Dictionary<string, string>();
+                        foreach (var property in headerObject.Properties())
+                            headers[property.Name] = property.Value.ToString();
+                    }
+                    result = await _lab.HttpRequestAsync(httpMethod, url!, headers, ArgString(args, 3));
+                    break;
+                }
+                case "labSyncthingStatus":
+                    result = _lab.GetStatus()["syncthing"];
+                    break;
+                case "labSyncthingStart":
+                    result = _lab.StartSyncthing();
+                    break;
+                case "labSyncthingStop":
+                    result = _lab.StopSyncthing();
+                    break;
+                case "labVoices":
+                    result = _lab.GetVoices();
+                    break;
+                case "labSpeak":
+                {
+                    var text = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(text))
+                        throw new InvalidOperationException("输入要朗读的文字");
+                    result = _lab.Speak(text!,
+                        ArgString(args, 1),
+                        args?[2]?.ToObject<int>() ?? 0,
+                        args?[3]?.ToObject<int>() ?? 80);
+                    break;
+                }
+                case "labStopSpeak":
+                    result = _lab.StopSpeak();
+                    break;
+                case "labOllamaModels":
+                    result = await _lab.OllamaModelsAsync(ArgString(args, 0) ?? "http://127.0.0.1:11434");
+                    break;
+                case "labOllamaChat":
+                {
+                    var baseUrl = ArgString(args, 0) ?? "http://127.0.0.1:11434";
+                    var model = ArgString(args, 1) ?? "";
+                    var prompt = ArgString(args, 2);
+                    if (string.IsNullOrWhiteSpace(prompt))
+                        throw new InvalidOperationException("输入对话内容");
+                    result = await _lab.OllamaChatAsync(baseUrl, model, prompt!, ArgString(args, 3));
+                    break;
+                }
                 case "saveTool":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -1263,7 +1377,7 @@ internal sealed class ShellWindow : Form
             UseCookies = false
         };
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.5.1");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.6.0");
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml");
         return client;
     }
@@ -2300,6 +2414,7 @@ internal sealed class ShellWindow : Form
 
         _watcher?.Dispose();
         _reloadTimer?.Dispose();
+        _lab.Dispose();
 
         foreach (var tab in _tabs)
         {
@@ -2587,3 +2702,4 @@ internal sealed class ShellWindow : Form
         return SystemIcons.Application;
     }
 }
+

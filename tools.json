@@ -53,6 +53,78 @@
       "path": "tools/timer/index.html",
       "color": "#FF7A6B",
       "partition": "timer"
+    },
+    {
+      "id": "lab-lan",
+      "icon": "assets/tool-icons/lab-lan.png",
+      "name": "局域网快传",
+      "description": "把文件夹变成手机可访问的网页",
+      "path": "tools/lab/index.html",
+      "color": "#4F9BFF",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-whisper",
+      "icon": "assets/tool-icons/lab-whisper.png",
+      "name": "语音转文字",
+      "description": "本机 whisper.cpp 离线转写",
+      "path": "tools/lab/index.html",
+      "color": "#B07CFF",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-hardware",
+      "icon": "assets/tool-icons/lab-hardware.png",
+      "name": "硬件监控",
+      "description": "CPU、内存、显卡与磁盘",
+      "path": "tools/lab/index.html",
+      "color": "#3DBE8B",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-qr",
+      "icon": "assets/tool-icons/lab-qr.png",
+      "name": "扫码识别",
+      "description": "从图片读取二维码和条形码",
+      "path": "tools/lab/index.html",
+      "color": "#E8A33D",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-api",
+      "icon": "assets/tool-icons/lab-api.png",
+      "name": "API 调试",
+      "description": "发 HTTP 请求，不受 CORS 限制",
+      "path": "tools/lab/index.html",
+      "color": "#3FB6C8",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-syncthing",
+      "icon": "assets/tool-icons/lab-syncthing.png",
+      "name": "Syncthing",
+      "description": "点对点同步文件，不依赖云盘",
+      "path": "tools/lab/index.html",
+      "color": "#E46A6A",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-tts",
+      "icon": "assets/tool-icons/lab-tts.png",
+      "name": "朗读",
+      "description": "本机语音朗读长文",
+      "path": "tools/lab/index.html",
+      "color": "#C98A4B",
+      "partition": "lab"
+    },
+    {
+      "id": "lab-ollama",
+      "icon": "assets/tool-icons/lab-ollama.png",
+      "name": "本地 AI",
+      "description": "连接本机 Ollama 离线对话",
+      "path": "tools/lab/index.html",
+      "color": "#7C8AA5",
+      "partition": "lab"
     }
   ]
 }

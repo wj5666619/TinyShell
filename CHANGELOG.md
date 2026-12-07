@@ -1,5 +1,44 @@
 # 变更记录
 
+## [1.6.0] - 2026-12-07
+
+Windows 工具实验室：8 个本机能力共用 `app/tools/lab/index.html` 与宿主 `LabService`，旧工具库首次启动自动补齐到 14 张卡。
+
+### 新增
+
+- **局域网快传**：`TcpListener` 自建带 8 位 token 的轻量 HTTP 页，支持根页文件列表、`GET /download` 下载和 `PUT /upload` 上传；端口 8765 被占用时自动换空闲端口。
+- **语音转文字**：检测 `lab\whisper`、`lab`、`tools\whisper` 下的 `whisper-cli.exe` / `main.exe` 与 `ggml-*.bin`，调用 CLI 输出 txt；未安装时给中文安装提示。
+- **硬件监控**：WMI 读 CPU 名称与占用、内存、显卡、开机时长，`DriveInfo` 枚举固定磁盘。
+- **扫码识别**：`ZXing.Net 0.16.10` 解码 QR、Data Matrix、Code128/39、EAN/UPC；只支持选图片。
+- **API 调试**：宿主 `HttpClient` 代理，绕过 CORS，返回状态码、耗时、响应头和 2 MB 截断响应体。
+- **Syncthing**：检测常见安装路径，启动 `serve --gui-address=127.0.0.1:8384 --no-browser`，可停止并打开 Web UI。
+- **朗读**：`System.Speech` SAPI，列声音、语速 -10..10、音量 0..100、停止。
+- **本地 AI**：Ollama `/api/tags` 模型列表与 `/api/chat` 非流式对话；未安装时给安装入口。
+- 新增 8 张 256×256 卡片图标；`ToolCatalog.AppendEmbeddedTools` 在升级时一次性补齐旧库，写完 `lab-tools-1.6` 标记后不再重复追加。
+- 版本号、UA、首页页脚、官网与 `latest.json` 更新为 1.6.0。
+
+### 验证
+
+- `dotnet build src/TinyShell/TinyShell.csproj -c Release --no-restore`：0 警告 0 错误。
+- 发布 exe 1,669,120 B，SHA-256 `b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd`；zip 1,411,332 B，SHA-256 `6a6d98c9abdf2cd6cfc19eafaaac76da2defb2b12541bf036933902ac2abfdc6`。
+- 宿主冒烟：局域网 GET 根页 10,516 B、PUT 上传 `smoke.txt` 成功、GET 下载返回 `hello tinyshell`；停止后 `running=false`。
+- 硬件：i5-14600KF、RTX 5060 Ti、内存 51%、开机约 5 小时、C/D 盘容量正常。
+- 扫码：ZXing 生成指向 Pages 的 QR，再解码得到 `https://wj5666619.github.io/TinyShell/`，`format=QR_CODE`。
+- 朗读：列出 Microsoft Huihui Desktop / Zira Desktop，`Speak` 返回 `speaking=true`，`StopSpeak` 返回 `false`。
+- API 代理：`GET https://example.com/` 返回 200，响应体 577 B。
+- Ollama 未启动时返回 `HttpRequestException`，页面显示安装入口，不崩溃。
+- 首页截图 14 张卡（4 在线 / 10 本地），页脚 `v1.6.0`；朗读页、本地 AI 页截图正常。
+- 旧 6 卡工具库启动后自动变为 14 张；备份在 `tools.json.bak-1.6`。
+
+### 已知边界
+
+- 8 项只在 Windows 宿主实现；Android / iOS / Tauri 没有 `lab*` 桥接。
+- 局域网是 dufs / LocalSend 思路的自有实现，未做 LocalSend 协议互通。
+- 扫码只支持图片，不支持摄像头实时扫描。
+- Whisper / Syncthing / Ollama 不自动下载，需用户把程序或模型放到约定目录或自行安装。
+- TTS 当前只走 SAPI，页面文案中的 Piper 尚未接入。
+- 未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+
 ## [1.5.1] - 2026-12-07
 
 修复启动时 WebView2 数据目录被旧子进程占用，导致 `0x800700AA` 和空白窗口的问题。

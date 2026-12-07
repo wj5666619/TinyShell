@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：Windows 1.5.1 已发布（命令面板、阅读模式、在线工具状态点；修复 WebView 目录占用的 0x800700AA）；Android 0.8.1 已对齐三项能力并发布 APK；macOS/Linux 0.7.4、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
+> 状态：Windows 1.6.0 已构建（新增 8 个实验室功能：局域网快传、语音转文字、硬件监控、扫码识别、API 调试、Syncthing、朗读、本地 AI）；Android 0.8.1 已对齐命令面板、阅读模式与状态点；macOS/Linux 0.7.4、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
 
 ## 先说结论
 
@@ -27,6 +27,9 @@
 | 1.3.0 | Windows | 已发布：`TinyShell.exe pack` 命令行单页 EXE |
 | 1.4.0 | Windows | 已发布：本地 HTML 目录整包离线单页 EXE |
 | 1.4.1 | Windows | 已发布：修复本地页面卡片右键不显示导出 |
+| 1.5.0 | Windows | 已发布：命令面板、阅读模式、在线工具状态点 |
+| 1.5.1 | Windows | 已发布：修复 WebView 目录占用导致的 `0x800700AA` |
+| 1.6.0 | Windows | 本次：8 个实验室功能 + 旧工具库自动补齐到 14 张卡 |
 
 不推荐一上来把 Windows 壳重写成 Tauri 2 全平台。那会同时改动窗口、标签、WebView、托盘、更新器和安装包，回归面太大。更稳的做法是：**保留 Windows 壳，新增移动端和 macOS/Linux 壳，共用一套 `tools.json` / `sync.json` 协议**。
 
@@ -41,6 +44,7 @@
 | 导出单页 EXE | 0.5 | 不支持 | 不支持 | 不支持 |
 | 自动更新 | 1.0：下载校验后替换并重启 | APK 下载/校验/安装 | Windows 便携版/Linux AppImage 下载校验替换；macOS 打开 DMG | App Store |
 | 桌面快捷方式 | 已有 | 无 | 可做 | 无 |
+| 实验室 8 项 | 1.6.0 已有 | 未接入 | 未接入 | 未接入 |
 
 移动端不能承诺“和桌面共用登录态”。Cookie、证书、WebView 实现都不同，能同步的是**工具定义和设置**，不是登录会话。
 
@@ -258,6 +262,7 @@
 3. EXE 形态：先在线外壳，还是在线 + 离线整包一起做。
 
 默认建议：**0.5 先做 WebDAV 同步 + 在线单页 EXE；0.6 做 Android；macOS/Linux/iOS 后置。**
+
 
 
 

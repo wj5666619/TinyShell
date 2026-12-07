@@ -11,8 +11,8 @@
     <RootNamespace>TinyShell</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.5.1</Version>
-    <FileVersion>1.5.1.0</FileVersion>
+    <Version>1.6.0</Version>
+    <FileVersion>1.6.0.0</FileVersion>
     <Product>小壳工作台 TinyShell</Product>
     <Description>把网页工具收进一个 Windows 窗口</Description>
     <Copyright>MIT License</Copyright>
@@ -26,20 +26,20 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
     <PackageReference Include="Fody" Version="6.9.3" PrivateAssets="all" />
     <PackageReference Include="Costura.Fody" Version="6.2.0" PrivateAssets="all" />
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.Net.Http" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Speech" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Security" />
     <Reference Include="Microsoft.CSharp" />
     <EmbeddedResource Include="bridge.js" LogicalName="TinyShell.bridge.js" />
-    <EmbeddedResource Include="..\..\tools.json" LogicalName="TinyShell.tools.json"
-                     Condition="Exists('..\..\tools.json')" />
-    <EmbeddedResource Include="native\WebView2Loader.dll"
-                     LogicalName="TinyShell.native.WebView2Loader.dll"
-                     Condition="Exists('native\WebView2Loader.dll')" />
+    <EmbeddedResource Include="..\..\tools.json" LogicalName="TinyShell.tools.json" Condition="Exists('..\..\tools.json')" />
+    <EmbeddedResource Include="native\WebView2Loader.dll" LogicalName="TinyShell.native.WebView2Loader.dll" Condition="Exists('native\WebView2Loader.dll')" />
   </ItemGroup>
 
   <ItemGroup Condition="Exists('webapp.zip')">
@@ -47,5 +47,6 @@
   </ItemGroup>
 
 </Project>
+
 
 

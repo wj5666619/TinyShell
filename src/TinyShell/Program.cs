@@ -158,6 +158,8 @@ internal static class Program
             }
         }
 
+        EnsureLabCards(catalog, options, userToolsPath, appId);
+
         try
         {
             using var window = new ShellWindow(config, webRoot, options, single, catalog);
@@ -208,6 +210,31 @@ internal static class Program
 
             ShowError("单页程序启动失败：\n" + ex.Message + "\n\n日志：" + Log.FilePath);
             return 1;
+        }
+    }
+
+    private static void EnsureLabCards(ToolCatalog catalog, LaunchOptions options,
+        string userToolsPath, string appId)
+    {
+        if (!string.IsNullOrWhiteSpace(options.ToolsPath)) return;
+        if (!File.Exists(userToolsPath)) return;
+        if (catalog.SourcePath != userToolsPath) return;
+
+        var marker = Path.Combine(ShellPaths.AppData(appId), "lab-tools-1.6");
+        if (File.Exists(marker)) return;
+
+        try
+        {
+            catalog.AppendEmbeddedTools(new[]
+            {
+                "lab-lan", "lab-whisper", "lab-hardware", "lab-qr",
+                "lab-api", "lab-syncthing", "lab-tts", "lab-ollama"
+            }, userToolsPath);
+            File.WriteAllText(marker, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("ensure lab cards failed: " + ex.Message);
         }
     }
 

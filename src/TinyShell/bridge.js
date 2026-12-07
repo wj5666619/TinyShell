@@ -87,6 +87,24 @@
     toggleReader: function () { return call('toggleReader'); },
     /** 回到首页并打开命令面板 */
     commandPalette: function () { return call('commandPalette'); },
+    /** 1.6 实验室：状态、局域网、转写、硬件、HTTP、Syncthing、TTS、Ollama */
+    labInfo: function () { return call('labInfo'); },
+    labPickFolder: function (initial) { return call('labPickFolder', [initial || '']); },
+    labPickFile: function (filter) { return call('labPickFile', [filter || '']); },
+    labLanStart: function (folder, port) { return call('labLanStart', [folder, port || 0]); },
+    labLanStop: function () { return call('labLanStop'); },
+    labWhisper: function (path) { return call('labWhisper', [path]); },
+    labHardware: function () { return call('labHardware'); },
+    labScan: function (path) { return call('labScan', [path]); },
+    labHttp: function (method, url, headers, body) { return call('labHttp', [method, url, headers || {}, body || '']); },
+    labSyncthingStatus: function () { return call('labSyncthingStatus'); },
+    labSyncthingStart: function () { return call('labSyncthingStart'); },
+    labSyncthingStop: function () { return call('labSyncthingStop'); },
+    labVoices: function () { return call('labVoices'); },
+    labSpeak: function (text, voice, rate, volume) { return call('labSpeak', [text, voice || '', rate || 0, volume || 80]); },
+    labStopSpeak: function () { return call('labStopSpeak'); },
+    labOllamaModels: function (baseUrl) { return call('labOllamaModels', [baseUrl || '']); },
+    labOllamaChat: function (baseUrl, model, prompt, system) { return call('labOllamaChat', [baseUrl || '', model || '', prompt, system || '']); },
     /** 重新加载当前标签 */
     reload: function () { return call('reload'); },
     /** 退出整个应用（托盘里也会消失） */

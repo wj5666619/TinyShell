@@ -1,20 +1,20 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.5.1 把网页工具收进一个 1.30 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.79 MB 的 Android 0.8.1 应用，支持 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.6.0 把网页工具收进一个 1.66 MB 的窗口，14 张内置卡片覆盖在线工具、本地页面与 8 个实验室功能；手机上是 2.79 MB 的 Android 0.8.1 应用，支持 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.5.1](https://github.com/wj5666619/TinyShell/releases/tag/v1.5.1) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.6.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.6.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.5.1 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式与在线工具状态点；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.6.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式、在线工具状态点与 8 个实验室功能；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
-打包出来是 **1.30 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **1.66 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md) 与 [Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md) 与 [Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.30 MB) + tools.json + app.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.66 MB) + tools.json + app.json
 ```
 
 ## 界面
@@ -33,13 +33,34 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.30 MB)
 - **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
 - **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、退出恢复标签、深色标题栏。
 
+## 1.6 实验室（Windows）
+
+8 个功能共用 `app/tools/lab/index.html`，每张卡片打开自己的分区；能在本机完成的走宿主 C# API，必须依赖外部程序的只做检测、启动和调用，不把大模型或二进制塞进 exe。
+
+1. **局域网快传**：选一个文件夹，宿主用 `TcpListener` 起一个带 8 位 token 的轻量 HTTP 页；同一 Wi-Fi 下手机浏览器打开地址即可浏览、下载和 `PUT` 上传。端口 8765 被占用时自动换空闲端口。属于 dufs / LocalSend 思路的自有实现，暂未做 LocalSend 协议互通。
+2. **语音转文字**：检测 `whisper.cpp` 的 `whisper-cli.exe` / `main.exe` 与 `ggml-*.bin` 模型，调用 CLI 输出 txt；未安装时页面给安装路径提示，不自动下载。
+3. **硬件监控**：WMI 读 CPU 名称与占用、内存、显卡、开机时长，`DriveInfo` 枚举固定磁盘；已在本机实测 i5-14600KF / RTX 5060 Ti / C、D 盘。
+4. **扫码识别**：`ZXing.Net` 解码图片中的 QR、Data Matrix、Code128/39、EAN/UPC；只支持选图片，不含摄像头实时扫描。
+5. **API 调试**：宿主 `HttpClient` 代理请求，绕过网页 CORS；支持方法、URL、请求头、请求体和状态码 / 耗时 / 响应头 / 响应体，2 MB 截断。
+6. **Syncthing**：检测 `lab\syncthing\syncthing.exe`、数据目录、Program Files 与 LocalAppData，启动 `serve --gui-address=127.0.0.1:8384 --no-browser`，可停止并打开 Web UI。
+7. **朗读**：Windows SAPI，列出本机声音，支持声音、语速 -10..10、音量 0..100 与停止；Piper 只作为可选替换方向，当前代码走 SAPI。
+8. **本地 AI**：连接本机 Ollama，读 `/api/tags` 模型列表、调 `/api/chat` 非流式对话；未安装或未启动时给安装入口，不自动拉模型。
+
+首次从 1.5.x 升级时，启动会一次性把 8 张卡片补进旧工具库；补完后写标记，之后手动删除不会每次启动又出现。
+
+![1.6.0 首页：14 张卡片](docs/windows-1.6.0.png)
+
+![1.6.0 朗读页](docs/windows-1.6.0-tts.png)
+
+![1.6.0 本地 AI 页](docs/windows-1.6.0-ai.png)
+
 ![内置工具图标](docs/tool-icons.png)
 
 ![本地页面：便签](docs/tool-notes.png)
 
 ## 快速开始
 
-**直接用**：双击 `TinyShell.exe`。首次启动用内置的 6 张卡片；需要加自己的工具时，点顶栏「添加工具」即可，不必先准备 `tools.json`。
+**直接用**：双击 `TinyShell.exe`。首次启动用内置的 14 张卡片；需要加自己的工具时，点顶栏「添加工具」即可，不必先准备 `tools.json`。
 
 **从源码构建**：
 
@@ -262,8 +283,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.5.1",
-  "url": "https://example.com/tinyshell/TinyShell-1.5.1.exe",
+  "version": "1.6.0",
+  "url": "https://example.com/tinyshell/TinyShell-1.6.0.exe",
   "sha256": "64 位小写十六进制",
   "size": 1359360,
   "notes": "本次更新说明"
@@ -275,14 +296,14 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "platforms": {
     "windows-x64": {
-      "version": "1.5.1",
-      "url": "https://example.com/tinyshell/TinyShell-1.5.1.exe",
+      "version": "1.6.0",
+      "url": "https://example.com/tinyshell/TinyShell-1.6.0.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-1.5.1.bin",
-        "https://example.org/tinyshell/TinyShell-1.5.1.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-1.6.0.bin",
+        "https://example.org/tinyshell/TinyShell-1.6.0.exe"
       ],
       "sha256": "64 位小写十六进制",
       "size": 1359360
@@ -411,7 +432,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.4：桌面命令面板、阅读模式与在线工具状态点
 - [ ] 0.7.4：macOS / Linux 安装包构建与真机验证
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0：Windows 稳定版 1.5.1 + 多平台统一更新清单
+- [x] 1.0：Windows 稳定版 1.6.0 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签
 - [x] 1.2：卡片拖动排序与置顶
 - [x] 1.3：`TinyShell.exe pack` 命令行单页 EXE
@@ -473,6 +494,8 @@ build.ps1               打包脚本
 ## 许可
 
 [MIT](LICENSE)
+
+
 
 
 
