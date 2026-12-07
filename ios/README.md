@@ -7,7 +7,7 @@ SwiftUI + WKWebView 的 iOS 客户端。它复用 `tools.json` 与 WebDAV 同步
 - 源码、XcodeGen 工程描述、GitHub Actions 模拟器构建已落地。
 - 6 张内置工具图标已打进 `WebApp/assets/tool-icons/`；`v0.8.0-ios` 模拟器资产已更新为带图标的新构建，校验见 [`docs/ios-0.8.0-verification.md`](../docs/ios-0.8.0-verification.md)。
 - CI 会构建 `TinyShell.app`、在 iPhone 模拟器安装并启动，输出截图。
-- 未申请 Apple Developer 签名，因此还没有 `.ipa`、TestFlight 或 App Store 包。
+- 未申请 Apple Developer 签名，因此还没有 `.ipa`、TestFlight 或 App Store 包；`.github/workflows/ios-release.yml` 已写好，补齐证书与描述文件后可出 IPA 并上传 TestFlight。
 - 真机安装必须用你自己的 Apple Developer Team 重新签名。
 
 ## 本地构建
@@ -39,7 +39,7 @@ xcodebuild \
 1. 在 Xcode 的 Signing & Capabilities 里选择自己的 Team，Bundle ID 改成自己拥有的 `com.<你的域名>.tinyshell`。
 2. 在 App Store Connect 建应用，填写隐私说明和审核备注；备注可直接用 [`docs/ios-review.md`](../docs/ios-review.md)。
 3. Archive 后上传 App Store Connect，先走 TestFlight。
-4. 如果使用 GitHub Actions 出 `.ipa`，需要在仓库 Secrets 里配置证书、描述文件和 Team ID；当前仓库没有这些秘密，CI 只出未签名模拟器包。
+4. 如果使用 GitHub Actions 出 `.ipa`，按 [`docs/signing.md`](../docs/signing.md) 配置 `IOS_CERT_P12_BASE64`、`IOS_CERT_PASSWORD`、`IOS_PROFILE_BASE64`、`IOS_PROFILE_NAME`、`IOS_TEAM_ID`，以及可选的 `APPLE_ID`、`APP_SPECIFIC_PASSWORD`；当前仓库没有这些秘密，CI 只出未签名模拟器包。
 
 ## 功能与边界
 
@@ -66,3 +66,4 @@ ios/
     ├── tools.json              # 首次启动种子
     └── PrivacyInfo.xcprivacy
 ```
+

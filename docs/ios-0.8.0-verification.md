@@ -34,3 +34,8 @@ Release：[`v0.8.0-ios`](https://github.com/wj5666619/TinyShell/releases/tag/v0.
 ## 范围说明
 
 这是 **iOS Simulator 构建**，不是 `.ipa`，不能直接安装到真机；没有 Apple 开发者签名，也没有经过 App Store 分发校验。真机图标与 WKWebView 行为仍需在有签名证书的环境复核。
+
+
+## 真机 IPA / TestFlight
+
+仓库已增加 .github/workflows/ios-release.yml，按 [signing.md](signing.md) 配置证书、描述文件和 Team ID 后，可手工触发 xcodebuild archive、导出 TinyShell.ipa 并可选上传 TestFlight。当前仓库没有这些 Secrets，所以仍然没有可安装的 .ipa。
