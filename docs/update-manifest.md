@@ -14,6 +14,10 @@
     "windows-x64": {
       "version": "1.0.0",
       "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.0.0/TinyShell-1.0.0-windows-setup.exe",
+      "downloadUrls": [
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.bin",
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.exe"
+      ],
       "sha256": "…64 位小写十六进制…",
       "size": 3167461,
       "notes": "Windows 安装版"
@@ -54,6 +58,16 @@
 - 每个平台必须有自己的 `sha256` 和 `size`。只提示、不校验的条目不能用于自动更新。
 - 清单本身不签名。信任来自 HTTPS、GitHub Release 和每个资产独立的 SHA-256；这写进 [`SECURITY.md`](../SECURITY.md)。
 - 版本号按平台各自比较，不假设所有平台同时发布。1.0 发布时可以让所有平台同版本，也可以像 0.5/0.6.2/0.7 一样各自独立。
+
+## 下载地址回退
+
+可选的 `downloadUrls` 是该平台更新包的候选地址，按数组顺序尝试：
+
+- 缺省时只使用 `url`，旧清单仍能升级。
+- Windows 1.4.6 与 Android 0.6.6 起支持逐源下载；某个源失败后删除该源的 `.part`，再试下一个。
+- 每个源下载完都校验 `size` 与 `sha256`，不通过不会覆盖旧版本；全部失败才弹窗并列出每项原因。
+- 地址必须是 `https`；本机调试允许 `http://127.0.0.1` 与 `http://localhost`。
+- jsDelivr 会拒绝 `.exe` 扩展名，Windows 的 jsDelivr 副本以 `.bin` 托管，内容不变；客户端按版本号命名落盘文件，不依赖 URL 后缀。
 
 ## 生成
 
