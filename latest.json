@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "1.4.5",
-  "updatedAt": "2026-12-06T03:55:00Z",
-  "notes": "Windows 1.4.5：检查更新支持 Pages / jsDelivr / raw 多源回退；Android 0.6.6 增加更新包下载多源回退。",
-  "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.5/TinyShell-1.4.5.exe",
-  "sha256": "c6c47adb9ab0b2e684d5d399fec58cc804df092f4c036dd2646f6b29c0418309",
-  "size": 1290752,
+  "version": "1.4.6",
+  "updatedAt": "2026-12-07T10:00:00Z",
+  "notes": "Windows 1.4.6：更新包下载按 jsDelivr / Pages / ghfast / GitHub 顺序回退，全部失败时逐项列出地址与原因。",
+  "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.6.bin",
+  "sha256": "a538274c98611639d3ad6c4733476ce06b3fbf3e45c6b5020970b80e4e5a1793",
+  "size": 1292800,
   "platforms": {
     "android-arm64": {
       "version": "0.6.6",
@@ -42,11 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.5",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v1.4.5/TinyShell-1.4.5.exe",
-      "sha256": "c6c47adb9ab0b2e684d5d399fec58cc804df092f4c036dd2646f6b29c0418309",
-      "size": 1290752,
-      "notes": "Windows 1.4.5：新增 updateUrls，主源失败自动切换备用镜像，并逐项显示失败原因；其余功能不变。"
+      "version": "1.4.6",
+      "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.6.bin",
+      "downloadUrls": [
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.6.bin",
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.6.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v1.4.6/TinyShell-1.4.6.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v1.4.6/TinyShell-1.4.6.exe"
+      ],
+      "sha256": "a538274c98611639d3ad6c4733476ce06b3fbf3e45c6b5020970b80e4e5a1793",
+      "size": 1292800,
+      "notes": "Windows 1.4.6：更新包按 jsDelivr / Pages / ghfast / GitHub 顺序回退，每个源单独写半成品，校验大小与 SHA-256；全部失败逐项显示主机/路径与原因。"
     }
   }
 }
