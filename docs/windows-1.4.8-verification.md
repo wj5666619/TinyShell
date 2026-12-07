@@ -39,6 +39,34 @@
 
 1.4.7 发布后，`jsDelivr @main/latest.json` 仍返回 1.4.5，多次 purge 后依旧；`raw.githubusercontent.com` 与 Pages 已返回 1.4.7。1.4.8 的过滤逻辑就是针对这种情况。
 
+2026-12-07 18:58 再次核对线上三源：
+
+- `raw.githubusercontent.com/.../main/latest.json`：1.4.8
+- `wj5666619.github.io/TinyShell/latest.json`：1.4.8
+- `cdn.jsdelivr.net/...@main/latest.json`：仍为 1.4.5
+
+## 实测：1.4.7 客户端升级到 1.4.8
+
+测试目录 `%TEMP%\tinyshell-147-upgrade`，应用名「小壳升级测试」，升级前为 1.4.7。
+
+- 18:57:47 点「检查更新」。
+- 18:57:49 日志 `update check source ok: https://raw.githubusercontent.com/.../latest.json`，采用 raw 的 1.4.8。
+- 18:57:55 下载 `TinyShell-1.4.8.exe`，1,302,016 B，`sha256 ok`。
+- 弹窗显示「新版本 v1.4.8 已下载并通过 SHA-256 校验」，选择「是」重启。
+- 18:58:07 新进程 `TinyShell 1.4.8`，页脚 `v1.4.8`。
+- 安装后 exe 1,302,016 B / `cd91...6fe2` / FileVersion `1.4.8.0`；原 1.4.7 保存为 `TinyShell.exe.bak`，1,301,504 B。
+- 1.4.7 客户端这次没有采用 jsDelivr 的 1.4.5，说明并行竞速落在了 raw 的正常清单上；这是竞速结果，不是 1.4.7 有过滤能力。
+
+## 实测：1.4.8 忽略线上过期 jsDelivr
+
+升级后同一应用再次点「检查更新」：
+
+- 18:58:31 日志 `update check source stale: https://cdn.jsdelivr.net/.../latest.json: 1.4.5 < 1.4.8`。
+- 随后 `update check source ok: https://raw.githubusercontent.com/.../latest.json`。
+- 界面显示「当前已是最新版本 v1.4.8」。
+
+两次检查都在 1.4.8 下稳定忽略 jsDelivr 的 1.4.5，并落到 raw 的 1.4.8。
+
 ## 已知限制
 
 - jsDelivr 分支缓存未刷新时，下载地址仍可能指向旧文件；1.4.8 只保证检查阶段不会被旧版本截断。
