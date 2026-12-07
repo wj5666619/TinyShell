@@ -1,5 +1,32 @@
 # 变更记录
 
+## [0.8.1] - 2026-12-07
+
+Android 对齐 Windows 1.5.0 的命令面板、阅读模式与在线工具状态点。
+
+### 新增
+
+- 首页「⌕」命令面板：4 个动作（添加工具、检查更新、配置同步、刷新工具状态）加全部工具卡片；输入实时过滤，点按执行。
+- `ToolStatusChecker`：HEAD 优先，403/405/501 回退 GET，10 秒超时，4 线程并发；401/403 记 `auth`，2xx/3xx 记 `ok`，其余 `down`。
+- 卡片右侧 8dp 状态点，灰/绿/黄/红四态；长按显示 HTTP 码与耗时；本地页面不显示。
+- 工具页 `Aa` 阅读按钮：在线页注入 Mozilla Readability 与 `reader.js`，进入深色阅读视图；再次点按 `reload()` 恢复。
+- 随 APK 打包 `assets/readability.js`、`assets/reader.js`、Apache-2.0 许可证与 NOTICE。
+
+### 修复
+
+- 命令面板第一版用 `selectableItemBackground` 作为动态行背景，`Context.getDrawable` 抛异常导致进程崩溃；改为透明行 + 深色 `GradientDrawable` 对话框背景。
+
+### 验证
+
+- APK 2,787,760 B，SHA-256 `6fb96ccde8b49ec993c7a7484a7aaa21a86b8545842722751fde2d908f5b289a`，`versionCode=801`、`versionName=0.8.1`。
+- 首页 4 个在线工具状态点全绿；命令面板搜索 `tiny` 只剩 TinyPNG；TinyPNG 页 `Aa` 进入阅读视图，再点恢复上传界面。
+- 记录见 `docs/android-0.8.1-verification.md`。
+
+### 已知边界
+
+- 只在 API 35 模拟器验证，未上实体手机；状态点提示与阅读模式未做断网/403 真机回归。
+- 命令面板只有点按入口，没有 Android 快捷键。
+
 ## [1.5.0] - 2026-12-07
 
 Windows 工作台加入命令面板、阅读模式和在线工具状态点。
@@ -25,7 +52,7 @@ Windows 工作台加入命令面板、阅读模式和在线工具状态点。
 ### 已知边界
 
 - 阅读模式只有快捷键入口，没有工具栏按钮或右键菜单。
-- Android 0.8.1 尚未补齐 `checkTools` / `toggleReader` 原生桥；Tauri 0.7.4 已完成源码对齐，但安装包未构建。
+- Android 0.8.1 已补齐命令面板、状态点和阅读模式；Tauri 0.7.4 已完成源码对齐，但安装包未构建。
 - 本版未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
 
 ## [0.7.4] - 2026-12-07

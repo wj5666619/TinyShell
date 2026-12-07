@@ -8,17 +8,17 @@
   "size": 1359360,
   "platforms": {
     "android-arm64": {
-      "version": "0.7.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.7.0.apk",
+      "version": "0.8.1",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.8.1.apk",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.7.0.apk",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.7.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-android/TinyShell-0.7.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-android/TinyShell-0.7.0.apk"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.8.1.apk",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.8.1.apk",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v0.8.1-android/TinyShell-0.8.1.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v0.8.1-android/TinyShell-0.8.1.apk"
       ],
-      "sha256": "11db4b48012169321cae017a7803682dd928d12a069433ced504fbaa7daae1f5",
-      "size": 2739292,
-      "notes": "Android 0.7.0：首页与工具页都支持多标签，最多同时开 3 个工具，每个工具独立进程与 WebView 数据目录；第 4 个按最久未用替换并提示；重启恢复标签，返回首页不丢会话。"
+      "sha256": "6fb96ccde8b49ec993c7a7484a7aaa21a86b8545842722751fde2d908f5b289a",
+      "size": 2787760,
+      "notes": "Android 0.8.1：新增命令面板（搜索工具与添加/检查更新/同步/刷新状态）、在线工具状态点、在线页面阅读模式，保留三工具标签、独立进程与标签恢复。"
     },
     "macos-x64": {
       "version": "0.7.2",

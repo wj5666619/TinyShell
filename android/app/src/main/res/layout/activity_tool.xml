@@ -49,6 +49,18 @@
             android:textSize="20sp" />
 
         <TextView
+            android:id="@+id/btnReader"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="阅读模式"
+            android:gravity="center"
+            android:text="Aa"
+            android:textColor="@color/ts_muted"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/btnExternal"
             android:layout_width="44dp"
             android:layout_height="44dp"
