@@ -4,8 +4,11 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -73,6 +76,8 @@ internal sealed class ShellWindow : Form
     private readonly TabStrip _tabBar;
     private readonly List<Tab> _tabs = new();
     private readonly Dictionary<string, Image?> _iconCache = new();
+    private static readonly HttpClient HealthClient = CreateHealthClient();
+    private string? _readabilityScript;
 
     private ToolCatalog _catalog;
     private Tab? _active;
@@ -950,6 +955,33 @@ internal sealed class ShellWindow : Form
                 case "listTools":
                     result = _catalog.ToClientArray(IconDataUri);
                     break;
+                case "checkTools":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页检查工具状态");
+                    var ids = args?[0]?.ToObject<string[]>() ?? Array.Empty<string>();
+                    var wanted = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+                    var targets = _catalog.Tools
+                        .Where(t => t.IsOnline && (wanted.Count == 0 || wanted.Contains(t.Id)))
+                        .ToList();
+                    result = await CheckToolStatusesAsync(targets);
+                    break;
+                }
+                case "toggleReader":
+                    result = await ToggleReaderAsync(tab);
+                    break;
+                case "commandPalette":
+                {
+                    ShowHome();
+                    var home = _tabs.FirstOrDefault(t => t.Kind == TabKind.Home);
+                    if (home?.View?.CoreWebView2 != null)
+                    {
+                        await home.View.CoreWebView2.ExecuteScriptAsync(
+                            "window.tinyPalette && window.tinyPalette.open();");
+                    }
+                    result = true;
+                    break;
+                }
                 case "saveTool":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -1146,6 +1178,234 @@ internal sealed class ShellWindow : Form
         args != null && args.Count > index && args[index].Type == JTokenType.String
             ? args[index].ToString()
             : null;
+
+    // ───────────────────────── 工具状态点 ─────────────────────────
+
+    private static HttpClient CreateHealthClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            AllowAutoRedirect = true,
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+            UseCookies = false
+        };
+        var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.5.0");
+        client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml");
+        return client;
+    }
+
+    private async Task<List<Dictionary<string, object?>>> CheckToolStatusesAsync(
+        IReadOnlyList<ToolDefinition> tools)
+    {
+        var gate = new SemaphoreSlim(4);
+        var tasks = tools.Select(async tool =>
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                return await ProbeToolAsync(tool).ConfigureAwait(false);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }).ToArray();
+
+        var rows = await Task.WhenAll(tasks).ConfigureAwait(false);
+        gate.Dispose();
+        return rows.ToList();
+    }
+
+    private static async Task<Dictionary<string, object?>> ProbeToolAsync(ToolDefinition tool)
+    {
+        var started = Stopwatch.StartNew();
+        var url = tool.Url!;
+        try
+        {
+            var response = await ProbeOnceAsync(url, HttpMethod.Head).ConfigureAwait(false);
+            if (response.StatusCode == HttpStatusCode.MethodNotAllowed
+                || response.StatusCode == HttpStatusCode.NotImplemented
+                || response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                response.Dispose();
+                response = await ProbeOnceAsync(url, HttpMethod.Get).ConfigureAwait(false);
+            }
+
+            using (response)
+            {
+                var code = (int)response.StatusCode;
+                var state = code >= 200 && code < 400
+                    ? "ok"
+                    : (code == 401 || code == 403 ? "auth" : "down");
+                return new Dictionary<string, object?>
+                {
+                    ["id"] = tool.Id,
+                    ["status"] = state,
+                    ["code"] = code,
+                    ["ms"] = (int)started.ElapsedMilliseconds,
+                    ["error"] = state == "down" ? (response.ReasonPhrase ?? "") : ""
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            return new Dictionary<string, object?>
+            {
+                ["id"] = tool.Id,
+                ["status"] = "down",
+                ["code"] = 0,
+                ["ms"] = (int)started.ElapsedMilliseconds,
+                ["error"] = TrimError(ex.InnerException?.Message ?? ex.Message)
+            };
+        }
+    }
+
+    private static async Task<HttpResponseMessage> ProbeOnceAsync(string url, HttpMethod method)
+    {
+        using var request = new HttpRequestMessage(method, url);
+        return await HealthClient
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead)
+            .ConfigureAwait(false);
+    }
+
+    private static string TrimError(string message)
+    {
+        var text = message.Trim();
+        return text.Length <= 120 ? text : text.Substring(0, 120) + "…";
+    }
+
+    // ───────────────────────── 阅读模式 ─────────────────────────
+
+    private async Task<Dictionary<string, object?>> ToggleReaderAsync(Tab tab)
+    {
+        var core = tab.View?.CoreWebView2
+            ?? throw new InvalidOperationException("当前标签还没有准备好");
+        if (tab.Kind != TabKind.Online)
+            throw new InvalidOperationException("阅读模式只适用于在线工具");
+
+        var script = LoadReadabilityScript() + "\n" + ReaderToggleScript;
+        var raw = await core.ExecuteScriptAsync(script).ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(raw) || raw == "null")
+            throw new InvalidOperationException("阅读模式没有返回结果，请刷新页面后重试");
+
+        var token = JToken.Parse(raw);
+        if (token.Type == JTokenType.String)
+            token = JToken.Parse(token.ToString());
+
+        if (token is not JObject result)
+            throw new InvalidOperationException("阅读模式返回了无法识别的结果");
+
+        if (result["ok"]?.ToObject<bool>() != true)
+            throw new InvalidOperationException(
+                result["error"]?.ToString() ?? "这个页面没有找到可读正文");
+
+        var readerOn = result["on"]?.ToObject<bool>() ?? false;
+        Log.Write($"reader toggle: {tab.Tool?.Id} on={readerOn}");
+        return new Dictionary<string, object?>
+        {
+            ["on"] = readerOn,
+            ["title"] = result["title"]?.ToString() ?? "",
+            ["chars"] = result["chars"]?.ToObject<int>() ?? 0
+        };
+    }
+
+    private string LoadReadabilityScript()
+    {
+        if (_readabilityScript != null) return _readabilityScript;
+        var path = Path.Combine(_webRoot, "assets", "Readability.js");
+        if (!File.Exists(path))
+            throw new InvalidOperationException("缺少阅读模式组件 assets/Readability.js");
+        _readabilityScript = File.ReadAllText(path);
+        return _readabilityScript;
+    }
+
+    private const string ReaderToggleScript = """
+        (function () {
+          try {
+            if (window.__tinyReaderOn) {
+              window.__tinyReaderOn = false;
+              location.reload();
+              return { ok: true, on: false };
+            }
+            if (!window.Readability) {
+              return { ok: false, error: "Readability 没有加载" };
+            }
+
+            var article = new window.Readability(document.cloneNode(true), {
+              charThreshold: 0,
+              keepClasses: false
+            }).parse();
+            if (!article || !article.content) {
+              return { ok: false, error: "这个页面没有找到可读正文" };
+            }
+
+            var style = document.createElement("style");
+            style.setAttribute("data-tinyshell", "reader");
+            style.textContent = `
+              html, body { background: #0c0f13 !important; color: #dbe2ea !important; }
+              body { margin: 0 !important; }
+              #tinyshell-reader {
+                max-width: 760px; margin: 0 auto; padding: 64px 28px 96px;
+                color: #dbe2ea;
+                font: 18px/1.85 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+              }
+              #tinyshell-reader header { margin-bottom: 34px; padding-bottom: 24px; border-bottom: 1px solid #27313b; }
+              #tinyshell-reader h1 { margin: 0; color: #f2f5f8; font-size: 34px; line-height: 1.28; letter-spacing: -.02em; }
+              #tinyshell-reader .tinyshell-byline { margin-top: 12px; color: #7f8b99; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body { font-size: 18px; }
+              #tinyshell-reader .tinyshell-reader-body h2 { margin: 2.1em 0 .7em; color: #f2f5f8; font-size: 24px; line-height: 1.35; }
+              #tinyshell-reader .tinyshell-reader-body h3 { margin: 1.7em 0 .5em; color: #e6edf3; font-size: 20px; }
+              #tinyshell-reader .tinyshell-reader-body p { margin: 0 0 1.15em; }
+              #tinyshell-reader .tinyshell-reader-body a { color: #5eead4; text-decoration: none; border-bottom: 1px solid rgba(94, 234, 212, .35); }
+              #tinyshell-reader .tinyshell-reader-body img { max-width: 100%; height: auto; border-radius: 6px; }
+              #tinyshell-reader .tinyshell-reader-body blockquote { margin: 1.6em 0; padding: 2px 0 2px 18px; border-left: 2px solid #2dd4bf; color: #9aa6b4; }
+              #tinyshell-reader .tinyshell-reader-body pre { overflow: auto; padding: 14px 16px; border: 1px solid #26303a; border-radius: 8px; background: #11161c; font: 13px/1.6 "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body code { color: #b7f7ec; font-family: "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body li { margin-bottom: .45em; }
+              @media (max-width: 640px) {
+                #tinyshell-reader { padding: 38px 20px 70px; font-size: 17px; }
+                #tinyshell-reader h1 { font-size: 27px; }
+              }
+            `;
+            document.head.appendChild(style);
+
+            var main = document.createElement("main");
+            main.id = "tinyshell-reader";
+            var header = document.createElement("header");
+            var h1 = document.createElement("h1");
+            h1.textContent = article.title || document.title || "未命名页面";
+            header.appendChild(h1);
+            if (article.byline) {
+              var byline = document.createElement("div");
+              byline.className = "tinyshell-byline";
+              byline.textContent = article.byline;
+              header.appendChild(byline);
+            }
+            main.appendChild(header);
+
+            var body = document.createElement("div");
+            body.className = "tinyshell-reader-body";
+            body.innerHTML = article.content;
+            main.appendChild(body);
+
+            document.body.innerHTML = "";
+            document.body.appendChild(main);
+            document.body.setAttribute("data-tinyshell-reader", "on");
+            window.__tinyReaderOn = true;
+            window.scrollTo(0, 0);
+
+            return {
+              ok: true,
+              on: true,
+              title: article.title || document.title || "",
+              chars: (article.textContent || "").length
+            };
+          } catch (e) {
+            return { ok: false, error: String((e && e.message) || e) };
+          }
+        })()
+        """;
 
     private static bool? ArgBool(JArray? args, int index) =>
         args != null && args.Count > index && args[index].Type == JTokenType.Boolean

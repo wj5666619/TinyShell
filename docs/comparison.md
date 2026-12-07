@@ -159,7 +159,7 @@
 
 - 一个窗口管理多张工具卡，在线网站和本地 HTML 页面可以混排，不需要在浏览器标签里翻找。
 - 每个工具独立 WebView2 profile / Android partition，登录态、Cookie、缓存互不串。
-- Windows exe 约 1.24 MB，Android APK 约 2.61 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
+- Windows exe 约 1.30 MB，Android APK 约 2.61 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
 - 单工具桌面快捷方式、单页 EXE 导出、WebDAV 配置同步、托盘/全局热键/开机启动，都是围绕「常用工具」做的。
 - 更新清单带版本、大小和 SHA-256，下载后校验再安装；1.4.4 起补了 TLS 1.2，1.4.5 起支持 Pages / jsDelivr / raw 三源回退，1.4.7 起清单并行竞速，1.4.8 起忽略低于当前版本的过期清单，并把下载顺序改为 Pages 优先。
 - Windows、Android、iOS 三端都有自己的原生壳，macOS/Linux 用 Tauri 接入，不依赖一套 Electron 打天下。
@@ -207,4 +207,5 @@ TinyShell 不适合「只想要一个网站、一个独立窗口」的极简需�
 - [Ferdium GitHub](https://github.com/ferdium/ferdium-app) · [Ferdium 官网](https://ferdium.org/)
 - [Rambox Community Edition（已归档）](https://github.com/ramboxapp/community-edition)
 - [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 1.4.8 校验](windows-1.4.8-verification.md) · [Android 0.6.4 校验](android-0.6.4-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
+
 

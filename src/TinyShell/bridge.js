@@ -81,15 +81,40 @@
     toggleMaximize: function () { return call('toggleMaximize'); },
     /** 置顶开关 */
     setAlwaysOnTop: function (value) { return call('setAlwaysOnTop', [value]); },
+    /** 检查在线工具连通性，返回 [{ id, status, code, ms, error }] */
+    checkTools: function (ids) { return call('checkTools', [ids || []]); },
+    /** 切换当前在线工具的阅读模式；再次调用恢复原页面 */
+    toggleReader: function () { return call('toggleReader'); },
+    /** 回到首页并打开命令面板 */
+    commandPalette: function () { return call('commandPalette'); },
     /** 重新加载当前标签 */
     reload: function () { return call('reload'); },
     /** 退出整个应用（托盘里也会消失） */
     quit: function () { return call('quit'); }
   };
 
-  // Ctrl+1…9 直达卡片；Ctrl+0 回首页。捕获阶段先于网页自身快捷键处理。
+  // Ctrl+K 命令面板；Ctrl+Alt+R 阅读模式；Ctrl+1…9 直达卡片；Ctrl+0 回首页。
+  // 捕获阶段先于网页自身快捷键处理。
   window.addEventListener('keydown', function (event) {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    if (event.metaKey) return;
+
+    if (event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('commandPalette');
+      return;
+    }
+
+    if (event.ctrlKey && event.altKey && !event.shiftKey && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('toggleReader').catch(function (err) {
+        try { alert('阅读模式：' + err.message); } catch (e) { /* 忽略弹窗失败 */ }
+      });
+      return;
+    }
+
+    if (!event.ctrlKey || event.shiftKey || event.altKey) return;
     if (event.key === '0') {
       event.preventDefault();
       event.stopPropagation();

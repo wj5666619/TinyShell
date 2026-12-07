@@ -1,6 +1,6 @@
 # 小壳 0.5–1.0 跨平台、同步与单页 EXE 路线图
 
-> 状态：Windows 1.4.8 已发布；Android 0.7.0、macOS/Linux 0.7.3、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
+> 状态：Windows 1.5.0 已发布（命令面板、阅读模式、在线工具状态点）；Android 0.7.0、macOS/Linux 0.7.3、iOS 0.8 作为平台预览继续独立更新；统一清单已接入 Windows、Android 和 Tauri 桌面壳。
 
 ## 先说结论
 

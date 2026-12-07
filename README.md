@@ -1,26 +1,28 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.8 把网页工具收进一个 1.24 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.7.0 应用，支持 3 个工具标签；macOS / Linux 用 Tauri 2 0.7.3 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.5.0 把网页工具收进一个 1.30 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.7.0 应用，支持 3 个工具标签；macOS / Linux 用 Tauri 2 0.7.3 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.8](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.8) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.5.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.5.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.8 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.5.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式与在线工具状态点；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
-打包出来是 **1.23 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **1.30 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md) 与 [Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md) 与 [Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.23 MB) + tools.json + app.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.30 MB) + tools.json + app.json
 ```
 
 ## 界面
 
 - **工作台布局**：左侧分类导航（全部 / 在线 / 本地），右侧是两列工具卡片；顶部搜索、`+ 添加工具`、`+ 新标签` 与状态统计在同一视线内。
-- **首页宫格**：按「在线工具 / 本地页面」分组，支持搜索（`Ctrl+K`），卡片显示图标、说明和来源角标。
+- **首页宫格**：按「在线工具 / 本地页面」分组，卡片显示图标、说明和来源角标；在线工具带连通状态点（绿=可访问，黄=需登录，红=无法连接），启动后检查一次、之后每 5 分钟复检。
+- **命令面板**：任意页面按 `Ctrl+K` 打开，实时搜索工具或执行「添加工具 / 检查更新 / 配置同步 / 刷新工具状态」，上下键选择、Enter 执行。
+- **阅读模式**：在线工具页按 `Ctrl+Alt+R`，用 Mozilla Readability 提取正文并切成深色阅读视图；再按一次恢复网页。
 - **卡片管理**：顶栏「添加工具」打开表单；卡片右键「编辑卡片 / 删除卡片」。保存后立即重绘首页，并写入本机工具库。
 - **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动；退出时保存打开的标签，下次启动恢复（`rememberTabs`，可用 `--open` 跳过）。\n- **工具快捷键**：`Ctrl+1`…`Ctrl+9` 按首页顺序直达前 9 张卡片，`Ctrl+0` 回首页。\n- **卡片排序与置顶**：卡片可直接拖动排序；悬停图钉或右键「置顶卡片」把常用工具固定到分组前面。
 - **一个工具一个会话**：每个在线工具独立 WebView2 profile，Cookie、登录、缓存互不干扰；本地页面也各自独立存储。
@@ -255,10 +257,10 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.4.8",
-  "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
+  "version": "1.5.0",
+  "url": "https://example.com/tinyshell/TinyShell-1.5.0.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1302016,
+  "size": 1359360,
   "notes": "本次更新说明"
 }
 ```
@@ -268,17 +270,17 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.4.8",
+  "version": "1.5.0",
   "platforms": {
     "windows-x64": {
-      "version": "1.4.8",
-      "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
+      "version": "1.5.0",
+      "url": "https://example.com/tinyshell/TinyShell-1.5.0.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-1.4.8.bin",
-        "https://example.org/tinyshell/TinyShell-1.4.8.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-1.5.0.bin",
+        "https://example.org/tinyshell/TinyShell-1.5.0.exe"
       ],
       "sha256": "64 位小写十六进制",
-      "size": 1302016
+      "size": 1359360
     },
     "android-arm64": { "version": "0.7.0", "url": "https://…apk", "sha256": "…", "size": 2739292 }
   }
@@ -403,7 +405,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.3：桌面单实例、托盘、全局热键、退出恢复与桌面快捷方式
 - [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0：Windows 稳定版 1.4.8 + 多平台统一更新清单
+- [x] 1.0：Windows 稳定版 1.5.0 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签
 - [x] 1.2：卡片拖动排序与置顶
 - [x] 1.3：`TinyShell.exe pack` 命令行单页 EXE
@@ -465,6 +467,8 @@ build.ps1               打包脚本
 ## 许可
 
 [MIT](LICENSE)
+
+
 
 
 

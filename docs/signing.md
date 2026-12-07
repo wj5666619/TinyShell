@@ -68,7 +68,7 @@ iOS 安装包必须由 Apple Developer 证书签名。当前 `ios/` 只有 Xcode
 
 ## 目前能承诺的
 
-- Windows：未签名 1.4.8 exe 仍可运行；签名脚本和 CI 步骤已就绪，等证书。
+- Windows：未签名 1.5.0 exe 仍可运行；签名脚本和 CI 步骤已就绪，等证书。
 - iOS：0.8 模拟器构建可用；`.ipa` / TestFlight 流水线已就绪，等 Apple 证书与描述文件。
 - Android：release APK 已有自己的 keystore，证书 SHA-256 `75d0...dc87`，可直接覆盖升级。
 - macOS / Linux：Tauri 包由 `desktop.yml` 构建；macOS 公证（notarization）与 Windows 一样需要 Apple Developer ID 证书，当前未做。
