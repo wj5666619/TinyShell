@@ -67,6 +67,16 @@
 
 两次检查都在 1.4.8 下稳定忽略 jsDelivr 的 1.4.5，并落到 raw 的 1.4.8。
 
+## 下载源顺序调整
+
+排查中发现 jsDelivr 的 1.4.8 `.bin` 能返回 200，但实际下载很慢：90 秒只收到 97,615 B，随后超时。为避免客户端在首个下载源上等待，线上 `latest.json` 的 `url` 与 `downloadUrls` 已改为：
+
+1. Pages `downloads/TinyShell-1.4.8.exe`
+2. jsDelivr `TinyShell-1.4.8.bin`
+3. GitHub Release `v1.4.8/TinyShell-1.4.8.exe`
+
+检查更新的源顺序保持不变（jsDelivr / Pages / raw 并行，1.4.8 过滤旧清单）。
+
 ## 已知限制
 
 - jsDelivr 分支缓存未刷新时，下载地址仍可能指向旧文件；1.4.8 只保证检查阶段不会被旧版本截断。

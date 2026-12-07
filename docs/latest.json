@@ -3,7 +3,7 @@
   "version": "1.4.8",
   "updatedAt": "2026-12-07T11:05:00Z",
   "notes": "Windows 1.4.8：并行更新检查会忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。",
-  "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
   "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
   "size": 1302016,
   "platforms": {
@@ -43,10 +43,10 @@
     },
     "windows-x64": {
       "version": "1.4.8",
-      "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
       "downloadUrls": [
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
         "https://github.com/wj5666619/TinyShell/releases/download/v1.4.8/TinyShell-1.4.8.exe"
       ],
       "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
