@@ -1,12 +1,12 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.5.0 把网页工具收进一个 1.30 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.7.0 应用，支持 3 个工具标签；macOS / Linux 用 Tauri 2 0.7.3 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.5.0 把网页工具收进一个 1.30 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.7.0 应用，支持 3 个工具标签；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
 [在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.5.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.5.0) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.5.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式与在线工具状态点；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.5.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并新增 `Ctrl+K` 命令面板、阅读模式与在线工具状态点；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
 打包出来是 **1.30 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
@@ -90,14 +90,16 @@ cd android
 
 本地发布签名配置放在 `android/keystore.properties` 和 `android/keystore/`，两者都已加入 `.gitignore`，不会进入公开仓库。首次构建如果提示缺少签名配置，请先按 `android/README.md` 生成自己的 keystore。
 
-## macOS / Linux 客户端（0.7.3，桌面预览）
+## macOS / Linux 客户端（0.7.4，桌面预览）
 
-0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.3 源码已补单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复工具窗口和 macOS/Linux 桌面快捷方式；已发布安装包仍是 [`v0.7.2-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop)，0.7.3 的 NSIS / DMG / deb / AppImage 由 `desktop.yml` 构建。
+0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.4 源码已补 `Ctrl+K` 命令面板、`Ctrl+Alt+R` 阅读模式和在线工具状态点，并保留单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复与桌面快捷方式；已发布安装包仍是 [`v0.7.2-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop)，0.7.4 的 NSIS / DMG / deb / AppImage 由 `desktop.yml` 构建。
 
 - **工具窗口**：每张卡打开一个独立窗口；在线网页用 `WebviewUrl::External`，本地页用 `WebviewUrl::App`；再次点同一张卡会聚焦原窗口。
 - **工具库**：写入系统应用数据目录的 `tools.json`，临时文件 + `.bak` 后替换；仍兼容 Windows / Android 的 `url`、`path`、`color`、`partition` 字段。
 - **WebDAV 同步**：继续用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码进系统密钥库（Windows Credential Manager / macOS Keychain / Linux Secret Service）。
-- **平台边界**：0.7.3 仍是跨平台预览，**没有**每工具独立 Cookie 仓、顶部标签栏和单页 EXE；已有单实例、托盘、全局热键、退出恢复和桌面快捷方式。Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG 手动安装；macOS/Linux 的 0.7.3 包尚未在真机验证。详细说明与构建命令见 [`desktop/README.md`](desktop/README.md)。
+- **命令面板与阅读模式**：`Ctrl+K` 打开命令面板，支持搜索与键盘执行；在线工具页 `Ctrl+Alt+R` 用 Readability 进入阅读视图，再按一次恢复。
+- **在线状态点**：首页启动时检查一次在线工具，之后每 5 分钟复检；绿=可访问，黄=需要登录或拒绝访问，红=无法连接；提示框显示 HTTP 码与耗时。
+- **平台边界**：0.7.4 仍是跨平台预览，**没有**每工具独立 Cookie 仓、顶部标签栏和单页 EXE；已有单实例、托盘、全局热键、退出恢复、命令面板、阅读模式和状态点。Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG 手动安装；macOS/Linux 的 0.7.4 包尚未在真机验证。详细说明与构建命令见 [`desktop/README.md`](desktop/README.md)。
 
 源码构建：
 
@@ -391,7 +393,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - 同步只覆盖工具卡片，不同步 Cookie、登录态、本地 HTML 文件和窗口位置；本地路径跨机器需要自己拷贝对应文件。
 - 单页 exe 支持在线外壳与本地目录整包；未做图标替换，生成物未签名，SmartScreen 可能拦截。
 - Android 0.7 最多同时开 3 个工具页，固定 3 个进程槽；第 4 个按最久未用替换，APK 需要手动覆盖安装。
-- macOS / Linux 0.7.3 是跨平台预览：多窗口共享应用级 WebView 会话，不做每工具独立 Cookie 仓；已有单实例、托盘、全局热键、退出恢复和桌面快捷方式，但没有顶部标签栏和单页 EXE；安装包未在真机验证。
+- macOS / Linux 0.7.4 是跨平台预览：多窗口共享应用级 WebView 会话，不做每工具独立 Cookie 仓；已有单实例、托盘、全局热键、退出恢复、命令面板、阅读模式和状态点，但没有顶部标签栏和单页 EXE；安装包未在真机验证。
 - 卡片可以在界面里增删改，但还不能拖拽排序。
 - 托盘菜单文字目前是中文，尚未做多语言。
 
@@ -403,7 +405,8 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.1：桌面端接入统一更新清单
 - [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
 - [x] 0.7.3：桌面单实例、托盘、全局热键、退出恢复与桌面快捷方式
-- [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
+- [x] 0.7.4：桌面命令面板、阅读模式与在线工具状态点
+- [ ] 0.7.4：macOS / Linux 安装包构建与真机验证
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
 - [x] 1.0：Windows 稳定版 1.5.0 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签

@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-windows",
+  "description": "允许外网工具窗口调用受限的 tiny_call 桥接命令",
+  "local": false,
+  "remote": {
+    "urls": ["https://*", "http://*"]
+  },
+  "windows": ["tool-*"],
+  "permissions": ["allow-tiny-call"]
+}

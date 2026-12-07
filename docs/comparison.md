@@ -170,7 +170,7 @@
 - Windows 发布 exe 目前没有 Authenticode 签名，SmartScreen 可能提示未知发布者；`scripts/sign-windows.ps1` 与 Release CI 的签名步骤已就绪，等证书。
 - iOS 只有 Simulator 构建，没有 `.ipa`、TestFlight 或 App Store 包；`.github/workflows/ios-release.yml` 已写好，等 Apple 证书与描述文件。
 - Android 0.7 起支持 3 个工具标签和 3 个独立进程槽，但上限固定为 3，不能像桌面版一样无限开；第 4 个会按最久未用替换。
-- macOS/Linux 的 Tauri 0.7.3 已补单实例、托盘、全局热键、退出恢复和桌面快捷方式，但仍共享应用级 WebView 会话，没有每工具独立 Cookie 仓，也没有单页 EXE；包由 CI 构建，未在真机验证。
+- macOS/Linux 的 Tauri 0.7.4 已补命令面板、阅读模式、状态点、单实例、托盘、全局热键、退出恢复，但仍共享应用级 WebView 会话，没有每工具独立 Cookie 仓，也没有单页 EXE；包由 CI 构建，未在真机验证。
 - 更新仍依赖 GitHub Pages / raw / jsDelivr / Release 这一套生态；jsDelivr 分支缓存可能长期返回旧清单，1.4.8 只能忽略它，不能强制刷新。
 - 已安装的 1.4.7 客户端没有过期清单过滤；如果 jsDelivr 先返回 1.4.5，可能误判为「已是最新」。1.4.8 起才稳定。
 - 没有浏览器扩展生态、没有应用目录/配方市场、没有国际化、没有崩溃上报；工具库仍以手动添加为主。

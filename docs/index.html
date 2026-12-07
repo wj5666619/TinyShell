@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小壳 TinyShell · 把网页工具收进一个壳</title>
-<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 1.5.0 命令面板、阅读模式与状态点，Android 0.7 三工具标签 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.3 桌面壳，支持 WebDAV 同步。Windows 1.30 MB，APK 2.61 MB。">
+<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 1.5.0 命令面板、阅读模式与状态点，Android 0.7 三工具标签 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.4 桌面壳，支持 WebDAV 同步。Windows 1.30 MB，APK 2.61 MB。">
 <meta name="theme-color" content="#090b0e">
 <meta property="og:title" content="小壳 TinyShell · 把网页工具收进一个壳">
 <meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.30 MB，Android APK 2.61 MB，iOS 0.8 源码。">
@@ -339,7 +339,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#features">能力</a>
       <a href="#android">Android</a>
       <a href="#ios">iOS 0.8</a>
-      <a href="#desktop">桌面 0.7.3</a>
+      <a href="#desktop">桌面 0.7.4</a>
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
       <a href="#update">更新</a>
@@ -363,9 +363,9 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <main id="top">
   <section class="hero">
     <div class="hero-copy reveal">
-      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.5.0 · ANDROID 0.7.0 · IOS 0.8 · MACOS / LINUX 0.7.3</span></span>
+      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.5.0 · ANDROID 0.7.0 · IOS 0.8 · MACOS / LINUX 0.7.4</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.5.0 新增 Ctrl+K 命令面板、阅读模式与工具状态点；6 张内置卡片有自己的图标，Android 0.7 多工具页最多同开 3 个工具，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>Windows 1.5.0 继续支持 WebDAV 同步、单页 exe 与自动更新；检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.7 起 Android 支持 3 个工具标签，0.7.3 起桌面壳补齐单实例、托盘、热键与窗口恢复，0.8 起有了 iOS 客户端。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.5.0 新增 Ctrl+K 命令面板、阅读模式与工具状态点；6 张内置卡片有自己的图标，Android 0.7 多工具页最多同开 3 个工具，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>Windows 1.5.0 继续支持 WebDAV 同步、单页 exe 与自动更新；检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.7 起 Android 支持 3 个工具标签，0.7.4 起桌面壳补齐命令面板、阅读模式、状态点与窗口恢复，0.8 起有了 iOS 客户端。</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -648,10 +648,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="desktop">
     <div class="section-head">
       <div>
-        <span class="kicker">MACOS / LINUX 0.7.3 源码</span>
+        <span class="kicker">MACOS / LINUX 0.7.4 源码</span>
         <h2>不重写界面，<br>换一个跨平台壳。</h2>
       </div>
-      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；0.7.3 补了单实例、托盘、全局热键、退出恢复工具窗口和桌面快捷方式；安装包仍由 GitHub Actions 三路构建，下面下载指向 0.7.2 已发布包。</p>
+      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；0.7.4 补了命令面板、阅读模式与在线工具状态点，并保留单实例、托盘、全局热键、退出恢复和桌面快捷方式；安装包仍由 GitHub Actions 三路构建，下面下载指向 0.7.2 已发布包。</p>
     </div>
     <div class="steps">
       <article class="step">
@@ -662,7 +662,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>2</span></span>
         <h3>一卡一窗口</h3>
-        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.3 仍不做标签栏，但工具窗口 id 会写入 <code>open-windows.json</code>，下次启动自动恢复。</p>
+        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.4 仍不做标签栏，但工具窗口 id 会写入 <code>open-windows.json</code>，下次启动自动恢复。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>3</span></span>
@@ -675,7 +675,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <div class="bcard-inner">
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">EARLY DESKTOP</span></div>
-            <h3>0.7.3 能力与边界</h3>
+            <h3>0.7.4 能力与边界</h3>
             <p>多窗口仍共享应用级 WebView 会话，不做 Windows 那种每工具独立 Cookie 仓；已有单实例、托盘、<code>Ctrl+Shift+Alt+T</code> 全局热键和 macOS/Linux 桌面快捷方式。Windows 便携版与 Linux AppImage 可自动替换，Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG；仍没有单页 EXE。</p>
           </div>
           <div class="mini-code"><b>Windows</b> NSIS<br><b>Linux</b> deb / AppImage<br><b>macOS</b> Intel DMG（Apple Silicon 可源码构建）<br><b>源码</b> desktop/</div>

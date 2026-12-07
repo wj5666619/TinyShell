@@ -25,8 +25,39 @@ Windows 工作台加入命令面板、阅读模式和在线工具状态点。
 ### 已知边界
 
 - 阅读模式只有快捷键入口，没有工具栏按钮或右键菜单。
-- Android 0.8.1 与 Tauri 0.7.4 尚未补齐 `checkTools` / `toggleReader` 原生桥；共享首页的新 UI 已存在，但这两端暂不能使用状态点和阅读模式。
+- Android 0.8.1 尚未补齐 `checkTools` / `toggleReader` 原生桥；Tauri 0.7.4 已完成源码对齐，但安装包未构建。
 - 本版未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+
+## [0.7.4] - 2026-12-07
+
+Tauri 桌面壳对齐 Windows 1.5.0 的命令面板、阅读模式与在线工具状态点。
+
+### 新增
+
+- `checkTools`：读取工具库在线 URL，HEAD 优先，403/405/501 回退 GET，10 秒超时，返回状态、HTTP 码、耗时与错误。
+- `toggleReader`：外网工具页注入 Readability，进入深色阅读视图；再次切换调用 `webview.reload()` 恢复原网页。
+- `commandPalette`：工具页触发后显示主窗口并打开命令面板。
+- 工具窗口注入 `Ctrl+Alt+R` 与 `Ctrl+K` 键盘处理。
+- `app/bridge-tauri.js` 增加三个桥接 API，新增 `desktop/src-tauri/src/reader.js`。
+
+### 修复
+
+- 工具窗口 `tiny_call` 被 ACL 拦截：新增 `permissions/tiny-call.toml`，并按 `main` 与 `tool-*` 拆成两份 capability。外网工具窗口只拿到 `allow-tiny-call`，不再获得 `core:default`。
+- 退出阅读模式由页面 `location.reload()` 改为 Rust 侧 `webview.reload()`，避免外网页面不执行重载。
+
+### 验证
+
+- `cargo test` 13 项通过；`cargo build --release` 通过。
+- 4 个在线工具状态点为绿色，HTTP 200；主窗口命令面板 10 项。
+- TinyPNG 页 `Ctrl+Alt+R` 可进入和退出阅读模式，`Ctrl+K` 可回到主窗口打开命令面板。
+- 外网工具页调用 `saveTool` 被拒绝。
+- Release exe 15,234,048 B，SHA-256 `06fd1aceeda8107e3570dac8df1edff9a916959b809a6b9e98622abe853c6e9b`。
+- 记录见 `docs/tauri-0.7.4-verification.md`，截图见 `docs/tauri-0.7.4.png` 与 `docs/tauri-0.7.4-palette.png`。
+
+### 已知边界
+
+- 0.7.4 安装包尚未构建和上传，官网桌面下载仍指向 0.7.2。
+- 键盘验证使用合成事件，未做物理按键测试；macOS / Linux 未在真机验证。
 
 ## [0.7.3] - 2026-12-07
 
