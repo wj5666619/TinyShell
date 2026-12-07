@@ -78,6 +78,19 @@
 
 在 Windows 11 上手动触发下载，进度窗标题栏为深色，主体为深色背景、青绿色进度条；文字与数字未出现浅色主题白底白字问题。
 
+## 实测四：1.4.6 → 1.4.7 在线升级
+
+用 1.4.6 原始 exe 创建独立测试目录 `%TEMP%\tinyshell-147-upgrade`，应用名「小壳升级测试」，清单源指向线上 Pages / jsDelivr / raw。
+
+结果：
+
+- 18:41:17 检查更新，Pages 源先返回合法清单，日志 `update check source ok: https://wj5666619.github.io/TinyShell/latest.json`。
+- 18:41:25 下载完成，日志 `update downloaded: ...TinyShell-1.4.7.exe, 1301504 bytes, sha256 ok`。
+- 弹出「新版本 v1.4.7 已下载并通过 SHA-256 校验」，选择「是」后退出并替换。
+- 重启后应用页脚显示 `v1.4.7`，`FileVersion 1.4.7.0`，安装后 exe 1,301,504 B / `eae1a9e0...43b70a4`。
+- 原 1.4.6 exe 被保留为 `TinyShell.exe.bak`，1,292,800 B。
+- 升级后自动检查再次命中 Pages，日志 `update check: latest is 1.4.7`。
+
 ## 已知限制
 
 - 进度窗只在手动检查更新时显示；自动后台检查静默下载，完成后再弹安装确认。
