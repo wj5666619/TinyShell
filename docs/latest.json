@@ -4,7 +4,7 @@
   "updatedAt": "2026-12-07T14:44:27Z",
   "notes": "Windows 1.6.0：新增局域网快传、语音转文字、硬件监控、扫码识别、API 调试、Syncthing、朗读与本地 AI；旧工具库自动补齐到 14 张卡。",
   "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.6.0.exe",
-  "sha256": "b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd",
+  "sha256": "0a9859ec1d16037e367665c4c8853f1ff52bc41ca017c4ff0454ed30af84882e",
   "size": 1669120,
   "platforms": {
     "android-arm64": {
@@ -50,7 +50,7 @@
         "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v1.6.0/TinyShell-1.6.0.exe",
         "https://github.com/wj5666619/TinyShell/releases/download/v1.6.0/TinyShell-1.6.0.exe"
       ],
-      "sha256": "b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd",
+      "sha256": "0a9859ec1d16037e367665c4c8853f1ff52bc41ca017c4ff0454ed30af84882e",
       "size": 1669120,
       "notes": "Windows 1.6.0：8 个实验室功能与旧工具库自动补齐；保留命令面板、阅读模式与状态点。"
     }

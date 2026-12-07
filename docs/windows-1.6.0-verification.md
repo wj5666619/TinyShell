@@ -116,9 +116,9 @@ HttpRequestException 发送请求时出错。
 
 ```text
 TinyShell-1.6.0.exe  1,669,120 B
-SHA-256 b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd
-TinyShell-1.6.0.zip  1,411,332 B
-SHA-256 6a6d98c9abdf2cd6cfc19eafaaac76da2defb2b12541bf036933902ac2abfdc6
+SHA-256 0a9859ec1d16037e367665c4c8853f1ff52bc41ca017c4ff0454ed30af84882e
+TinyShell-1.6.0.zip  1,411,343 B
+SHA-256 dbfd3535366ba32f234a4a96690aeb5e64e17a0fbcb5a2e333e3c31a0068a2da
 ```
 
 ## 已知边界
@@ -127,3 +127,4 @@ SHA-256 6a6d98c9abdf2cd6cfc19eafaaac76da2defb2b12541bf036933902ac2abfdc6
 - 局域网为自有 HTTP 服务，不是 LocalSend 协议；扫码只支持图片；TTS 为 SAPI。
 - Whisper / Syncthing / Ollama 需用户自行安装，未做自动下载。
 - 未做 Authenticode 签名，首次运行可能触发 SmartScreen。
+

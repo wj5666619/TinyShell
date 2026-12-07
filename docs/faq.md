@@ -74,7 +74,7 @@ Release 包里的 `app.json` 已经指向这个地址。没有 `app.json` 时，
 
 ## 改坏了 tools.json，应用打不开
 
-用户工具库损坏时，启动会记录日志并回退到内置 6 张卡片。想彻底恢复：
+用户工具库损坏时，启动会记录日志并回退到内置 14 张卡片。想彻底恢复：
 
 1. 关闭小壳
 2. 备份后删除 `%LOCALAPPDATA%\TinyShell\apps\<appId>\tools.json`
@@ -100,3 +100,4 @@ Release 包里的 `app.json` 已经指向这个地址。没有 `app.json` 时，
 ## 支持哪些 Windows 版本
 
 Windows 10/11 x64。构建需要 .NET SDK 10；运行只需要 .NET Framework 4.8 和 WebView2 Runtime。
+

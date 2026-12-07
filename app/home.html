@@ -2178,7 +2178,7 @@
 
   function resetTools() {
     if (!api || !appConfig || !appConfig.canResetTools) return;
-    if (!window.confirm('恢复内置的 6 张工具卡片？\n\n当前本机工具库会被覆盖，自己添加的卡片会丢失。')) return;
+    if (!window.confirm('恢复内置的 14 张工具卡片？\n\n当前本机工具库会被覆盖，自己添加的卡片会丢失。')) return;
 
     api.resetTools().then(function (res) {
       render(res && res.tools ? res.tools : []);
@@ -2673,6 +2673,7 @@
 </script>
 </body>
 </html>
+
 
 
 

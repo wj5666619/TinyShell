@@ -20,7 +20,7 @@ Windows 工具实验室：8 个本机能力共用 `app/tools/lab/index.html` 与
 ### 验证
 
 - `dotnet build src/TinyShell/TinyShell.csproj -c Release --no-restore`：0 警告 0 错误。
-- 发布 exe 1,669,120 B，SHA-256 `b1da0aabd564488afc3f9f3282c7359e00c4bed8dd1709e2231c01e2371decdd`；zip 1,411,332 B，SHA-256 `6a6d98c9abdf2cd6cfc19eafaaac76da2defb2b12541bf036933902ac2abfdc6`。
+- 发布 exe 1,669,120 B，SHA-256 `0a9859ec1d16037e367665c4c8853f1ff52bc41ca017c4ff0454ed30af84882e`；zip 1,411,343 B，SHA-256 `dbfd3535366ba32f234a4a96690aeb5e64e17a0fbcb5a2e333e3c31a0068a2da`。
 - 宿主冒烟：局域网 GET 根页 10,516 B、PUT 上传 `smoke.txt` 成功、GET 下载返回 `hello tinyshell`；停止后 `running=false`。
 - 硬件：i5-14600KF、RTX 5060 Ti、内存 51%、开机约 5 小时、C/D 盘容量正常。
 - 扫码：ZXing 生成指向 Pages 的 QR，再解码得到 `https://wj5666619.github.io/TinyShell/`，`format=QR_CODE`。
@@ -791,4 +791,5 @@ Android 客户端首个版本。Windows 版功能与 0.5.0 保持一致，不重
 - 开发模式 `--dev`：开发者工具、右键菜单、页面热重载。
 - 更新提示：静态 JSON 清单，只提示 + 打开下载页。
 - 示例页：深色玻璃风格，演示全部接口。
+
 
