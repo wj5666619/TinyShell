@@ -2077,7 +2077,7 @@ internal sealed class ShellWindow : Form
         _updateBusy = true;
         try
         {
-            var result = await UpdateChecker.CheckAsync(updateSources);
+            var result = await UpdateChecker.CheckAsync(updateSources, Program.VersionText());
             var info = result.Info;
             if (info == null || !UpdateChecker.IsNewer(info.Version, Program.VersionText()))
             {

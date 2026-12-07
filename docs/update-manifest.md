@@ -64,6 +64,7 @@
 Windows 1.4.5 起支持 `updateUrls` 配置多个清单地址；1.4.7 起不再逐个等待，而是并行请求所有地址：
 
 - 第一个返回合法清单的源直接采用，避免 Pages 或 jsDelivr 某一方慢时固定等待 12 秒。
+- 1.4.8 起，清单版本低于当前版本的源会被忽略（日志 `update check source stale`），避免 CDN 分支缓存返回旧版本后提前结束检查。
 - 全部源都失败时才报错，并逐项列出主机/路径与失败原因。
 - 成功返回后，其它未完成请求会在后台观察异常，不阻塞主流程。
 
@@ -93,7 +94,7 @@ Windows 1.4.5 起支持 `updateUrls` 配置多个清单地址；1.4.7 起不再�
 3. 优先使用 GitHub 资产摘要，没有摘要时下载后本地算 SHA-256；
 4. 写出顶层兼容字段和 `platforms`。
 
-发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.7、Android 0.6.6、桌面 0.7.2，各平台独立比较版本。
+发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.8、Android 0.6.6、桌面 0.7.2，各平台独立比较版本。
 
 ## 发布后刷新 jsDelivr
 
@@ -108,7 +109,7 @@ Invoke-RestMethod 'https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest
 
 ## 各客户端接入顺序
 
-1. Windows：1.4.7 起并行请求所有清单源，优先读 `platforms.windows-x64`，并回退旧字段；下载、校验、替换逻辑不变。
+1. Windows：1.4.7 起并行请求所有清单源，1.4.8 起忽略低于当前版本的过期清单；优先读 `platforms.windows-x64`，并回退旧字段。
 2. Android：0.6.6 已接入 `platforms.android-arm64`，检查更新按 Pages → jsDelivr → raw 顺序回退；下载 APK 按 `downloadUrls` 的 jsDelivr → Pages → ghfast → GitHub 顺序回退，每个源校验大小与 SHA-256 后交给系统安装器。
 3. macOS / Linux：0.7.2 起桌面壳读取同一清单；Windows 便携版与 Linux AppImage 自动替换，macOS 打开 DMG，安装版不可写时回退下载页。
 4. iOS：只显示 App Store / TestFlight 提示，不做自更新。

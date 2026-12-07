@@ -1,17 +1,17 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.7 把网页工具收进一个 1.24 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.60 MB 的 Android 0.6.6 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.4.8 把网页工具收进一个 1.24 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.60 MB 的 Android 0.6.6 应用，启动图标也换成了小壳 logo；macOS / Linux 用 Tauri 2 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台](docs/preview-0.4.0.gif)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.7](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.7) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.8](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.8) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.7 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.8 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
 打包出来是 **1.23 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗。实测过程见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md) 与 [Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)。
 
 ```
 home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.23 MB) + tools.json + app.json
@@ -233,7 +233,7 @@ TinyShell.exe --open notes
 
 更新是配置驱动的：没有 `updateUrl` 时，页脚「检查更新」和托盘菜单仍可点，但只会提示“还没有配置更新地址”。
 
-1.4.3 在部分 Windows 上仍会因缺少 TLS 1.2 无法检查更新，需要手动下载 1.4.4 覆盖一次；1.4.4 起自动检查与下载恢复正常。1.4.5 起即使主清单地址 DNS 或网络异常，也会继续尝试备用镜像；1.4.6 起下载更新包也会逐个换源；1.4.7 起多个清单源并行请求，不再等第一个源超时 12 秒。
+1.4.3 在部分 Windows 上仍会因缺少 TLS 1.2 无法检查更新，需要手动下载 1.4.4 覆盖一次；1.4.4 起自动检查与下载恢复正常。1.4.5 起即使主清单地址 DNS 或网络异常，也会继续尝试备用镜像；1.4.6 起下载更新包也会逐个换源；1.4.7 起多个清单源并行请求，不再等第一个源超时 12 秒；1.4.8 起低于当前版本的过期清单会被忽略。
 
 在 exe 旁边放一份 `app.json`：
 
@@ -249,16 +249,16 @@ TinyShell.exe --open notes
 }
 ```
 
-`updateUrl` 是主地址；`updateUrls` 可选。1.4.7 起会并行请求数组里的所有清单地址，第一个返回合法清单的源直接采用；全部失败才会报错并列出每个地址的原因。只写 `updateUrl` 且它是 GitHub Pages 地址时，程序会自动补 jsDelivr 和 raw 两个镜像。
+`updateUrl` 是主地址；`updateUrls` 可选。1.4.7 起会并行请求数组里的所有清单地址，第一个返回合法清单的源直接采用；1.4.8 起，版本低于当前版本的清单会被忽略，避免 CDN 分支缓存返回旧清单后提前结束检查。全部失败才会报错并列出每个地址的原因。只写 `updateUrl` 且它是 GitHub Pages 地址时，程序会自动补 jsDelivr 和 raw 两个镜像。
 
 清单里必须有新版本号和文件地址；自动安装还要求 `sha256` 与 `size` 对得上：
 
 ```json
 {
-  "version": "1.4.7",
-  "url": "https://example.com/tinyshell/TinyShell-1.4.7.exe",
+  "version": "1.4.8",
+  "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1301504,
+  "size": 1302016,
   "notes": "本次更新说明"
 }
 ```
@@ -268,17 +268,17 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.4.7",
+  "version": "1.4.8",
   "platforms": {
     "windows-x64": {
-      "version": "1.4.7",
-      "url": "https://example.com/tinyshell/TinyShell-1.4.7.exe",
+      "version": "1.4.8",
+      "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-1.4.7.bin",
-        "https://example.org/tinyshell/TinyShell-1.4.7.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-1.4.8.bin",
+        "https://example.org/tinyshell/TinyShell-1.4.8.exe"
       ],
       "sha256": "64 位小写十六进制",
-      "size": 1301504
+      "size": 1302016
     },
     "android-arm64": { "version": "0.6.6", "url": "https://…apk", "sha256": "…", "size": 2724716 }
   }
@@ -402,7 +402,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
 - [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0：Windows 稳定版 1.4.7 + 多平台统一更新清单
+- [x] 1.0：Windows 稳定版 1.4.8 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签
 - [x] 1.2：卡片拖动排序与置顶
 - [x] 1.3：`TinyShell.exe pack` 命令行单页 EXE

@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "1.4.7",
-  "updatedAt": "2026-12-07T10:30:00Z",
-  "notes": "Windows 1.4.7：更新清单并行竞速，手动检查更新显示下载进度与已下载大小。",
-  "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.7.bin",
-  "sha256": "eae1a9e0d1ec4329a775e3c65c7b14bbe64e9f32dbd1707377d049b7433b70a4",
-  "size": 1301504,
+  "version": "1.4.8",
+  "updatedAt": "2026-12-07T11:05:00Z",
+  "notes": "Windows 1.4.8：并行更新检查会忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。",
+  "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
+  "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
+  "size": 1302016,
   "platforms": {
     "android-arm64": {
       "version": "0.6.6",
@@ -42,16 +42,16 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.7",
-      "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.7.bin",
+      "version": "1.4.8",
+      "url": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
       "downloadUrls": [
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.7.bin",
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.7.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v1.4.7/TinyShell-1.4.7.exe"
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v1.4.8/TinyShell-1.4.8.exe"
       ],
-      "sha256": "eae1a9e0d1ec4329a775e3c65c7b14bbe64e9f32dbd1707377d049b7433b70a4",
-      "size": 1301504,
-      "notes": "Windows 1.4.7：检查更新并行请求 Pages / jsDelivr / raw，先用先返回的合法清单；下载更新包仍逐源回退，手动更新显示进度、来源与已下载大小。"
+      "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
+      "size": 1302016,
+      "notes": "Windows 1.4.8：并行清单检查会忽略低于当前版本的过期清单；下载仍逐源回退，手动更新显示进度与来源。"
     }
   }
 }

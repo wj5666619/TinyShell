@@ -60,18 +60,23 @@ internal static class UpdateChecker
         return client;
     }
 
-    public static Task<UpdateCheckResult> CheckAsync(string url) =>
-        CheckAsync(new[] { url });
+    public static Task<UpdateCheckResult> CheckAsync(string url, string? localVersion = null) =>
+        CheckAsync(new[] { url }, localVersion);
 
     /// <summary>
     /// 并行请求所有清单地址，哪个先返回合法清单就用哪个；全部失败时抛出带逐项原因的异常。
     /// 不同网络下 Pages / jsDelivr 的快慢并不固定，串行等待第一个源超时会让用户白等 12 秒。
+    /// 传入 localVersion 时，版本低于当前版本的清单会被忽略：CDN 分支缓存可能仍返回上一版，
+    /// 不能让这种过期清单抢在正常源前面结束检查。
     /// </summary>
-    public static async Task<UpdateCheckResult> CheckAsync(IReadOnlyList<string> urls)
+    public static async Task<UpdateCheckResult> CheckAsync(
+        IReadOnlyList<string> urls,
+        string? localVersion = null)
     {
         if (urls == null || urls.Count == 0)
             throw new ArgumentException("没有配置更新地址", nameof(urls));
 
+        var local = ParseVersion(localVersion);
         var attempts = new List<string>();
         var pending = new Dictionary<Task<UpdateInfo?>, string>();
         foreach (var raw in urls)
@@ -104,6 +109,13 @@ internal static class UpdateChecker
                     if (info == null)
                         throw new InvalidOperationException("清单缺少 version/url，或字段不合法");
 
+                    if (local != null && ParseVersion(info.Version) is Version remote && remote < local)
+                    {
+                        attempts.Add($"{DisplayUrl(url)}：清单版本 {info.Version} 低于当前 {localVersion}，已忽略");
+                        Log.Write($"update check source stale: {url}: {info.Version} < {localVersion}");
+                        continue;
+                    }
+
                     Log.Write($"update check source ok: {url}");
                     return new UpdateCheckResult(info, url, attempts);
                 }
@@ -126,6 +138,9 @@ internal static class UpdateChecker
 
         throw new UpdateCheckException(attempts);
     }
+
+    private static Version? ParseVersion(string? value) =>
+        Version.TryParse(value, out var version) ? version : null;
 
     private static async Task<UpdateInfo?> CheckOneAsync(string url)
     {
