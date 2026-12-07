@@ -399,7 +399,8 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.6：Android 客户端（Kotlin + WebView）
 - [x] 0.7：macOS / Linux 客户端（Tauri 2，源码与 CI 已落地）
 - [x] 0.7.1：桌面端接入统一更新清单
-- [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换\n- [x] 0.7.3：桌面单实例、托盘、全局热键、退出恢复与桌面快捷方式
+- [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
+- [x] 0.7.3：桌面单实例、托盘、全局热键、退出恢复与桌面快捷方式
 - [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
 - [x] 1.0：Windows 稳定版 1.4.8 + 多平台统一更新清单

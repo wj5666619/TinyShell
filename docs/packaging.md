@@ -65,20 +65,25 @@ cd android
 
 ## 代码签名（建议）
 
-未签名的 exe 第一次运行会被 SmartScreen 拦。正式发布建议买 OV/EV 代码签名证书：
+未签名的 exe 第一次运行会被 SmartScreen 拦。正式发布建议买 OV/EV 代码签名证书。仓库自带脚本会签名、校验并确认 `Get-AuthenticodeSignature` 为 `Valid`：
 
 ```powershell
-signtool sign /f cert.pfx /p <password> /tr http://timestamp.digicert.com /td sha256 /fd sha256 dist\TinyShell.exe
+$env:TINYSHELL_SIGN_PFX = "C:\certs\tinyshell.pfx"
+$env:TINYSHELL_SIGN_PASSWORD = "<password>"
+.\scripts\sign-windows.ps1 -Exe dist\TinyShell.exe
 ```
 
-签名后体积不变，但用户体验会好很多。
+签名后体积不变，但用户体验会好很多。CI 用 `WINDOWS_CERT_PFX_BASE64` 与 `WINDOWS_CERT_PASSWORD` 两个 Secrets；没有证书时跳过签名。证书与 iOS 流程见 [`signing.md`](signing.md)。
 
 ## 自动发布（GitHub Actions）
 
-仓库自带两条工作流：
+仓库自带多条工作流：
 
 - `.github/workflows/ci.yml`：push / PR 时跑一次完整构建，产物作为 artifact 上传。
-- `.github/workflows/release.yml`：打 `v*` 标签时构建并创建 Release，附带 `TinyShell.exe`、`tools.json`、`app.json` 和按本次构建哈希生成的 `latest.json`。
+- `.github/workflows/desktop.yml`：构建 Tauri 桌面三平台（Windows NSIS、Linux deb/AppImage、macOS DMG）。
+- `.github/workflows/ios.yml`：构建 iOS 模拟器包并跑冒烟截图。
+- `.github/workflows/ios-release.yml`：手工触发签名 `.ipa`，可选上传 TestFlight；需要 Apple 证书 Secrets。
+- `.github/workflows/release.yml`：手工输入 tag 构建并创建 Release，附带 `TinyShell.exe`、`tools.json`、`app.json` 和按本次构建哈希生成的 `latest.json`；配置证书 Secrets 时先做 Authenticode 签名。
 
 发版前可以本地跑一遍：
 
@@ -161,5 +166,7 @@ $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 - [ ] Android：APK 覆盖安装版本号递增，签名与上一版一致
 - [ ] `CHANGELOG.md` 记录本次变更
 - [ ] 打标签、签名（可选）、上传更新清单与 `tools.json`
+
+
 
 

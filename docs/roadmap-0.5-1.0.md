@@ -15,8 +15,10 @@
 | 版本 | 范围 | 目标 |
 | --- | --- | --- |
 | 0.5.0 | Windows | 已实现：配置同步 + 单页 EXE 导出 |
-| 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |\n| 0.7.0 | Android | 已实现：3 个工具标签、3 个独立进程槽、重启恢复 |
-| 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |\n| 0.7.3 | macOS / Linux | 已实现：单实例、托盘、全局热键、退出恢复、桌面快捷方式；安装包待 CI |
+| 0.6.0 | Android | 已实现：共享工具库、手机 WebView、同步 |
+| 0.7.0 | Android | 已实现：3 个工具标签、3 个独立进程槽、重启恢复 |
+| 0.7.2 | macOS / Linux | 已实现：Tauri 2 桌面壳、共用工具库、WebDAV 同步、下载校验与 Windows/Linux 自动替换 |
+| 0.7.3 | macOS / Linux | 已实现：单实例、托盘、全局热键、退出恢复、桌面快捷方式；安装包待 CI |
 | 0.8.0 | iOS | 源码与模拟器构建完成；TestFlight 待 Apple 签名 |
 | 1.0.0 | Windows | 已发布：Windows 稳定版 1.0，统一清单、自动下载校验与替换 |
 | 1.1.0 | Windows | 已发布：`Ctrl+1…9` 工具快捷键、退出恢复标签、`rememberTabs` |

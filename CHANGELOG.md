@@ -18,6 +18,13 @@ macOS / Linux 桌面壳补齐单实例、托盘、全局热键、退出恢复和
 - 强制结束后重启，`open-windows.json` 恢复草料窗口；托盘与热键已注册，但热键前台切换未能用截图确认。
 - macOS / Linux 分支只编译通过，未在对应真机运行；0.7.3 安装包尚未发布。
 
+### 发布工程
+
+- 新增 `scripts/sign-windows.ps1`：`signtool` 签名后做 `verify` 与 `Get-AuthenticodeSignature` 检查；没有证书时以退出码 2 跳过，不生成假签名。
+- `release.yml` 增加可选 Authenticode 步骤，读取 `WINDOWS_CERT_PFX_BASE64` / `WINDOWS_CERT_PASSWORD`，在生成清单和 SHA-256 之前签名。
+- 新增 `.github/workflows/ios-release.yml`：macOS 15 上导入证书与描述文件、`xcodebuild archive`、导出 `.ipa`，可选 `altool` 上传 TestFlight。
+- 证书与 Secrets 清单见 `docs/signing.md`；当前仓库仍没有 Windows 代码签名证书和 Apple Developer 材料，所以 1.4.8 exe 与 iOS 模拟器包保持未签名状态。
+
 ## [0.7.0] - 2026-12-07
 
 Android 从一次一个工具页升级为最多 3 个工具标签，每个标签独立进程与 WebView 数据目录。
