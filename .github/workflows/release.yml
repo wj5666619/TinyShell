@@ -1,8 +1,15 @@
 name: release
 
+# 不在 tag push 时自动构建：正式的 Windows 包要先在本机实测，
+# 再手工上传 Release 资产；自动 CI 构建会用不同 SDK 重新编译，
+# 覆盖掉已校验的 exe，导致清单里的 SHA-256 与资产不一致。
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布 tag，例如 v1.4.7'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -12,7 +19,7 @@ jobs:
     # Android-only releases use tags like v0.6.1-android, desktop releases
     # use v0.7.0-desktop, iOS builds use v0.8.0-ios; none should trigger
     # the Windows exe pipeline.
-    if: ${{ !contains(github.ref_name, '-android') && !contains(github.ref_name, '-desktop') && !contains(github.ref_name, '-ios') }}
+    if: ${{ inputs.tag != '' && !contains(inputs.tag, '-android') && !contains(inputs.tag, '-desktop') && !contains(inputs.tag, '-ios') }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +44,7 @@ jobs:
       - name: 生成更新清单与发布包
         shell: pwsh
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = "${{ inputs.tag }}"
           $version = $tag.TrimStart('v')
           $exe = Get-Item dist/TinyShell.exe
           $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -85,6 +92,7 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag }}
           files: |
             dist/TinyShell-*.exe
             dist/TinyShell-*.zip

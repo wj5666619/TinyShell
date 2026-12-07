@@ -2123,7 +2123,30 @@ internal sealed class ShellWindow : Form
                 return;
             }
 
-            var downloaded = await UpdateService.DownloadAsync(info, _dataDir);
+            UpdateProgressForm? progressForm = null;
+            if (manual)
+            {
+                progressForm = new UpdateProgressForm(info.Version);
+                progressForm.Show(this);
+            }
+
+            string downloaded;
+            try
+            {
+                var progress = progressForm == null
+                    ? null
+                    : new Progress<UpdateService.DownloadProgress>(progressForm.Report);
+                downloaded = await UpdateService.DownloadAsync(info, _dataDir, progress);
+            }
+            finally
+            {
+                if (progressForm != null)
+                {
+                    progressForm.Close();
+                    progressForm.Dispose();
+                }
+            }
+
             var restart = MessageBox.Show(this,
                 $"新版本 v{info.Version} 已下载并通过 SHA-256 校验。{notes}\n\n" +
                 "现在重启并安装吗？当前标签会关闭，网页里未保存的内容请先保存。",

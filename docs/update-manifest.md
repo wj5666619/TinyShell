@@ -59,12 +59,21 @@
 - 清单本身不签名。信任来自 HTTPS、GitHub Release 和每个资产独立的 SHA-256；这写进 [`SECURITY.md`](../SECURITY.md)。
 - 版本号按平台各自比较，不假设所有平台同时发布。1.0 发布时可以让所有平台同版本，也可以像 0.5/0.6.2/0.7 一样各自独立。
 
+## 清单地址竞速
+
+Windows 1.4.5 起支持 `updateUrls` 配置多个清单地址；1.4.7 起不再逐个等待，而是并行请求所有地址：
+
+- 第一个返回合法清单的源直接采用，避免 Pages 或 jsDelivr 某一方慢时固定等待 12 秒。
+- 全部源都失败时才报错，并逐项列出主机/路径与失败原因。
+- 成功返回后，其它未完成请求会在后台观察异常，不阻塞主流程。
+
 ## 下载地址回退
 
 可选的 `downloadUrls` 是该平台更新包的候选地址，按数组顺序尝试：
 
 - 缺省时只使用 `url`，旧清单仍能升级。
 - Windows 1.4.6 与 Android 0.6.6 起支持逐源下载；某个源失败后删除该源的 `.part`，再试下一个。
+- Windows 1.4.7 起手动检查更新会显示下载进度窗，包含来源 `n/m`、百分比与已下载/总大小。
 - 每个源下载完都校验 `size` 与 `sha256`，不通过不会覆盖旧版本；全部失败才弹窗并列出每项原因。
 - 地址必须是 `https`；本机调试允许 `http://127.0.0.1` 与 `http://localhost`。
 - jsDelivr 会拒绝 `.exe` 扩展名，Windows 的 jsDelivr 副本以 `.bin` 托管，内容不变；客户端按版本号命名落盘文件，不依赖 URL 后缀。
@@ -84,7 +93,7 @@
 3. 优先使用 GitHub 资产摘要，没有摘要时下载后本地算 SHA-256；
 4. 写出顶层兼容字段和 `platforms`。
 
-发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.5、Android 0.6.6、桌面 0.7.2，各平台独立比较版本。
+发布 1.0 时把生成的 `latest.json` 作为 Release 资产上传，并在仓库根保留一份供检查。当前根目录的 `latest.json` 是混合版本清单：Windows 1.4.7、Android 0.6.6、桌面 0.7.2，各平台独立比较版本。
 
 ## 发布后刷新 jsDelivr
 
@@ -99,7 +108,7 @@ Invoke-RestMethod 'https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest
 
 ## 各客户端接入顺序
 
-1. Windows：`UpdateChecker` 已优先读 `platforms.windows-x64`，并回退旧字段；其余下载、校验、替换逻辑不变。
+1. Windows：1.4.7 起并行请求所有清单源，优先读 `platforms.windows-x64`，并回退旧字段；下载、校验、替换逻辑不变。
 2. Android：0.6.6 已接入 `platforms.android-arm64`，检查更新按 Pages → jsDelivr → raw 顺序回退；下载 APK 按 `downloadUrls` 的 jsDelivr → Pages → ghfast → GitHub 顺序回退，每个源校验大小与 SHA-256 后交给系统安装器。
 3. macOS / Linux：0.7.2 起桌面壳读取同一清单；Windows 便携版与 Linux AppImage 自动替换，macOS 打开 DMG，安装版不可写时回退下载页。
 4. iOS：只显示 App Store / TestFlight 提示，不做自更新。

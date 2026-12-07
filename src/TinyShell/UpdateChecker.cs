@@ -63,32 +63,64 @@ internal static class UpdateChecker
     public static Task<UpdateCheckResult> CheckAsync(string url) =>
         CheckAsync(new[] { url });
 
-    /// <summary>按顺序尝试多个清单地址；全部失败时抛出带逐项原因的异常。</summary>
+    /// <summary>
+    /// 并行请求所有清单地址，哪个先返回合法清单就用哪个；全部失败时抛出带逐项原因的异常。
+    /// 不同网络下 Pages / jsDelivr 的快慢并不固定，串行等待第一个源超时会让用户白等 12 秒。
+    /// </summary>
     public static async Task<UpdateCheckResult> CheckAsync(IReadOnlyList<string> urls)
     {
         if (urls == null || urls.Count == 0)
             throw new ArgumentException("没有配置更新地址", nameof(urls));
 
         var attempts = new List<string>();
+        var pending = new Dictionary<Task<UpdateInfo?>, string>();
         foreach (var raw in urls)
         {
             var url = raw?.Trim() ?? "";
             if (url.Length == 0) continue;
-
-            try
+            if (!IsAllowedUrl(url, allowLocalHttp: true))
             {
-                var info = await CheckOneAsync(url).ConfigureAwait(false);
-                if (info == null)
-                    throw new InvalidOperationException("清单缺少 version/url，或字段不合法");
-
-                Log.Write($"update check source ok: {url}");
-                return new UpdateCheckResult(info, url, attempts);
+                attempts.Add($"{DisplayUrl(url)}：不是允许的 https 地址");
+                continue;
             }
-            catch (Exception ex)
+            if (pending.Values.Contains(url, StringComparer.OrdinalIgnoreCase)) continue;
+            pending[CheckOneAsync(url)] = url;
+        }
+
+        if (pending.Count == 0)
+            throw new UpdateCheckException(attempts);
+
+        try
+        {
+            while (pending.Count > 0)
             {
-                var reason = $"{DisplayUrl(url)}：{Friendly(ex)}";
-                attempts.Add(reason);
-                Log.Write($"update check source failed: {url}: {ex.GetType().Name}: {ex.Message}");
+                var done = await Task.WhenAny(pending.Keys).ConfigureAwait(false);
+                var url = pending[done];
+                pending.Remove(done);
+
+                try
+                {
+                    var info = await done.ConfigureAwait(false);
+                    if (info == null)
+                        throw new InvalidOperationException("清单缺少 version/url，或字段不合法");
+
+                    Log.Write($"update check source ok: {url}");
+                    return new UpdateCheckResult(info, url, attempts);
+                }
+                catch (Exception ex)
+                {
+                    var reason = $"{DisplayUrl(url)}：{Friendly(ex)}";
+                    attempts.Add(reason);
+                    Log.Write($"update check source failed: {url}: {ex.GetType().Name}: {ex.Message}");
+                }
+            }
+        }
+        finally
+        {
+            // 已经有一个源成功时，其余请求可能还在跑；观察异常，避免未处理任务。
+            foreach (var task in pending.Keys)
+            {
+                _ = task.ContinueWith(t => { var ignored = t.Exception; }, TaskScheduler.Default);
             }
         }
 

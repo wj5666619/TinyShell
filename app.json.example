@@ -21,10 +21,10 @@
   "backgroundColor": "#0A0C0F",
   "icon": "",
   "userAgent": "",
-  "updateUrl": "https://wj5666619.github.io/TinyShell/latest.json",
+  "updateUrl": "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/latest.json",
   "updateUrls": [
-    "https://wj5666619.github.io/TinyShell/latest.json",
     "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/latest.json",
+    "https://wj5666619.github.io/TinyShell/latest.json",
     "https://raw.githubusercontent.com/wj5666619/TinyShell/main/latest.json"
   ],
   "autoUpdate": true

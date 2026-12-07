@@ -52,8 +52,22 @@ internal static class UpdateService
         }
     }
 
+    public sealed record DownloadProgress(
+        string Phase,
+        int SourceIndex,
+        int SourceCount,
+        long Received,
+        long? Total,
+        string Url,
+        string? Message)
+    {
+        public int Percent => Total.HasValue && Total.Value > 0
+            ? (int)Math.Min(100, Math.Max(0, (double)Received * 100 / Total.Value))
+            : -1;
+    }
+
     public static async System.Threading.Tasks.Task<string> DownloadAsync(
-        UpdateChecker.UpdateInfo info, string dataDir)
+        UpdateChecker.UpdateInfo info, string dataDir, IProgress<DownloadProgress>? progress = null)
     {
         if (string.IsNullOrWhiteSpace(info.Sha256))
             throw new InvalidOperationException("更新清单缺少 sha256，已拒绝自动下载");
@@ -67,8 +81,9 @@ internal static class UpdateService
         var temp = target + ".part";
         var attempts = new List<string>();
 
-        foreach (var raw in urls)
+        for (var index = 0; index < urls.Count; index++)
         {
+            var raw = urls[index];
             var url = raw?.Trim() ?? "";
             if (url.Length == 0) continue;
             if (!UpdateChecker.IsAllowedUrl(url, allowLocalHttp: true))
@@ -79,9 +94,15 @@ internal static class UpdateService
 
             try
             {
-                var downloaded = await DownloadOneAsync(url, info, target, temp).ConfigureAwait(false);
+                progress?.Report(new DownloadProgress(
+                    "connecting", index + 1, urls.Count, 0, info.Size, url,
+                    index == 0 ? "正在连接下载源" : "正在切换下载源"));
+                var downloaded = await DownloadOneAsync(
+                    url, info, target, temp, progress, index + 1, urls.Count).ConfigureAwait(false);
                 if (attempts.Count > 0)
                     Log.Write($"update download succeeded after {attempts.Count} failures: {url}");
+                progress?.Report(new DownloadProgress(
+                    "done", index + 1, urls.Count, info.Size ?? 0, info.Size, url, "下载完成，校验通过"));
                 return downloaded;
             }
             catch (Exception ex)
@@ -90,14 +111,27 @@ internal static class UpdateService
                 attempts.Add(reason);
                 Log.Write($"update download source failed: {url}: {ex.GetType().Name}: {ex.Message}");
                 TryDelete(temp);
+                progress?.Report(new DownloadProgress(
+                    "source-failed", index + 1, urls.Count, 0, info.Size, url, FailureHint(ex)));
             }
         }
 
         throw new UpdateDownloadException(attempts);
     }
 
+    private static string FailureHint(Exception ex)
+    {
+        if (ex is TaskCanceledException) return "连接超时，切换下一个";
+        if (ex is HttpRequestException) return "网络错误，切换下一个";
+        if (ex is IOException) return "下载中断，切换下一个";
+        if (ex.Message.Contains("SHA-256")) return "校验失败，切换下一个";
+        if (ex.Message.Contains("大小")) return "大小不一致，切换下一个";
+        return "下载失败，切换下一个";
+    }
+
     private static async System.Threading.Tasks.Task<string> DownloadOneAsync(
-        string url, UpdateChecker.UpdateInfo info, string target, string temp)
+        string url, UpdateChecker.UpdateInfo info, string target, string temp,
+        IProgress<DownloadProgress>? progress, int sourceIndex, int sourceCount)
     {
         TryDelete(temp);
         using (var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead)
@@ -110,8 +144,31 @@ internal static class UpdateService
 
             using var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
             using var output = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None);
-            await input.CopyToAsync(output).ConfigureAwait(false);
+            var buffer = new byte[64 * 1024];
+            long received = 0;
+            long lastReport = 0;
+            var effectiveTotal = total ?? info.Size;
+            progress?.Report(new DownloadProgress(
+                "download", sourceIndex, sourceCount, 0, effectiveTotal, url, "正在下载"));
+
+            while (true)
+            {
+                var read = await input.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false);
+                if (read <= 0) break;
+                await output.WriteAsync(buffer, 0, read).ConfigureAwait(false);
+                received += read;
+                if (received - lastReport >= 64 * 1024)
+                {
+                    lastReport = received;
+                    progress?.Report(new DownloadProgress(
+                        "download", sourceIndex, sourceCount, received, effectiveTotal, url, "正在下载"));
+                }
+            }
         }
+
+        progress?.Report(new DownloadProgress(
+            "verifying", sourceIndex, sourceCount,
+            new FileInfo(temp).Length, new FileInfo(temp).Length, url, "正在校验 SHA-256"));
 
         var length = new FileInfo(temp).Length;
         if (info.Size.HasValue && length != info.Size.Value)
