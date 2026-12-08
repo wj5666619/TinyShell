@@ -12,6 +12,7 @@ internal sealed class LaunchOptions
     public string? ConfigPath { get; private set; }
     public string? ToolsPath { get; private set; }
     public string? OpenToolId { get; private set; }
+    public string? OpenFilePath { get; private set; }
 
     public static LaunchOptions Parse(string[] args)
     {
@@ -44,6 +45,9 @@ internal sealed class LaunchOptions
                 case "--open":
                     options.OpenToolId = NextValue(args, ref i, "--open");
                     break;
+                case "--open-file":
+                    options.OpenFilePath = NextValue(args, ref i, "--open-file");
+                    break;
             }
         }
 
@@ -70,6 +74,7 @@ internal sealed class LaunchOptions
           --config <文件>          指定配置文件（默认 exe 同目录 app.json）
           --tools <文件>           指定工具列表（默认 exe 同目录 tools.json）
           --open <工具 id>         启动后直接打开某个工具
+          --open-file <文件>       配合 --open 把文件交给工具页；单独使用则从卡片选择
           --no-single-instance     跳过单实例限制，允许多开
           -h, --help               显示这份帮助
 

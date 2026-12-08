@@ -1,5 +1,286 @@
 # 变更记录
 
+## [1.9.0] - 2026-12-08
+
+添加与权限：一键建卡自动识别、权限与隐私中心、手机扫码添加。
+
+### 新增
+
+- **一键建卡**：`ShellWindow.ProbeToolUrlAsync` 拉取网页并解析 `<title>`、`og:title`、`og:description`、`description`、`icon` / `apple-touch-icon` 与 `theme-color`，返回 `{ ok, url, host, name, title, description, icon, color, error }`；相对图标转绝对地址，`#RGB` / `#RRGGBB` / `rgb()` / `rgba()` 统一为 `#RRGGBB`。网络失败时保留域名与 `/favicon.ico` 回退。
+- **自动识别入口**：添加工具弹窗在网页地址旁新增「自动识别」；从首页拖入网址生成的卡片打开后自动识别；识别结果只填充空字段，不覆盖已填写内容。`bridge.js` 新增 `probeUrl(url)`。
+- **权限与隐私中心**：`UiSettings` 增加 `Permissions`，覆盖 `camera`、`microphone`、`clipboard`、`notifications`、`geolocation`、`sensors`、`other`，每项可选 `ask` / `allow` / `deny`。`ShellWindow` 订阅 `CoreWebView2.PermissionRequested`，按策略直接允许/拒绝；`ask` 时弹原生是/否框。
+- **权限 API**：`getPermissions()` / `setPermissions(policy)`，首页「更多」命令面板新增「权限与隐私」，七行权限各有「询问 / 允许 / 拒绝」三档。
+- **手机扫码**：桌面右键在线卡片新增「手机扫码添加」，宿主用 ZXing.Net 生成 360×360 PNG，二维码内容是 `tinyshell.tool` JSON（名称、说明、地址、颜色、图标），返回 `{ name, payload, dataUri }`；`bridge.js` 新增 `toolQr(id)`。
+- **Android 扫码导入**：首页顶部新增「扫」，命令面板新增「扫码添加」；接入 `zxing-android-embedded`，扫描二维码后按地址查找已有卡片，存在则更新名称/说明/图标/颜色，不存在则新建；新增 `CAMERA` 权限与可选相机 feature。
+- **iOS 扫码源码**：新增 `ToolScannerSheet`（VisionKit `DataScannerViewController`），首页工具栏新增扫码按钮；二维码内容复用同一套 `tinyshell.tool` JSON，按地址更新或新建。iOS 端未在本机出包。
+- 版本号、首页页脚、Android 版本号、iOS 工程版本、UA、`latest.json`、`docs` 与下载资产更新为 Windows 1.9.0 / Android 0.9.0 / iOS 0.9.0。
+
+### 验证
+
+- `build.ps1`：发布 exe 5,405,696 B，SHA-256 `593fef494646991bdd25ddf059cf5ed9486b387d9cf95351b3c79518082145ce`。
+- 自动识别：`https://example.com` 返回 `Example Domain` 与 `/favicon.ico`；`https://www.bilibili.com` 返回标题、说明与 512px 图标；`https://www.baidu.com` 标题为空时回退 `baidu.com`，不阻塞保存。
+- 权限：默认七项均为 `ask`；`camera=allow`、`microphone=deny` 写入并回读一致；`notifications=allow` 后 Tinypng 页面 `Notification.requestPermission()` 返回 `granted`。
+- 扫码：`toolQr('caoliao')` 生成 12,880 B PNG；用宿主 `labScan` 解码得到同一份 `tinyshell.tool` JSON；首页右键菜单出现「手机扫码添加」，点击后弹窗显示二维码、名称与地址。
+- Android：`gradlew.bat assembleRelease` 构建通过，APK 3,015,528 B，SHA-256 `b61f5cdb4b411376c64c48505a4803b72e89ce4c846ee286c1916bb951429f3e`；模拟器安装后首页页脚 `v0.9.0`，顶部「扫」打开 `CaptureActivity` 并显示“对准电脑上的工具二维码”。
+- 截图：`docs/windows-1.9.0.png`、`docs/windows-1.9-qr.png`、`docs/android-0.9.0-home.png`、`docs/android-0.9.0-reader.png`。
+
+### 已知边界
+
+- 权限策略是全局七项，未做「每个工具单独覆盖」。
+- iOS 扫码源码未在 macOS / Xcode 中编译，也未出 `.ipa`；当前只确认源码结构与协议一致。
+- Android 模拟器无可用相机画面，扫码页启动与提示已实测，实际二维码导入需在真机完成。
+
+## [1.8.0] - 2026-12-08
+
+工作台增强：分组、收藏与最近使用，双工具并排，独立窗口，统一下载中心与文件拖出。
+
+### 新增
+
+- **工具分组、收藏与最近使用**：`ToolDefinition` 增加 `Group`，`ToClientArray` 输出 `group`；首页左侧新增 `GROUPS` 动态导航和「收藏 / 最近使用」入口，右键菜单增加「设置分组…」，分组筛选使用 `group:名称`。
+- **最近使用**：`UiSettings` 增加 `RecentToolIds`，每次打开工具写入并保存到 `ui.json`，保留最近 12 条；首页从 `getFeatureState().recent` 读取并过滤已删除的卡片。
+- **双工具并排**：`ShellWindow` 增加 `_splitTab`、`ShowSplit` 与 `LayoutViewsCore`，两个 WebView2 在窗口内左右各半（中间 8px 缝隙），点击右侧标签会交换主次，关闭一侧恢复单页；右键「并排打开（右侧）」和 `openTool(id, profile, true)` 都可触发。
+- **独立新窗口**：新增 `DetachedToolWindow`，用独立 `Form` + WebView2 打开单个工具，共用原工具 profile、桥接脚本与注入脚本；右键「在独立窗口打开」和 `openDetached(id)` 都可触发。
+- **统一下载中心**：新增 `DownloadCenterForm` / `DownloadEntry`，订阅 `CoreWebView2.DownloadStarting`，所有下载改写到 `downloads` 目录（可由 `ui.json` 的 `downloadDir` 覆盖），重名自动追加 ` (2)`；列表显示文件、状态、进度、大小和来源，支持取消、清除已完成和打开目录。
+- **文件拖出**：下载列表使用 `DataFormats.FileDrop` + `DoDragDrop`，条目可直接拖到资源管理器；状态变化与完成时托盘气泡提示。
+- `bridge.js` 新增 `setToolGroup`、`openDetached`、`openDownloadCenter`，`openTool` 增加第三参数 `split`；`getFeatureState` 增加 `recent`、`downloads`、`downloadDir`。
+- 首页页脚新增「下载」入口，命令面板新增下载中心动作；页脚在窄窗口下改为单行省略，避免按钮换行。
+- 版本号、首页页脚、UA、`latest.json`、`docs` 与下载资产更新为 1.8.0。
+
+### 验证
+
+- `dotnet build src/TinyShell/TinyShell.csproj -c Release`：0 警告 0 错误。
+- `build.ps1 -OutDir dist`：发布 exe 5,390,336 B，SHA-256 `f8ccfd397fab96c2a2648a9e080448dc511bc0fa0d638d1f68dabde1a55a27d4`。
+- CDP 实测首页：14 张卡片、页脚 `v1.8.0`、`全部工具14 / 在线工具4 / 本地页面10 / 收藏0 / 最近使用0`；页脚无横向溢出。
+- 分组：`setToolGroup('notes','效率')` 返回 14 个工具且 `notes.group=效率`，首页出现「效率2」；点击分组后只显示 1 张卡。
+- 分屏：`openTool('notes')` 后 `openTool('timer', null, true)`，CDP 同时看到便签、番茄钟与首页三个页面；`docs/windows-1.8.0-split.png` 实拍左右各半。
+- 独立窗口：`openDetached('notes')` 后窗口标题「便签 · 独立窗口」，独立页面加载成功；`docs/windows-1.8.0-detached.png`。
+- 下载：首页触发 blob 下载后写入 `downloads\tiny-shell-download-test.txt`（21 B），下载中心显示「已完成」；`docs/windows-1.8.0-downloads.png`。
+- 截图：`docs/windows-1.8.0-home.png`、`windows-1.8.0-split.png`、`windows-1.8.0-downloads.png`、`windows-1.8.0-detached.png`，均由 `PrintWindow(PW_RENDERFULLCONTENT)` 捕获。
+
+### 已知边界
+
+- 独立窗口未接 `DownloadStarting`，从独立窗口下载的文件不进入统一下载中心。
+- 分屏固定左右两页，不支持上下分屏、三页或重启自动恢复。
+- 文件从下载中心拖到资源管理器的真实鼠标操作未做桌面级录屏；`ItemDrag` 与 `FileDrop` 数据格式已实现。
+- 下载中心的原生标题栏仍是系统样式，未做 DWM 深色标题栏。
+
+## [1.7.0] - 2026-12-08
+
+桌面九项增强：工具包、文件交接、工作区、便携模式、单页 EXE、离线收藏、多账号、备份迁移与剪贴板捕获。
+
+### 新增
+
+- **工具包 `.tinytools`**：新增 `ToolPackageService`，支持 zip（`package.json` + `icons/`）或 JSON 的导出、导入、URL 订阅与来源记录；导入图标改为相对路径 `toolpackages/<包>/icons/…`，随数据目录迁移仍可解析。
+- **文件拖到卡片/工具**：`ShellWindow` 接收原生拖放；有活动工具时交给当前工具，否则按首页卡片命中或弹原生工具选择器；WebView2 `AllowExternalDrop=false`，避免子窗口吞掉文件。文件通过 `PendingFile` 在导航完成后用 CDP `DOM.setFileInputFiles` 填入上传框，同时广播 `tinyshell-file`。
+- **工作区快照**：新增 `WorkspaceStore`，保存标签（工具 id、profile、URL、标题、激活序号）到 `workspaces.json`；首页与命令面板可保存、恢复、删除。
+- **便携模式**：`ShellPaths.Portable` 检测 exe 旁 `portable.flag`，数据根改为 `exe\data`；页脚「更多」可一键创建。
+- **单页 EXE 增强**：新增 `ExportOptionsForm` 导出选项面板；`SinglePagePayload` 支持 `Icon/Splash/TopMost/AutoStart/DownloadDir`；`pack` 增加 `--icon/--splash/--topmost/--autostart/--download-dir`。
+- **离线收藏**：`saveOffline` 用 Readability 抽取正文，生成 `offline/<id>/index.html` 并新增本地卡片；`Ctrl+Shift+S` 可触发。
+- **同站点多账号**：`openTool(id, profile)` 与 `newToolSession`，同一工具可开多个独立 WebView2 profile，标签标题追加「· 会话」。
+- **一键备份/迁移**：新增 `BackupService`，zip 内 `manifest.json` + `data/`，默认跳过 `webview`，带登录态时跳过 Cache/Code Cache/GPUCache/ShaderCache/Service Worker/logs/Crashpad；恢复校验 appId。
+- **剪贴板快速捕获**：新增 `UiSettingsStore`，后台 1.2 秒轮询文本剪贴板，识别 `http/https` 写 `ui.json` 并弹托盘气泡，点击可打开地址输入框。
+- 新增 `OpenWithService`，只写 `HKCU\Software\Classes\TinyShell.<id>` 和 `.ext\OpenWithProgids`，命令 `exe --open <toolId> --open-file "%1"`，不抢默认打开方式。
+- `bridge.js` 新增 `newToolSession/getFeatureState/setClipboardCapture/listWorkspaces/saveWorkspace/openWorkspace/deleteWorkspace/importToolPackage/importToolPackageUrl/exportToolPackage/listToolPackageSources/syncToolPackages/saveOffline/backupData/restoreBackup/enablePortable/registerOpenWith/pickFileForTool/prompt`；首页新增「更多」、工作区项与右键菜单。
+- 版本号、首页页脚、UA、`latest.json`、`docs` 与下载资产更新为 1.7.0。
+
+### 验证
+
+- `dotnet build src/TinyShell/TinyShell.csproj -c Release`：0 警告 0 错误。
+- `build.ps1 -OutDir dist`：发布 exe 5,370,880 B，SHA-256 `15ee36d1497d7ef0bcf3fee6154216522d898106586dd491c4d852ab61d41b72`。
+- 便携模式：`tmp-final\portable.flag` 生效，日志 `embedded web root`、`tools loaded: 14 个`，数据写入 `tmp-final\data\apps\小壳`。
+- 工作区：`api.saveWorkspace('测试工作区')` 返回 1 个标签，`openWorkspace` 恢复 1 个；`workspaces.json` 已写入。
+- 文件交接：本地上传页 + `--open uploadtest --open-file sample.txt`，日志 `file handoff: tool-uploadtest … filled=True`。
+- 工具包图标：导入带 `icons/test.png` 的 zip 后，工具 `icon` 为 `toolpackages/<包>/icons/test.png`，文件 7,573 B；卡片图标相对路径可被 `ResolveIconPath` 解析。
+- 备份/恢复：`BackupService.Create` 生成 5 文件、2,569 B 的 zip，`Restore` 恢复 5 文件、0 skipped。
+- 剪贴板：`Set-Clipboard` 写入测试 URL 后，`ui.json` 出现 `lastClipboardUrl`。
+- 多账号：`api.openTool('notes','p-test')` 后日志 `profile ready: p-test`，与默认账号并存。
+- 离线收藏：`api.saveOffline()` 返回 `title=Example Domain`、3,054 B、工具 15→16，生成本地 HTML。
+- IPC/OpenWith：`--open notes --open-file sample.txt` 触发 `ipc open-file`；`registerOpenWith('notes','tinyshelltest')` 写入注册表命令。
+- 单页 EXE：`pack https://example.com --icon … --splash … --topmost --download-dir …` 输出 6,426,794 B，启动标题「示例单页」、`topmost=True`。
+- 最终首页截图 `docs/windows-1.7.0.png`：14 张卡、页脚 `v1.7.0`、`更多` 与新增入口。
+
+### 已知边界
+
+- 文件真实鼠标拖拽未做桌面级录制；IPC 文件交接与 CDP 填框已验证。`AllowExternalDrop=false` 是否在所有 WebView2 版本都把外部文件交给父窗体，仍需实机复核。
+- 备份/恢复、工具包导出、`ExportOptionsForm` 的原生保存/打开对话框未逐项手点；服务层与 URL 导入已验证。
+- 原生 `prompt` 窗口能弹出，但自动化键盘输入未稳定确认；单页启动图是独立 TopMost 窗体，PrintWindow 抓主窗只能得到黑底，未从整桌确认视觉。
+- `RestoreNow` 只返回 `restart`，不会自动重启；含登录态的恢复需手动重启。
+- `ToolPackageService.Import` 的 `copyIds` 参数仍未使用；`ReloadHomePage` 仍未调用。
+
+## [1.6.0] - 2026-12-08 增补
+
+开启动画设置、首页网址拖放与启动覆盖层稳定性修复。
+
+### 新增
+
+- **开启动画设置**：新增 `IntroStore`，配置写入 `%LOCALAPPDATA%\TinyShell\apps\小壳\intro.json`；支持「每次启动 / 每天一次 / 仅首次 / 关闭」四种模式，默认静音，记录上次播放日期与是否已播放。
+- 首页页脚新增「启动动画」按钮与设置弹窗，可切换频率、默认静音、立即预览并保存；预览不消耗每天一次/仅首次次数。
+- `intro.html` 通过 `#muted=1` / `#muted=0` 控制初始静音；`bridge.js` 新增 `getIntroSettings`、`saveIntroSettings`、`previewIntro`。
+- **首页拖入网址**：拖动 `text/uri-list` 或 `text/plain` 的 `http/https` 链接到首页，松手后预填「添加工具」表单，名称取域名；文件/图片拖放仍提示拖到具体工具页。
+
+### 修复
+
+- 启动覆盖层从主窗体子控件改为独立无边框 `Form`，避免 WebView2 子窗口 z-order 抢位；修复点击「跳过」或动画结束后工作台白屏的问题。
+- `IntroStore.Save` 对空模式参数回退到 `daily`，消除 nullable 编译警告。
+- 复核并保留卡片右键菜单（置顶、编辑、快捷方式、导出 EXE、删除）与卡片拖拽排序，不重复实现。
+
+### 验证
+
+- `build.ps1 -OutDir dist` 构建通过，发布 exe 5,301,760 B。
+- 最终版启动页完整播放 1080p 拔刀斩；点击「跳过」后工作台内容正常显示，无白屏。
+- 设置弹窗可读取当前模式并显示「关闭 / 内置 1080p 启动片」；`previewIntro` 桥接已触发。
+- 1080p 启动片 2,839,931 B，8.08 秒，1920×1080、24fps、H.264/AAC；4K 母版保留在 `assets/media/intro-4k-master.mp4`，不参与打包。
+
+## [1.6.0] - 2026-12-07
+
+Windows 工具实验室：8 个本机能力共用 `app/tools/lab/index.html` 与宿主 `LabService`，旧工具库首次启动自动补齐到 14 张卡。
+
+### 新增
+
+- **局域网快传**：`TcpListener` 自建带 8 位 token 的轻量 HTTP 页，支持根页文件列表、`GET /download` 下载和 `PUT /upload` 上传；端口 8765 被占用时自动换空闲端口。
+- **语音转文字**：检测 `lab\whisper`、`lab`、`tools\whisper` 下的 `whisper-cli.exe` / `main.exe` 与 `ggml-*.bin`，调用 CLI 输出 txt；未安装时给中文安装提示。
+- **硬件监控**：WMI 读 CPU 名称与占用、内存、显卡、开机时长，`DriveInfo` 枚举固定磁盘。
+- **扫码识别**：`ZXing.Net 0.16.10` 解码 QR、Data Matrix、Code128/39、EAN/UPC；只支持选图片。
+- **API 调试**：宿主 `HttpClient` 代理，绕过 CORS，返回状态码、耗时、响应头和 2 MB 截断响应体。
+- **Syncthing**：检测常见安装路径，启动 `serve --gui-address=127.0.0.1:8384 --no-browser`，可停止并打开 Web UI。
+- **朗读**：`System.Speech` SAPI，列声音、语速 -10..10、音量 0..100、停止。
+- **本地 AI**：Ollama `/api/tags` 模型列表与 `/api/chat` 非流式对话；未安装时给安装入口。
+- 新增 8 张 256×256 卡片图标；`ToolCatalog.AppendEmbeddedTools` 在升级时一次性补齐旧库，写完 `lab-tools-1.6` 标记后不再重复追加。
+- 版本号、UA、首页页脚、官网与 `latest.json` 更新为 1.6.0。
+
+### 验证
+
+- `dotnet build src/TinyShell/TinyShell.csproj -c Release --no-restore`：0 警告 0 错误。
+- 发布 exe 1,669,120 B，SHA-256 `0a9859ec1d16037e367665c4c8853f1ff52bc41ca017c4ff0454ed30af84882e`；zip 1,411,343 B，SHA-256 `dbfd3535366ba32f234a4a96690aeb5e64e17a0fbcb5a2e333e3c31a0068a2da`。
+- 宿主冒烟：局域网 GET 根页 10,516 B、PUT 上传 `smoke.txt` 成功、GET 下载返回 `hello tinyshell`；停止后 `running=false`。
+- 硬件：i5-14600KF、RTX 5060 Ti、内存 51%、开机约 5 小时、C/D 盘容量正常。
+- 扫码：ZXing 生成指向 Pages 的 QR，再解码得到 `https://wj5666619.github.io/TinyShell/`，`format=QR_CODE`。
+- 朗读：列出 Microsoft Huihui Desktop / Zira Desktop，`Speak` 返回 `speaking=true`，`StopSpeak` 返回 `false`。
+- API 代理：`GET https://example.com/` 返回 200，响应体 577 B。
+- Ollama 未启动时返回 `HttpRequestException`，页面显示安装入口，不崩溃。
+- 首页截图 14 张卡（4 在线 / 10 本地），页脚 `v1.6.0`；朗读页、本地 AI 页截图正常。
+- 旧 6 卡工具库启动后自动变为 14 张；备份在 `tools.json.bak-1.6`。
+
+### 已知边界
+
+- 8 项只在 Windows 宿主实现；Android / iOS / Tauri 没有 `lab*` 桥接。
+- 局域网是 dufs / LocalSend 思路的自有实现，未做 LocalSend 协议互通。
+- 扫码只支持图片，不支持摄像头实时扫描。
+- Whisper / Syncthing / Ollama 不自动下载，需用户把程序或模型放到约定目录或自行安装。
+- TTS 当前只走 SAPI，页面文案中的 Piper 尚未接入。
+- 未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+
+## [1.5.1] - 2026-12-07
+
+修复启动时 WebView2 数据目录被旧子进程占用，导致 `0x800700AA` 和空白窗口的问题。
+
+### 修复
+
+- `StartAsync` 创建 WebView2 环境时，遇到 `0x800700AA` 每 1.5 秒重试，最多 6 次。
+- `EnsureCoreAsync` 创建 profile controller 时同样重试，最多 8 次；其他错误仍回退默认 profile。
+- 自动更新助手等待旧进程退出后，再等 5 秒启动新版，给 WebView2 子进程留退出时间。
+- 重试仍失败时的弹窗改为可操作提示：从托盘打开已有实例，或结束任务管理器里的 `TinyShell.exe` 再启动。
+- 版本号、UA、首页页脚更新为 1.5.1。
+
+### 验证
+
+- 独占 `webview\EBWebView\lockfile` 模拟占用：前 3 次报 `0x800700AA`，释放后第 4 次自动成功，`profile ready: home`。
+- 关闭窗口后 0.4 秒内立即重开，1.5.1 正常进入首页，无空白弹窗。
+- 第二个实例仍只通知首个实例显示窗口并退出。
+- exe 1,361,920 B，SHA-256 `a11f25b919d054ba4a948e406877a7a09eb38c04c2eeca71924b5e87c614bd56`。
+- 记录见 `docs/windows-1.5.1-verification.md`，截图 `docs/windows-1.5.1.png`。
+
+### 已知边界
+
+- 未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+- 只在 WebView2 158 上回归，其他运行时版本未逐一测试。
+
+## [0.8.1] - 2026-12-07
+
+Android 对齐 Windows 1.5.0 的命令面板、阅读模式与在线工具状态点。
+
+### 新增
+
+- 首页「⌕」命令面板：4 个动作（添加工具、检查更新、配置同步、刷新工具状态）加全部工具卡片；输入实时过滤，点按执行。
+- `ToolStatusChecker`：HEAD 优先，403/405/501 回退 GET，10 秒超时，4 线程并发；401/403 记 `auth`，2xx/3xx 记 `ok`，其余 `down`。
+- 卡片右侧 8dp 状态点，灰/绿/黄/红四态；长按显示 HTTP 码与耗时；本地页面不显示。
+- 工具页 `Aa` 阅读按钮：在线页注入 Mozilla Readability 与 `reader.js`，进入深色阅读视图；再次点按 `reload()` 恢复。
+- 随 APK 打包 `assets/readability.js`、`assets/reader.js`、Apache-2.0 许可证与 NOTICE。
+
+### 修复
+
+- 命令面板第一版用 `selectableItemBackground` 作为动态行背景，`Context.getDrawable` 抛异常导致进程崩溃；改为透明行 + 深色 `GradientDrawable` 对话框背景。
+
+### 验证
+
+- APK 2,787,760 B，SHA-256 `6fb96ccde8b49ec993c7a7484a7aaa21a86b8545842722751fde2d908f5b289a`，`versionCode=801`、`versionName=0.8.1`。
+- 首页 4 个在线工具状态点全绿；命令面板搜索 `tiny` 只剩 TinyPNG；TinyPNG 页 `Aa` 进入阅读视图，再点恢复上传界面。
+- 记录见 `docs/android-0.8.1-verification.md`。
+
+### 已知边界
+
+- 只在 API 35 模拟器验证，未上实体手机；状态点提示与阅读模式未做断网/403 真机回归。
+- 命令面板只有点按入口，没有 Android 快捷键。
+
+## [1.5.0] - 2026-12-07
+
+Windows 工作台加入命令面板、阅读模式和在线工具状态点。
+
+### 新增
+
+- `Ctrl+K` 命令面板：列出添加工具、检查更新、配置同步、刷新工具状态 4 个动作和全部工具卡片；支持实时搜索、上下键选择、Enter 执行；在工具页按 `Ctrl+K` 会先回首页再打开面板。
+- 在线工具状态点：首页启动后检查一次，之后每 5 分钟复检；原生端用 `HttpClient` 发 HEAD，遇 403/405/501 回退 GET，10 秒超时，并发上限 4；401/403 记为 `auth`（黄），2xx/3xx 记为 `ok`（绿），其余 `down`（红）；提示框显示 HTTP 码与耗时。
+- 阅读模式：在线工具页按 `Ctrl+Alt+R`，用 Mozilla Readability（Apache-2.0）提取正文并替换为深色阅读视图；再按一次 `location.reload()` 恢复网页。本地页面不支持。
+- 首页快捷键提示补充命令面板、阅读模式、桌面快捷方式入口。
+
+### 修复
+
+- 阅读模式最初绑定 `Ctrl+Shift+R`，被 WebView2 浏览器加速键“硬刷新”拦截；改为 `Ctrl+Alt+R` 后实测可用。
+- 更新包补入 `Readability.LICENSE.txt`（Apache-2.0 全文）与 `Readability.NOTICE.txt`。
+
+### 验证
+
+- 单文件 exe 1,359,360 B，SHA-256 `8475a8fa7213a420e6e63c155b62bfc2a6853ea8c845e7a1bcbc9a4a75d438e3`。
+- 首页状态点正常显示；刷新状态后 4 个在线工具全部变绿；命令面板在首页和工具页都能打开，搜索 `tiny` 只剩 TinyPNG，Enter 可打开；TinyPNG 页 `Ctrl+Alt+R` 成功进入阅读视图，再按一次恢复原网页。
+- 命令面板从工具页回到首页的路径已实测；本地页面仍不显示状态点。
+
+### 已知边界
+
+- 阅读模式只有快捷键入口，没有工具栏按钮或右键菜单。
+- Android 0.8.1 已补齐命令面板、状态点和阅读模式；Tauri 0.7.4 已完成源码对齐，但安装包未构建。
+- 本版未做 Authenticode 签名，首次运行仍可能触发 SmartScreen。
+
+## [0.7.4] - 2026-12-07
+
+Tauri 桌面壳对齐 Windows 1.5.0 的命令面板、阅读模式与在线工具状态点。
+
+### 新增
+
+- `checkTools`：读取工具库在线 URL，HEAD 优先，403/405/501 回退 GET，10 秒超时，返回状态、HTTP 码、耗时与错误。
+- `toggleReader`：外网工具页注入 Readability，进入深色阅读视图；再次切换调用 `webview.reload()` 恢复原网页。
+- `commandPalette`：工具页触发后显示主窗口并打开命令面板。
+- 工具窗口注入 `Ctrl+Alt+R` 与 `Ctrl+K` 键盘处理。
+- `app/bridge-tauri.js` 增加三个桥接 API，新增 `desktop/src-tauri/src/reader.js`。
+
+### 修复
+
+- 工具窗口 `tiny_call` 被 ACL 拦截：新增 `permissions/tiny-call.toml`，并按 `main` 与 `tool-*` 拆成两份 capability。外网工具窗口只拿到 `allow-tiny-call`，不再获得 `core:default`。
+- 退出阅读模式由页面 `location.reload()` 改为 Rust 侧 `webview.reload()`，避免外网页面不执行重载。
+
+### 验证
+
+- `cargo test` 13 项通过；`cargo build --release` 通过。
+- 4 个在线工具状态点为绿色，HTTP 200；主窗口命令面板 10 项。
+- TinyPNG 页 `Ctrl+Alt+R` 可进入和退出阅读模式，`Ctrl+K` 可回到主窗口打开命令面板。
+- 外网工具页调用 `saveTool` 被拒绝。
+- Release exe 15,234,048 B，SHA-256 `06fd1aceeda8107e3570dac8df1edff9a916959b809a6b9e98622abe853c6e9b`。
+- 记录见 `docs/tauri-0.7.4-verification.md`，截图见 `docs/tauri-0.7.4.png` 与 `docs/tauri-0.7.4-palette.png`。
+
+### 已知边界
+
+- 0.7.4 安装包尚未构建和上传，官网桌面下载仍指向 0.7.2。
+- 键盘验证使用合成事件，未做物理按键测试；macOS / Linux 未在真机验证。
+
 ## [0.7.3] - 2026-12-07
 
 macOS / Linux 桌面壳补齐单实例、托盘、全局热键、退出恢复和桌面快捷方式。
@@ -641,4 +922,5 @@ Android 客户端首个版本。Windows 版功能与 0.5.0 保持一致，不重
 - 开发模式 `--dev`：开发者工具、右键菜单、页面热重载。
 - 更新提示：静态 JSON 清单，只提示 + 打开下载页。
 - 示例页：深色玻璃风格，演示全部接口。
+
 

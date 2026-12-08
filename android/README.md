@@ -1,6 +1,6 @@
-# 小壳 Android 0.7.0
+# 小壳 Android 0.9.0
 
-Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。0.7 起最多同时保留 3 个工具页，每个工具仍有独立 Cookie 仓。
+Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。0.9.0 起首页有命令面板、扫码添加和在线工具状态点，工具页可切换阅读模式；最多同时保留 3 个工具页，每个工具仍有独立 Cookie 仓。
 
 ## 环境
 
@@ -61,10 +61,11 @@ adb install -r app\build\outputs\apk\release\app-release.apk
 | `ToolIconLoader.kt` | 卡片图标：http(s)、`data:`、`webapp/` 相对路径；无图标时从网站 apple-touch-icon / favicon / `<link rel="icon">` 自动发现，带内存与磁盘缓存 |
 | `ToolRepository.kt` | 本机 `tools.json` 读写、`.tmp` 原子替换、30 天墓碑清理、损坏回退 assets |
 | `ToolProcess.kt` | 3 个固定进程槽 `:tool0` / `:tool1` / `:tool2` 的存活检测与结束 |
-| `ToolActivity.kt` | 单工具 WebView；JS、DOM Storage、Cookie、下载、外链、返回栈、错误重试；顶部多标签栏 |
+| `ToolStatus.kt` | 在线工具连通检查：HEAD 优先、失败回退 GET、4 线程并发、10 秒超时，返回 `ok` / `auth` / `down` |
+| `ToolActivity.kt` | 单工具 WebView；JS、DOM Storage、Cookie、下载、外链、返回栈、错误重试；顶部多标签栏与阅读模式 `Aa` |
 | `ToolActivity1.kt` / `ToolActivity2.kt` | 第 2、3 个工具页入口，Manifest 分别固定到 `:tool1` 和 `:tool2` |
 | `TabStore.kt` | 已打开工具页的持久化列表（id、名称、地址、分区、槽位、最近使用时间），文件锁 + `.tmp` 原子替换 |
-| `MainActivity.kt` | 卡片列表、已打开标签条、添加/编辑/删除、同步入口与状态、检查更新入口 |
+| `MainActivity.kt` | 卡片列表、已打开标签条、添加/编辑/删除、命令面板、状态刷新、同步入口与状态、检查更新入口 |
 | `UpdateManager.kt` | 读取 `latest.json`、平台校验、APK 下载与 SHA-256 校验、交给系统安装器 |
 | `ToolEditorDialog.kt` | 名称/说明/地址/颜色校验；编辑时保留原 `icon` |
 | `SyncManager.kt` | WebDAV GET/PUT、ETag/`If-Match`、412 重试、按 id 合并 |
@@ -99,6 +100,20 @@ WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode())
 因此每个槽有自己的 `app_webview_ts_*` 数据目录、Cookie 和 DOM Storage。打开第 4 个工具时，按 `lastActive` 淘汰最久未用的一个，先结束它的进程，再把该槽交给新工具。工具页顶部和首页都会显示已打开标签；点标签切换，点 `×` 关闭。标签列表保存在 `filesDir/open-tabs.json`，应用重启后仍能恢复并重新拉起对应进程。
 
 `ToolActivity` 返回首页使用 `CLEAR_TOP`，只结束工具页 Activity，不结束工具进程；重新点标签会恢复同一份数据目录。
+
+## 命令面板、状态点与阅读模式
+
+0.9.0 保留 Windows 1.5.0 的三项能力，并新增扫码导入：
+
+- **命令面板**：点首页「⌕」打开，默认列出「扫码添加 / 添加工具 / 检查更新 / 配置同步 / 刷新工具状态」和全部卡片；输入关键词实时过滤，点行执行。Android 没有 `Ctrl+K`，入口是点按。
+- **在线状态点**：每张在线卡片右侧一个 8dp 圆点。启动检查一次，之后每 5 分钟复检；底部「刷新状态」可手动触发。绿色可访问、黄色需要登录、红色连接失败、灰色检查中；长按状态点显示 HTTP 码与耗时。本地页面不检查，也不显示点。
+- **阅读模式**：工具页右上角 `Aa`，只对 http/https 在线页生效。首次点按注入 `assets/readability.js` + `assets/reader.js`，把正文抽成深色阅读视图；再次点按 `webView.reload()` 回到原页。`Readability.js` 来自 Mozilla，Apache-2.0，许可证与 NOTICE 在 `assets/`。
+
+验证记录见 [`../docs/android-0.9.0-verification.md`](../docs/android-0.9.0-verification.md)。
+
+## 扫码添加
+
+首页顶部「扫」或命令面板「扫码添加」启动 `zxing-android-embedded` 的 `CaptureActivity`。扫描电脑生成的 `tinyshell.tool` 二维码后：地址已存在则更新名称、说明、图标和颜色，不存在则新建卡片并写入 `tools.json`。首次使用需要授予相机权限，拒绝后仍可手动添加。
 
 ## 同步
 

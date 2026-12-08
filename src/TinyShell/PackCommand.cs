@@ -45,6 +45,11 @@ internal static class PackCommand
         string? entry = null;
         string? output = null;
         string? title = null;
+        string? iconPath = null;
+        string? splashPath = null;
+        string? downloadDir = null;
+        var topMost = false;
+        var autoStart = false;
         var width = 1100;
         var height = 800;
         var force = false;
@@ -75,6 +80,21 @@ internal static class PackCommand
                     break;
                 case "--height":
                     height = ParseInt(NextValue(args, ref i, "--height"), "--height");
+                    break;
+                case "--icon":
+                    iconPath = NextValue(args, ref i, "--icon");
+                    break;
+                case "--splash":
+                    splashPath = NextValue(args, ref i, "--splash");
+                    break;
+                case "--download-dir":
+                    downloadDir = NextValue(args, ref i, "--download-dir");
+                    break;
+                case "--topmost":
+                    topMost = true;
+                    break;
+                case "--autostart":
+                    autoStart = true;
                     break;
                 case "--force":
                     force = true;
@@ -135,6 +155,24 @@ internal static class PackCommand
                     : host;
             }
             sourceText = payload.Url;
+        }
+
+        payload.TopMost = topMost;
+        payload.AutoStart = autoStart;
+        payload.DownloadDir = downloadDir ?? "";
+        if (!string.IsNullOrWhiteSpace(iconPath))
+        {
+            if (!File.Exists(iconPath)) throw new ArgumentException("图标不存在：" + iconPath);
+            var bytes = File.ReadAllBytes(iconPath);
+            if (bytes.Length > 1024 * 1024) throw new ArgumentException("图标不能超过 1 MB");
+            payload.Icon = Convert.ToBase64String(bytes);
+        }
+        if (!string.IsNullOrWhiteSpace(splashPath))
+        {
+            if (!File.Exists(splashPath)) throw new ArgumentException("启动图不存在：" + splashPath);
+            var bytes = File.ReadAllBytes(splashPath);
+            if (bytes.Length > 3 * 1024 * 1024) throw new ArgumentException("启动图不能超过 3 MB");
+            payload.Splash = Convert.ToBase64String(bytes);
         }
 
         payload.Validate();
@@ -211,6 +249,11 @@ internal static class PackCommand
           --title <标题>          窗口标题，默认取网址主机名或目录名
           --width <像素>          初始宽度，默认 1100
           --height <像素>         初始高度，默认 800
+          --icon <图片>           自定义窗口/任务栏图标（PNG/JPG）
+          --splash <图片>         启动时先显示约 1.2 秒的启动图
+          --topmost               窗口置顶
+          --autostart             写入当前用户开机启动
+          --download-dir <目录>   指定网页下载目录
           --force                 覆盖已存在的输出文件
           -h, --help              显示这份帮助
 

@@ -4,7 +4,7 @@
     <string name="add_tool">添加</string>
     <string name="sync">同步</string>
     <string name="empty_tools">还没有工具\n点右上角「添加」放一个网页进来</string>
-    <string name="local_library">本机工具库 · v0.7.0</string>
+    <string name="local_library">本机工具库 · v0.9.0</string>
     <string name="update_check">检查更新</string>
     <string name="update_checking">检查中…</string>
     <string name="back">返回</string>

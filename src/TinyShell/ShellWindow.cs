@@ -2,16 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ZXing;
 
 namespace TinyShell;
 
@@ -40,7 +46,7 @@ internal sealed class ShellWindow : Form
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
-    private sealed record SavedTab(string Kind, string? ToolId, string? Url, string Title);
+    private sealed record SavedTab(string Kind, string? ToolId, string? Url, string Title, string? Profile = null);
 
     private sealed record SavedTabs(int Schema, List<SavedTab> Tabs, int ActiveIndex);
 
@@ -56,6 +62,7 @@ internal sealed class ShellWindow : Form
         public WebView2? View;
         public Image? Icon;
         public Color Accent = Color.FromArgb(79, 155, 255);
+        public string? PendingFile;
     }
 
     private readonly AppConfig _config;
@@ -69,28 +76,48 @@ internal sealed class ShellWindow : Form
     private readonly string _toolsSavePath;
     private readonly bool _canResetTools;
     private readonly SyncService _sync;
+    private readonly LabService _lab;
+    private readonly IntroStore _introStore;
+    private readonly WorkspaceStore _workspaces;
+    private readonly ToolPackageService _packages;
+    private readonly UiSettingsStore _uiStore;
+    private UiSettings _ui;
     private readonly Panel _host;
     private readonly TabStrip _tabBar;
     private readonly List<Tab> _tabs = new();
     private readonly Dictionary<string, Image?> _iconCache = new();
+    private static readonly HttpClient HealthClient = CreateHealthClient();
+    private string? _readabilityScript;
 
     private ToolCatalog _catalog;
     private Tab? _active;
+    private Tab? _splitTab;
+    private bool _layoutViews;
+    private readonly List<Form> _detached = new();
+    private readonly List<DownloadEntry> _downloads = new();
+    private DownloadCenterForm? _downloadForm;
     private CoreWebView2Environment? _environment;
     private Image? _appIcon;
     private int _adHocSeq;
     private bool _started;
     private string? _pendingOpenId;
+    private string? _pendingOpenFile;
+    private bool _loadingWorkspace;
 
     private NotifyIcon? _tray;
     private ToolStripMenuItem? _trayToggleItem;
     private ToolStripMenuItem? _trayStartupItem;
     private FileSystemWatcher? _watcher;
     private System.Windows.Forms.Timer? _reloadTimer;
+    private System.Windows.Forms.Timer? _clipboardTimer;
     private Hotkey? _hotkey;
     private bool _reallyExit;
     private bool _trayHintShown;
     private bool _updateBusy;
+    private string? _clipboardPendingUrl;
+    private WebView2? _introView;
+    private Form? _introForm;
+    private System.Windows.Forms.Timer? _introTimer;
 
     public ShellWindow(AppConfig config, string webRoot, LaunchOptions options,
         SingleInstance? single, ToolCatalog catalog)
@@ -109,6 +136,12 @@ internal sealed class ShellWindow : Form
             : _userToolsPath;
         _canResetTools = string.IsNullOrWhiteSpace(_options.ToolsPath);
         _sync = new SyncService(_dataDir);
+        _lab = new LabService(_dataDir, _webRoot);
+        _introStore = new IntroStore(_dataDir);
+        _workspaces = new WorkspaceStore(_dataDir);
+        _packages = new ToolPackageService(_dataDir);
+        _uiStore = new UiSettingsStore(_dataDir);
+        _ui = _uiStore.Load();
 
         Text = config.DisplayTitle;
         AutoScaleMode = AutoScaleMode.None;
@@ -148,9 +181,12 @@ internal sealed class ShellWindow : Form
         {
             single.ShowRequested += OnShowRequested;
             single.OpenRequested += OnOpenRequested;
+            single.OpenFileRequested += OnOpenFileRequested;
         }
 
         BuildTray();
+        EnableDragAndDrop();
+        StartClipboardWatcher();
 
         if (config.AutoStart && !Startup.IsEnabled(_appId))
         {
@@ -169,7 +205,7 @@ internal sealed class ShellWindow : Form
         {
             var userData = Path.Combine(_dataDir, "webview");
             Directory.CreateDirectory(userData);
-            _environment = await CoreWebView2Environment.CreateAsync(null, userData);
+            _environment = await CreateEnvironmentWithRetryAsync(userData);
             Log.Write("webview environment ready: " + userData);
 
             await CreateHomeTabAsync();
@@ -184,30 +220,197 @@ internal sealed class ShellWindow : Form
             {
                 var tool = _catalog.Tools.FirstOrDefault(t =>
                     string.Equals(t.Id, _options.OpenToolId, StringComparison.OrdinalIgnoreCase));
-                if (tool != null) OpenTool(tool);
+                if (tool != null) OpenTool(tool, null, _options.OpenFilePath);
                 else Log.Write("--open 找不到工具：" + _options.OpenToolId);
+            }
+            else if (!string.IsNullOrWhiteSpace(_options.OpenFilePath))
+            {
+                _pendingOpenFile = _options.OpenFilePath;
+                ChooseToolForFile(_options.OpenFilePath!);
             }
 
             if (!string.IsNullOrWhiteSpace(_pendingOpenId))
             {
                 var pending = _pendingOpenId!;
+                var pendingFile = _pendingOpenFile;
                 _pendingOpenId = null;
+                _pendingOpenFile = null;
                 var tool = _catalog.Tools.FirstOrDefault(t =>
                     string.Equals(t.Id, pending, StringComparison.OrdinalIgnoreCase));
-                if (tool != null) OpenTool(tool);
+                if (tool != null) OpenTool(tool, null, pendingFile);
                 else Log.Write("ipc open（启动期）找不到工具：" + pending);
             }
 
             if (_options.Dev) StartHotReload();
+
+            // 正常启动时用一段动画覆盖工作台；--open 直达工具时跳过，避免拖慢快捷入口。
+            if (string.IsNullOrWhiteSpace(_options.OpenToolId) && _introStore.ShouldShow())
+            {
+                _ = ShowIntroAsync();
+            }
+
             _ = CheckForUpdatesAsync(false);
         }
         catch (Exception ex)
         {
             Log.Write("startup failed: " + ex);
-            MessageBox.Show(this,
-                $"网页内核启动失败：\n{ex.Message}\n\n日志：{Log.FilePath}",
-                Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            var message = IsWebViewFolderBusy(ex)
+                ? "网页内核启动失败：WebView 数据目录仍被占用。\n\n"
+                  + "小壳可能还在后台退出，或托盘里已有一个实例。请从托盘双击打开；"
+                  + "如果托盘里没有小壳，打开任务管理器结束 TinyShell.exe 后再启动。\n\n"
+                  + $"日志：{Log.FilePath}"
+                : $"网页内核启动失败：\n{ex.Message}\n\n日志：{Log.FilePath}";
+            MessageBox.Show(this, message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private const int ErrorSharingViolation = unchecked((int)0x800700AA);
+
+    private static bool IsWebViewFolderBusy(Exception ex)
+    {
+        if (ex.HResult == ErrorSharingViolation) return true;
+        var message = ex.Message ?? "";
+        return message.IndexOf("0x800700AA", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("在使用中", StringComparison.Ordinal) >= 0
+            || message.IndexOf("being used by another process", StringComparison.OrdinalIgnoreCase) >= 0
+            || message.IndexOf("in use", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    /// <summary>
+    /// WebView2 的自定义数据目录同一时间只能被一个浏览器进程占用。
+    /// 自动更新或快速重启时，旧 WebView2 进程可能还没释放目录，这里等它退出再重试。
+    /// </summary>
+    private static async Task<CoreWebView2Environment> CreateEnvironmentWithRetryAsync(string userData)
+    {
+        Exception? last = null;
+        for (var attempt = 1; attempt <= 6; attempt++)
+        {
+            try
+            {
+                return await CoreWebView2Environment.CreateAsync(null, userData);
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (!IsWebViewFolderBusy(ex) || attempt == 6) throw;
+                Log.Write($"webview environment busy ({attempt}/6), retrying: {ex.Message}");
+                await Task.Delay(1500);
+            }
+        }
+
+        throw last!;
+    }
+
+    private async Task ShowIntroAsync(bool force = false, bool markShown = true)
+    {
+        if (_environment == null || _introView != null) return;
+
+        var introPath = Path.Combine(_webRoot, "intro.html");
+        if (!File.Exists(introPath)) return;
+        if (!force && !_introStore.ShouldShow()) return;
+
+        // 正常启动时一旦开始播放就记为“今天已播”，避免用户重启后重复看。
+        if (markShown) _introStore.MarkShown();
+
+        var view = new WebView2
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.FromArgb(5, 6, 8)
+        };
+
+        // 用独立的无边框 Form 承载启动页，而不是把它叠进主窗体。
+        // 主窗体里已经有一堆 WebView2 子窗口，子控件抢 z-order 时动画会被标签页盖住。
+        var form = new Form
+        {
+            FormBorderStyle = FormBorderStyle.None,
+            ShowInTaskbar = false,
+            StartPosition = FormStartPosition.Manual,
+            BackColor = Color.FromArgb(5, 6, 8),
+            Bounds = this.Bounds,
+            MinimizeBox = false,
+            MaximizeBox = false
+        };
+        form.Controls.Add(view);
+
+        _introForm = form;
+        _introView = view;
+        Text = _config.DisplayTitle + " · 启动中";
+
+        try
+        {
+            form.Show(this);
+            form.BringToFront();
+            view.BringToFront();
+
+            await view.EnsureCoreWebView2Async(_environment);
+            if (_introView != view) return;
+
+            var core = view.CoreWebView2;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.WebMessageReceived += (_, e) =>
+            {
+                if (e.WebMessageAsJson.IndexOf("tiny-intro-done", StringComparison.Ordinal) >= 0)
+                    CloseIntro();
+            };
+            core.NavigationCompleted += (_, _) =>
+            {
+                if (_introView != view) return;
+                form.BringToFront();
+                view.BringToFront();
+                view.Focus();
+            };
+            core.Navigate(new Uri(introPath).AbsoluteUri +
+                (_introStore.Settings.Muted ? "#muted=1" : "#muted=0"));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("intro failed: " + ex.Message);
+            CloseIntro();
+            return;
+        }
+
+        // 页面消息丢失、视频解码失败或用户没有操作时，最多覆盖 13 秒。
+        _introTimer = new System.Windows.Forms.Timer { Interval = 13000 };
+        _introTimer.Tick += (_, _) => CloseIntro();
+        _introTimer.Start();
+    }
+
+    private void CloseIntro()
+    {
+        if (_introTimer != null)
+        {
+            _introTimer.Stop();
+            _introTimer.Dispose();
+            _introTimer = null;
+        }
+
+        var form = _introForm;
+        var view = _introView;
+        _introForm = null;
+        _introView = null;
+
+        if (form != null)
+        {
+            try
+            {
+                form.Hide();
+                form.Close();
+                form.Dispose();
+            }
+            catch (Exception ex)
+            {
+                Log.Write("close intro failed: " + ex.Message);
+            }
+        }
+        else if (view != null)
+        {
+            try { view.Dispose(); } catch (Exception ex) { Log.Write("close intro failed: " + ex.Message); }
+        }
+
+        UpdateWindowTitle();
+        _active?.View?.Focus();
     }
 
     private async Task CreateHomeTabAsync()
@@ -222,7 +425,6 @@ internal sealed class ShellWindow : Form
             Icon = _appIcon,
             Accent = Color.FromArgb(45, 212, 191)
         };
-
         _tabs.Add(tab);
         SelectTab(tab);
         RefreshTabBar();
@@ -278,11 +480,11 @@ internal sealed class ShellWindow : Form
 
                 if (tool != null)
                 {
-                    tab = await CreateToolTabAsync(tool, select: false);
+                    tab = await CreateToolTabAsync(tool, select: false, item.Profile);
                 }
                 else if (!string.IsNullOrWhiteSpace(item.Url))
                 {
-                    tab = await OpenUrlTabAsync(item.Url!, item.Title, null, select: false);
+                    tab = await OpenUrlTabAsync(item.Url!, item.Title, item.Profile, select: false);
                 }
             }
             catch (Exception ex)
@@ -316,21 +518,94 @@ internal sealed class ShellWindow : Form
     private void SelectTab(Tab tab)
     {
         if (!_tabs.Contains(tab)) return;
+        if (_splitTab != null)
+        {
+            if (ReferenceEquals(tab, _splitTab))
+            {
+                var previous = _active;
+                _active = tab;
+                _splitTab = previous;
+                LayoutViews();
+                _tabBar.Select(tab.Id);
+                UpdateWindowTitle();
+                return;
+            }
+            _splitTab = null;
+        }
         _active = tab;
+        LayoutViews();
+        _tabBar.Select(tab.Id);
+        UpdateWindowTitle();
+    }
+
+    private void ShowSplit(Tab first, Tab second)
+    {
+        if (!_tabs.Contains(first) || !_tabs.Contains(second) || ReferenceEquals(first, second))
+            return;
+        _active = first;
+        _splitTab = second;
+        LayoutViews();
+        _tabBar.Select(first.Id);
+        UpdateWindowTitle();
+    }
+
+    private void LayoutViews()
+    {
+        if (_host == null || _layoutViews) return;
+        _layoutViews = true;
+        try
+        {
+            LayoutViewsCore();
+        }
+        finally
+        {
+            _layoutViews = false;
+        }
+    }
+
+    private void LayoutViewsCore()
+    {
+        if (_host == null) return;
+
+        var split = _splitTab != null && _tabs.Contains(_splitTab)
+            && _active != null && _tabs.Contains(_active)
+            && !ReferenceEquals(_active, _splitTab)
+            && _active.Kind != TabKind.Home && _splitTab.Kind != TabKind.Home;
+
+        if (!split && _splitTab != null && !_tabs.Contains(_splitTab)) _splitTab = null;
+
+        if (split)
+        {
+            var gap = 8;
+            var width = Math.Max(160, (_host.ClientSize.Width - gap) / 2);
+            var height = Math.Max(100, _host.ClientSize.Height);
+            foreach (var item in _tabs)
+            {
+                if (item.View == null) continue;
+                var visible = ReferenceEquals(item, _active) || ReferenceEquals(item, _splitTab);
+                item.View.Visible = visible;
+                if (!visible) continue;
+                item.View.Dock = DockStyle.None;
+                item.View.Bounds = ReferenceEquals(item, _active)
+                    ? new Rectangle(0, 0, width, height)
+                    : new Rectangle(width + gap, 0, width, height);
+                item.View.BringToFront();
+            }
+            return;
+        }
 
         foreach (var item in _tabs)
         {
-            if (item.View != null) item.View.Visible = ReferenceEquals(item, tab);
+            if (item.View == null) continue;
+            var visible = ReferenceEquals(item, _active);
+            item.View.Visible = visible;
+            if (visible)
+            {
+                item.View.Dock = DockStyle.Fill;
+                item.View.Bounds = _host.ClientRectangle;
+                item.View.BringToFront();
+            }
         }
-
-        if (tab.View != null)
-        {
-            tab.View.Visible = true;
-            tab.View.BringToFront();
-        }
-
-        _tabBar.Select(tab.Id);
-        UpdateWindowTitle();
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -380,6 +655,7 @@ internal sealed class ShellWindow : Form
 
         var index = _tabs.IndexOf(tab);
         _tabs.Remove(tab);
+        if (ReferenceEquals(_splitTab, tab)) _splitTab = null;
 
         if (tab.View != null)
         {
@@ -397,8 +673,21 @@ internal sealed class ShellWindow : Form
         if (ReferenceEquals(_active, tab))
         {
             _active = null;
-            var next = _tabs.Count == 0 ? null : _tabs[Math.Min(index, _tabs.Count - 1)];
-            if (next != null) SelectTab(next);
+            if (_splitTab != null)
+            {
+                var promoted = _splitTab;
+                _splitTab = null;
+                SelectTab(promoted);
+            }
+            else
+            {
+                var next = _tabs.Count == 0 ? null : _tabs[Math.Min(index, _tabs.Count - 1)];
+                if (next != null) SelectTab(next);
+            }
+        }
+        else if (_splitTab == null)
+        {
+            LayoutViews();
         }
 
         RefreshTabBar();
@@ -422,6 +711,12 @@ internal sealed class ShellWindow : Form
 
     private void UpdateWindowTitle()
     {
+        if (_introView != null)
+        {
+            Text = _config.DisplayTitle + " · 启动中";
+            return;
+        }
+
         Text = _active is { Kind: TabKind.Home } || _active == null
             ? _config.DisplayTitle
             : $"{_active.Title} · {_config.DisplayTitle}";
@@ -442,39 +737,85 @@ internal sealed class ShellWindow : Form
 
     // ───────────────────────── 打开工具 ─────────────────────────
 
-    private void OpenTool(ToolDefinition tool)
+    private void OpenTool(ToolDefinition tool, string? profile = null, string? filePath = null,
+        bool split = false)
     {
-        var existing = _tabs.FirstOrDefault(t => t.Tool?.Id == tool.Id && t.Kind != TabKind.Home);
+        RememberRecent(tool.Id);
+        var effectiveProfile = SafeProfile(profile ?? tool.Partition ?? tool.Id);
+        var existing = _tabs.FirstOrDefault(t =>
+            t.Tool?.Id == tool.Id && t.Kind != TabKind.Home
+            && string.Equals(t.Profile, effectiveProfile, StringComparison.OrdinalIgnoreCase));
         if (existing != null)
         {
+            if (split && _active != null && _active.Kind != TabKind.Home
+                && !ReferenceEquals(_active, existing))
+            {
+                ShowSplit(_active, existing);
+                if (!string.IsNullOrWhiteSpace(filePath)) _ = AttachFileToTabAsync(existing, filePath!);
+                return;
+            }
+
             SelectTab(existing);
+            if (!string.IsNullOrWhiteSpace(filePath)) _ = AttachFileToTabAsync(existing, filePath!);
             return;
         }
 
-        _ = CreateToolTabAsync(tool);
+        _ = CreateToolTabAsync(tool, !split, effectiveProfile, filePath, split);
     }
 
-    private async Task<Tab> CreateToolTabAsync(ToolDefinition tool, bool select = true)
+    private void OpenDetached(ToolDefinition tool)
     {
+        if (_environment == null)
+            throw new InvalidOperationException("WebView2 环境还没有准备好");
+        var profile = SafeProfile(tool.Partition ?? tool.Id);
+        var window = new DetachedToolWindow(_environment, tool, _webRoot, profile, LoadBridgeScript());
+        window.FormClosed += (_, _) => _detached.Remove(window);
+        _detached.Add(window);
+        window.Show(this);
+    }
+
+    private void RememberRecent(string toolId)
+    {
+        if (string.IsNullOrWhiteSpace(toolId)) return;
+        var list = _ui.RecentToolIds ??= new List<string>();
+        list.RemoveAll(id => string.Equals(id, toolId, StringComparison.OrdinalIgnoreCase));
+        list.Insert(0, toolId);
+        if (list.Count > 12) list.RemoveRange(12, list.Count - 12);
+        _uiStore.Save(_ui);
+    }
+
+    private async Task<Tab> CreateToolTabAsync(ToolDefinition tool, bool select = true,
+        string? profile = null, string? filePath = null, bool split = false)
+    {
+        var effectiveProfile = SafeProfile(profile ?? tool.Partition ?? tool.Id);
+        var defaultProfile = SafeProfile(tool.Partition ?? tool.Id);
         var tab = new Tab
         {
-            Id = "tool-" + tool.Id,
-            Title = tool.Name,
+            Id = "tool-" + tool.Id + (effectiveProfile == defaultProfile ? "" : "-" + effectiveProfile),
+            Title = effectiveProfile == defaultProfile ? tool.Name : tool.Name + " · 会话",
             Kind = tool.IsOnline ? TabKind.Online : TabKind.Local,
             Tool = tool,
             Closable = true,
-            Profile = SafeProfile(tool.Partition ?? tool.Id),
+            Profile = effectiveProfile,
             Icon = LoadToolIcon(tool),
-            Accent = ParseColor(tool.Color ?? ToolCatalog.ColorFor(tool.Name))
+            Accent = ParseColor(tool.Color ?? ToolCatalog.ColorFor(tool.Name)),
+            PendingFile = filePath
         };
 
         _tabs.Add(tab);
-        if (select) SelectTab(tab);
-        RefreshTabBar();
+        var canSplit = split && _active != null && _active.Kind != TabKind.Home;
+        if (canSplit)
+        {
+            _splitTab = tab;
+            RefreshTabBar();
+        }
+        else if (select || split) SelectTab(tab);
+        else RefreshTabBar();
 
         var view = CreateView(tab);
         await CreateTabViewAsync(tab, view);
         if (view.CoreWebView2 == null) return tab;
+        if (canSplit) LayoutViews();
 
         string? uri = null;
         if (tool.IsOnline)
@@ -494,14 +835,228 @@ internal sealed class ShellWindow : Form
             }
         }
 
+        if (!string.IsNullOrWhiteSpace(filePath))
+        {
+            // 不在网址上拼 ?file=，避免把陌生参数塞给第三方站点；文件在导航完成后送进上传框。
+            Log.Write($"pending file for {tool.Id}: {filePath}");
+        }
+
         view.CoreWebView2!.Navigate(uri);
         Log.Write($"tab open: {tool.Id} -> {uri}");
         return tab;
     }
 
+    /// <summary>把外部文件送进当前网页：优先填 &lt;input type=file&gt;，找不到就广播事件并提示路径。</summary>
+    private async Task AttachFileToTabAsync(Tab tab, string filePath)
+    {
+        var core = tab.View?.CoreWebView2;
+        if (core == null) return;
+        var full = Path.GetFullPath(filePath);
+        if (!File.Exists(full))
+        {
+            Log.Write("file handoff missing: " + full);
+            return;
+        }
+
+        await Task.Delay(700);
+        var filled = false;
+        try
+        {
+            var documentJson = await core.CallDevToolsProtocolMethodAsync(
+                "DOM.getDocument", "{\"depth\":-1}");
+            var rootId = JObject.Parse(documentJson)["root"]?["nodeId"]?.ToObject<int>() ?? 0;
+            if (rootId > 0)
+            {
+                var foundJson = await core.CallDevToolsProtocolMethodAsync(
+                    "DOM.querySelectorAll",
+                    JsonConvert.SerializeObject(new { nodeId = rootId, selector = "input[type=file]" }));
+                var nodeIds = JObject.Parse(foundJson)["nodeIds"]?.ToObject<int[]>() ?? Array.Empty<int>();
+                foreach (var nodeId in nodeIds.Take(3))
+                {
+                    try
+                    {
+                        await core.CallDevToolsProtocolMethodAsync(
+                            "DOM.setFileInputFiles",
+                            JsonConvert.SerializeObject(new { files = new[] { full }, nodeId }));
+                        filled = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("set file input failed: " + ex.Message);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write("file handoff CDP failed: " + ex.Message);
+        }
+
+        try
+        {
+            var info = JsonConvert.SerializeObject(new
+            {
+                path = full,
+                name = Path.GetFileName(full),
+                directory = Path.GetDirectoryName(full) ?? ""
+            });
+            await core.ExecuteScriptAsync(
+                "window.__tinyshellFile=" + info + ";" +
+                "window.dispatchEvent(new CustomEvent('tinyshell-file',{detail:" + info + "}));");
+        }
+        catch (Exception ex)
+        {
+            Log.Write("file handoff event failed: " + ex.Message);
+        }
+
+        ShowBalloon(filled
+            ? "已把文件送进当前工具的上传框：" + Path.GetFileName(full)
+            : "文件已交给小壳：" + Path.GetFileName(full) + "。页面没有上传框，路径已复制。");
+        if (!filled)
+        {
+            try { Clipboard.SetText(full); } catch { }
+        }
+        Log.Write($"file handoff: {tab.Id} <- {full} filled={filled}");
+    }
+
     private void OpenUrlTab(string url, string? title, string? profile)
     {
         _ = OpenUrlTabAsync(url, title, profile);
+    }
+
+    // ───────────────────────── 文件拖放与文件关联 ─────────────────────────
+
+    private void EnableDragAndDrop()
+    {
+        AllowDrop = true;
+        _host.AllowDrop = true;
+        _tabBar.AllowDrop = true;
+        foreach (var control in new Control[] { this, _host, _tabBar })
+        {
+            control.DragEnter += OnFileDragEnter;
+            control.DragOver += OnFileDragEnter;
+            control.DragDrop += OnFileDrop;
+        }
+    }
+
+    private static void OnFileDragEnter(object? sender, DragEventArgs e)
+    {
+        e.Effect = e.Data?.GetDataPresent(DataFormats.FileDrop) == true
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+    }
+
+    private async void OnFileDrop(object? sender, DragEventArgs e)
+    {
+        try
+        {
+            var files = e.Data?.GetData(DataFormats.FileDrop) as string[];
+            if (files == null || files.Length == 0) return;
+            var file = files[0];
+            if (!File.Exists(file)) return;
+
+            ToolDefinition? tool = null;
+            var activeTool = _active?.Tool;
+            if (activeTool != null) tool = activeTool;
+
+            if (tool == null && _active is { Kind: TabKind.Home } && _active.View?.CoreWebView2 != null)
+            {
+                var point = _active.View.PointToClient(Cursor.Position);
+                var raw = await _active.View.CoreWebView2.ExecuteScriptAsync(
+                    "(()=>{var el=document.elementFromPoint(" + point.X + "," + point.Y +
+                    ");var card=el&&el.closest('[data-tool-id]');return card?card.dataset.toolId:''})()");
+                string? id = null;
+                try { id = JsonConvert.DeserializeObject<string>(raw); } catch { }
+                if (!string.IsNullOrWhiteSpace(id))
+                {
+                    tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+                }
+            }
+
+            if (tool == null)
+            {
+                ChooseToolForFile(file);
+                return;
+            }
+
+            OpenTool(tool, null, file);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("file drop failed: " + ex.Message);
+        }
+    }
+
+    private void ChooseToolForFile(string filePath)
+    {
+        var tools = _catalog.DisplayTools;
+        if (tools.Count == 0)
+        {
+            ShowBalloon("还没有可用的工具卡片，先添加一张卡片再拖文件。");
+            return;
+        }
+
+        using var dialog = new Form
+        {
+            Text = "用哪个工具打开文件",
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent,
+            MaximizeBox = false,
+            MinimizeBox = false,
+            ShowInTaskbar = false,
+            ClientSize = new Size(430, 170),
+            BackColor = Color.FromArgb(18, 21, 27),
+            ForeColor = Color.FromArgb(233, 237, 245),
+            Font = new Font("Microsoft YaHei UI", 9F)
+        };
+        var label = new Label
+        {
+            Text = "文件：" + Path.GetFileName(filePath) + "\n把文件交给你选中的工具页",
+            AutoSize = false,
+            Location = new Point(20, 16),
+            Size = new Size(390, 44),
+            ForeColor = Color.FromArgb(154, 164, 181)
+        };
+        var combo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Location = new Point(20, 66),
+            Width = 390,
+            BackColor = Color.FromArgb(12, 15, 20),
+            ForeColor = Color.FromArgb(233, 237, 245)
+        };
+        foreach (var tool in tools) combo.Items.Add(tool.Name + (tool.IsOnline ? "  · 在线" : "  · 本地"));
+        combo.SelectedIndex = 0;
+        var ok = new Button
+        {
+            Text = "打开",
+            DialogResult = DialogResult.OK,
+            Location = new Point(254, 118),
+            Size = new Size(76, 30),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(47, 107, 255),
+            ForeColor = Color.White
+        };
+        ok.FlatAppearance.BorderSize = 0;
+        var cancel = new Button
+        {
+            Text = "取消",
+            DialogResult = DialogResult.Cancel,
+            Location = new Point(338, 118),
+            Size = new Size(76, 30),
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(34, 39, 48),
+            ForeColor = Color.FromArgb(200, 208, 220)
+        };
+        cancel.FlatAppearance.BorderColor = Color.FromArgb(52, 59, 72);
+        dialog.Controls.AddRange(new Control[] { label, combo, ok, cancel });
+        dialog.AcceptButton = ok;
+        dialog.CancelButton = cancel;
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+        var index = combo.SelectedIndex;
+        if (index >= 0 && index < tools.Count) OpenTool(tools[index], null, filePath);
     }
 
     private async Task<Tab?> OpenUrlTabAsync(string url, string? title, string? profile, bool select = true)
@@ -559,6 +1114,7 @@ internal sealed class ShellWindow : Form
         {
             Dock = DockStyle.Fill,
             Visible = false,
+            AllowExternalDrop = false,
             DefaultBackgroundColor = BackColor
         };
         _host.Controls.Add(view);
@@ -580,20 +1136,52 @@ internal sealed class ShellWindow : Form
             throw new InvalidOperationException("WebView2 环境还没有准备好");
 
         var profile = SafeProfile(tab.Profile);
+        Exception? last = null;
 
-        try
+        for (var attempt = 1; attempt <= 8; attempt++)
         {
-            var options = _environment.CreateCoreWebView2ControllerOptions();
-            options.ProfileName = profile;
-            await view.EnsureCoreWebView2Async(_environment, options);
-            Log.Write($"profile ready: {profile}");
+            try
+            {
+                var options = _environment.CreateCoreWebView2ControllerOptions();
+                options.ProfileName = profile;
+                await view.EnsureCoreWebView2Async(_environment, options);
+                Log.Write($"profile ready: {profile}");
+                last = null;
+                break;
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                if (IsWebViewFolderBusy(ex))
+                {
+                    Log.Write($"profile {profile} busy ({attempt}/8), retrying: {ex.Message}");
+                    await Task.Delay(1500);
+                    continue;
+                }
+
+                // 老运行时可能不支持多 profile，退回共享默认档，功能不受影响
+                Log.Write($"profile {profile} failed, fallback to default: {ex.Message}");
+                try
+                {
+                    await view.EnsureCoreWebView2Async(_environment);
+                    last = null;
+                    break;
+                }
+                catch (Exception fallbackEx)
+                {
+                    last = fallbackEx;
+                    if (!IsWebViewFolderBusy(fallbackEx))
+                    {
+                        throw;
+                    }
+
+                    Log.Write($"default profile busy ({attempt}/8), retrying: {fallbackEx.Message}");
+                    await Task.Delay(1500);
+                }
+            }
         }
-        catch (Exception ex)
-        {
-            // 老运行时可能不支持多 profile，退回共享默认档，功能不受影响
-            Log.Write($"profile {profile} failed, fallback to default: {ex.Message}");
-            await view.EnsureCoreWebView2Async(_environment);
-        }
+
+        if (last != null) throw last;
 
         var core = view.CoreWebView2;
         ApplySettings(tab, core.Settings);
@@ -605,7 +1193,19 @@ internal sealed class ShellWindow : Form
 
         core.WebMessageReceived += (_, e) => OnWebMessage(tab, e);
         core.NavigationStarting += (_, e) => OnNavigationStarting(tab, e);
+        core.NavigationCompleted += async (_, e) =>
+        {
+            if (!e.IsSuccess) return;
+            if (!string.IsNullOrWhiteSpace(tab.PendingFile))
+            {
+                var file = tab.PendingFile;
+                tab.PendingFile = null;
+                await AttachFileToTabAsync(tab, file!);
+            }
+        };
         core.NewWindowRequested += (_, e) => OnNewWindowRequested(tab, e);
+        core.DownloadStarting += (_, e) => OnDownloadStarting(tab, e);
+        core.PermissionRequested += (_, e) => OnPermissionRequested(tab, e);
         core.DocumentTitleChanged += (_, _) =>
         {
             if (tab.Kind == TabKind.Home || tab.TitleCustom) return;
@@ -654,6 +1254,182 @@ internal sealed class ShellWindow : Form
         settings.IsGeneralAutofillEnabled = false;
         settings.IsPasswordAutosaveEnabled = false;
         settings.IsBuiltInErrorPageEnabled = false;
+    }
+
+    // ───────────────────────── 下载中心 ─────────────────────────
+
+    private string DownloadDir()
+    {
+        var configured = _ui.DownloadDir;
+        var dir = string.IsNullOrWhiteSpace(configured)
+            ? Path.Combine(_dataDir, "downloads")
+            : configured!;
+        try { Directory.CreateDirectory(dir); } catch (Exception ex) { Log.Write("download dir failed: " + ex.Message); }
+        return dir;
+    }
+
+    private static string UniqueDestination(string dir, string fileName)
+    {
+        Directory.CreateDirectory(dir);
+        fileName = string.IsNullOrWhiteSpace(fileName) ? "download.bin" : fileName;
+        var path = Path.Combine(dir, fileName);
+        var name = Path.GetFileNameWithoutExtension(fileName);
+        var ext = Path.GetExtension(fileName);
+        var n = 2;
+        while (File.Exists(path)) path = Path.Combine(dir, name + " (" + n++ + ")" + ext);
+        return path;
+    }
+
+    private void OnPermissionRequested(Tab tab, CoreWebView2PermissionRequestedEventArgs e)
+    {
+        var key = PermissionKey(e.PermissionKind);
+        var policy = _ui.Permissions.TryGetValue(key, out var saved) ? saved : "ask";
+        if (string.Equals(policy, "allow", StringComparison.OrdinalIgnoreCase))
+        {
+            e.State = CoreWebView2PermissionState.Allow;
+            e.Handled = true;
+            return;
+        }
+
+        if (string.Equals(policy, "deny", StringComparison.OrdinalIgnoreCase))
+        {
+            e.State = CoreWebView2PermissionState.Deny;
+            e.Handled = true;
+            return;
+        }
+
+        var owner = tab.Tool?.Name ?? tab.Title;
+        var label = PermissionLabel(key);
+        var uri = e.Uri ?? "";
+        if (uri.Length > 120) uri = uri.Substring(0, 120) + "…";
+        var answer = MessageBox.Show(
+            this,
+            $"“{owner}”请求{label}权限。\n\n{uri}\n\n允许这一次？",
+            "小壳 · 权限请求",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question,
+            MessageBoxDefaultButton.Button2);
+        e.State = answer == DialogResult.Yes
+            ? CoreWebView2PermissionState.Allow
+            : CoreWebView2PermissionState.Deny;
+        e.Handled = true;
+    }
+
+    private static string PermissionKey(CoreWebView2PermissionKind kind)
+    {
+        switch (kind.ToString())
+        {
+            case "Camera": return "camera";
+            case "Microphone": return "microphone";
+            case "Geolocation": return "geolocation";
+            case "Notifications": return "notifications";
+            case "ClipboardRead": return "clipboard";
+            case "OtherSensors": return "sensors";
+            default: return "other";
+        }
+    }
+
+    private static string PermissionLabel(string key)
+    {
+        switch (key)
+        {
+            case "camera": return "摄像头";
+            case "microphone": return "麦克风";
+            case "geolocation": return "定位";
+            case "notifications": return "通知";
+            case "clipboard": return "读取剪贴板";
+            case "sensors": return "传感器";
+            default: return "网页";
+        }
+    }
+
+    private void OnDownloadStarting(Tab tab, CoreWebView2DownloadStartingEventArgs e)
+    {
+        var op = e.DownloadOperation;
+        if (op == null) return;
+
+        var dir = DownloadDir();
+        var suggested = e.ResultFilePath;
+        if (string.IsNullOrWhiteSpace(suggested))
+        {
+            try { suggested = Uri.UnescapeDataString(new Uri(op.Uri).AbsolutePath); }
+            catch { /* 保底文件名 */ }
+        }
+
+        var name = Path.GetFileName(suggested ?? "");
+        var target = UniqueDestination(dir, name);
+        e.Handled = true;
+        e.ResultFilePath = target;
+
+        var entry = new DownloadEntry
+        {
+            Id = "dl-" + Guid.NewGuid().ToString("N").Substring(0, 10),
+            FilePath = target,
+            Url = op.Uri ?? "",
+            ToolName = tab.Tool?.Name ?? "网页",
+            StartedAt = DateTime.Now,
+            Operation = op
+        };
+        _downloads.Insert(0, entry);
+        if (_downloads.Count > 200) _downloads.RemoveRange(200, _downloads.Count - 200);
+
+        op.StateChanged += (_, _) =>
+        {
+            var state = "unknown";
+            try { state = op.State.ToString(); } catch { /* 操作可能已释放 */ }
+            Log.Write($"download {state}: {target}");
+            if (state == "Completed") ShowBalloon("下载完成：" + Path.GetFileName(target));
+            RefreshDownloads();
+        };
+        op.BytesReceivedChanged += (_, _) => RefreshDownloads();
+
+        Log.Write($"download start: {op.Uri} -> {target}");
+        ShowBalloon("开始下载：" + Path.GetFileName(target));
+        RefreshDownloads();
+    }
+
+    private void RefreshDownloads()
+    {
+        if (IsDisposed) return;
+        if (_downloadForm != null && !_downloadForm.IsDisposed) _downloadForm.RefreshList();
+    }
+
+    private void OpenDownloadCenter()
+    {
+        if (_downloadForm == null || _downloadForm.IsDisposed)
+        {
+            _downloadForm = new DownloadCenterForm(
+                () => _downloads.ToList(),
+                DownloadDir,
+                path => ShellOpenPath(path),
+                path => ShellOpenFolder(path),
+                id =>
+                {
+                    var entry = _downloads.FirstOrDefault(d => d.Id == id);
+                    try { entry?.Operation?.Cancel(); } catch (Exception ex) { Log.Write("cancel download: " + ex.Message); }
+                    RefreshDownloads();
+                },
+                () =>
+                {
+                    _downloads.RemoveAll(d => d.Operation?.State != CoreWebView2DownloadState.InProgress);
+                    RefreshDownloads();
+                });
+            _downloadForm.FormClosed += (_, _) => _downloadForm = null;
+        }
+        _downloadForm.Show(this);
+        _downloadForm.RefreshList();
+    }
+
+    private static void ShellOpenPath(string path)
+    {
+        try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+        catch (Exception ex) { Log.Write("open download failed: " + ex.Message); }
+    }
+
+    private static void ShellOpenFolder(string path)
+    {
+        try { Process.Start(new ProcessStartInfo("explorer.exe", "\"" + path + "\"") { UseShellExecute = true }); }
+        catch (Exception ex) { Log.Write("open download dir failed: " + ex.Message); }
     }
 
     // ───────────────────────── 导航策略 ─────────────────────────
@@ -891,7 +1667,10 @@ internal sealed class ShellWindow : Form
                         ["toolsFile"] = _catalog.SourcePath,
                         ["toolsSource"] = _catalog.SourcePath == "(内置)"
                             ? "内置工具列表"
-                            : (_catalog.SourcePath == _userToolsPath ? "本机工具库" : Path.GetFileName(_catalog.SourcePath)),
+                            : (_catalog.SourcePath == _userToolsPath
+                                || string.Equals(Path.GetFileName(_catalog.SourcePath), "tools.json", StringComparison.OrdinalIgnoreCase)
+                                ? "本机工具库"
+                                : Path.GetFileName(_catalog.SourcePath)),
                         ["toolsSavePath"] = _toolsSavePath,
                         ["canResetTools"] = _canResetTools,
                         ["updateConfigured"] = _config.ResolveUpdateUrls().Count > 0,
@@ -903,6 +1682,25 @@ internal sealed class ShellWindow : Form
                 case "getSyncConfig":
                     result = _sync.GetConfigView();
                     break;
+                case "getIntroSettings":
+                    result = _introStore.ToView();
+                    break;
+                case "saveIntroSettings":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页修改开启动画设置");
+                    var muted = args?[1]?.ToObject<bool>() ?? true;
+                    result = _introStore.Save(ArgString(args, 0) ?? "daily", muted);
+                    break;
+                }
+                case "previewIntro":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页预览开启动画");
+                    _ = ShowIntroAsync(true, false);
+                    result = new JObject { ["started"] = true };
+                    break;
+                }
                 case "saveSyncConfig":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -950,6 +1748,145 @@ internal sealed class ShellWindow : Form
                 case "listTools":
                     result = _catalog.ToClientArray(IconDataUri);
                     break;
+                case "checkTools":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页检查工具状态");
+                    var ids = args?[0]?.ToObject<string[]>() ?? Array.Empty<string>();
+                    var wanted = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+                    var targets = _catalog.Tools
+                        .Where(t => t.IsOnline && (wanted.Count == 0 || wanted.Contains(t.Id)))
+                        .ToList();
+                    result = await CheckToolStatusesAsync(targets);
+                    break;
+                }
+                case "toggleReader":
+                    result = await ToggleReaderAsync(tab);
+                    break;
+                case "commandPalette":
+                {
+                    ShowHome();
+                    var home = _tabs.FirstOrDefault(t => t.Kind == TabKind.Home);
+                    if (home?.View?.CoreWebView2 != null)
+                    {
+                        await home.View.CoreWebView2.ExecuteScriptAsync(
+                            "window.tinyPalette && window.tinyPalette.open();");
+                    }
+                    result = true;
+                    break;
+                }
+                case "labInfo":
+                    result = _lab.GetStatus();
+                    break;
+                case "labPickFolder":
+                {
+                    using var dialog = new FolderBrowserDialog
+                    {
+                        Description = "选择要共享给手机的文件夹",
+                        ShowNewFolderButton = false
+                    };
+                    var initial = ArgString(args, 0);
+                    if (!string.IsNullOrWhiteSpace(initial) && Directory.Exists(initial))
+                        dialog.SelectedPath = initial!;
+                    result = dialog.ShowDialog(this) == DialogResult.OK ? dialog.SelectedPath : null;
+                    break;
+                }
+                case "labPickFile":
+                {
+                    using var dialog = new OpenFileDialog
+                    {
+                        Title = "选择音频或图片",
+                        Filter = ArgString(args, 0) ?? "音频|*.wav;*.mp3;*.m4a;*.ogg;*.flac|所有文件|*.*"
+                    };
+                    result = dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
+                    break;
+                }
+                case "labLanStart":
+                {
+                    var folder = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(folder))
+                        throw new InvalidOperationException("先选择一个文件夹");
+                    var port = args?[1]?.ToObject<int>() ?? 8765;
+                    result = _lab.StartLan(folder!, port);
+                    break;
+                }
+                case "labLanStop":
+                    result = _lab.StopLan();
+                    break;
+                case "labWhisper":
+                {
+                    var file = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(file))
+                        throw new InvalidOperationException("先选择一个音频文件");
+                    result = await _lab.TranscribeAsync(file!);
+                    break;
+                }
+                case "labHardware":
+                    result = _lab.GetHardware();
+                    break;
+                case "labScan":
+                {
+                    var image = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(image))
+                        throw new InvalidOperationException("先选择一张图片");
+                    result = _lab.ScanBarcode(image!);
+                    break;
+                }
+                case "labHttp":
+                {
+                    var httpMethod = ArgString(args, 0) ?? "GET";
+                    var url = ArgString(args, 1);
+                    if (string.IsNullOrWhiteSpace(url))
+                        throw new InvalidOperationException("填写请求地址");
+                    Dictionary<string, string>? headers = null;
+                    if (args?[2] is JObject headerObject)
+                    {
+                        headers = new Dictionary<string, string>();
+                        foreach (var property in headerObject.Properties())
+                            headers[property.Name] = property.Value.ToString();
+                    }
+                    result = await _lab.HttpRequestAsync(httpMethod, url!, headers, ArgString(args, 3));
+                    break;
+                }
+                case "labSyncthingStatus":
+                    result = _lab.GetStatus()["syncthing"];
+                    break;
+                case "labSyncthingStart":
+                    result = _lab.StartSyncthing();
+                    break;
+                case "labSyncthingStop":
+                    result = _lab.StopSyncthing();
+                    break;
+                case "labVoices":
+                    result = _lab.GetVoices();
+                    break;
+                case "labSpeak":
+                {
+                    var text = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(text))
+                        throw new InvalidOperationException("输入要朗读的文字");
+                    result = _lab.Speak(text!,
+                        ArgString(args, 1),
+                        args?[2]?.ToObject<int>() ?? 0,
+                        args?[3]?.ToObject<int>() ?? 80);
+                    break;
+                }
+                case "labStopSpeak":
+                    result = _lab.StopSpeak();
+                    break;
+                case "labOllamaModels":
+                    result = await _lab.OllamaModelsAsync(ArgString(args, 0) ?? "http://127.0.0.1:11434");
+                    break;
+                case "labOllamaChat":
+                {
+                    var baseUrl = ArgString(args, 0) ?? "http://127.0.0.1:11434";
+                    var model = ArgString(args, 1) ?? "";
+                    var prompt = ArgString(args, 2);
+                    if (string.IsNullOrWhiteSpace(prompt))
+                        throw new InvalidOperationException("输入对话内容");
+                    result = await _lab.OllamaChatAsync(baseUrl, model, prompt!, ArgString(args, 3));
+                    break;
+                }
                 case "saveTool":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -957,6 +1894,26 @@ internal sealed class ShellWindow : Form
                     var input = ArgObject(args, 0)
                         ?? throw new InvalidOperationException("saveTool 需要一个工具对象");
                     result = SaveTool(input);
+                    break;
+                }
+                case "probeUrl":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页识别网页信息");
+                    var url = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(url))
+                        throw new InvalidOperationException("probeUrl 需要一个网页地址");
+                    result = await ProbeToolUrlAsync(url!);
+                    break;
+                }
+                case "toolQr":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页生成工具二维码");
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("toolQr 需要一个工具 id");
+                    result = ToolQr(toolId!);
                     break;
                 }
                 case "deleteTool":
@@ -991,6 +1948,16 @@ internal sealed class ShellWindow : Form
                     result = SetPinned(toolId!, pinned);
                     break;
                 }
+                case "setToolGroup":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页设置分组");
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("setToolGroup 需要一个工具 id");
+                    result = SetToolGroup(toolId!, ArgString(args, 1) ?? "");
+                    break;
+                }
                 case "reorderTools":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -1021,8 +1988,163 @@ internal sealed class ShellWindow : Form
                         string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
                     if (tool == null)
                         throw new InvalidOperationException("没有这个工具：" + toolId);
-                    OpenTool(tool);
+                    var split = args?.Count > 2 && (args[2]?.ToObject<bool>() ?? false);
+                    OpenTool(tool, ArgString(args, 1), null, split);
                     result = true;
+                    break;
+                }
+                case "openDetached":
+                {
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("openDetached 需要一个工具 id");
+                    var tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                    if (tool == null)
+                        throw new InvalidOperationException("没有这个工具：" + toolId);
+                    OpenDetached(tool);
+                    result = true;
+                    break;
+                }
+                case "openDownloadCenter":
+                    OpenDownloadCenter();
+                    result = true;
+                    break;
+                case "newToolSession":
+                {
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("newToolSession 需要一个工具 id");
+                    var tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                    if (tool == null)
+                        throw new InvalidOperationException("没有这个工具：" + toolId);
+                    var baseProfile = SafeProfile(tool.Partition ?? tool.Id);
+                    var profile = baseProfile;
+                    for (var n = 2; n < 100; n++)
+                    {
+                        profile = SafeProfile(baseProfile + "-s" + n);
+                        if (!_tabs.Any(t => t.Tool?.Id == tool.Id
+                            && string.Equals(t.Profile, profile, StringComparison.OrdinalIgnoreCase)))
+                            break;
+                    }
+                    OpenTool(tool, profile);
+                    result = new Dictionary<string, object?> { ["profile"] = profile, ["tool"] = tool.Id };
+                    break;
+                }
+                case "getFeatureState":
+                    result = FeatureState();
+                    break;
+                case "getPermissions":
+                    result = PermissionView();
+                    break;
+                case "setPermissions":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页修改权限策略");
+                    var input = ArgObject(args, 0);
+                    if (input == null) throw new InvalidOperationException("setPermissions 需要一个权限对象");
+                    result = SavePermissions(input);
+                    break;
+                }
+                case "setClipboardCapture":
+                {
+                    var enabled = ArgBool(args, 0);
+                    if (enabled == null) throw new InvalidOperationException("setClipboardCapture 需要布尔值");
+                    _ui.ClipboardCapture = enabled.Value;
+                    _uiStore.Save(_ui);
+                    result = FeatureState();
+                    break;
+                }
+                case "listWorkspaces":
+                    result = WorkspaceView();
+                    break;
+                case "saveWorkspace":
+                {
+                    var name = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(name))
+                        throw new InvalidOperationException("工作区需要一个名字");
+                    result = SaveWorkspace(name!);
+                    break;
+                }
+                case "openWorkspace":
+                {
+                    var workspaceId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(workspaceId)) throw new InvalidOperationException("openWorkspace 需要一个 id");
+                    result = await OpenWorkspaceAsync(workspaceId!);
+                    break;
+                }
+                case "deleteWorkspace":
+                {
+                    var workspaceId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(workspaceId)) throw new InvalidOperationException("deleteWorkspace 需要一个 id");
+                    result = DeleteWorkspace(workspaceId!);
+                    break;
+                }
+                case "importToolPackage":
+                    result = ImportToolPackageDialog();
+                    break;
+                case "importToolPackageUrl":
+                {
+                    var url = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(url)) throw new InvalidOperationException("请填写工具包地址");
+                    var imported = await _packages.ImportUrlAsync(url!, false);
+                    result = MergeImported(imported.Manifest, imported.Tools, "网络工具包");
+                    break;
+                }
+                case "exportToolPackage":
+                    result = ExportToolPackageDialog(ArgString(args, 0));
+                    break;
+                case "listToolPackageSources":
+                    result = _packages.Sources();
+                    break;
+                case "syncToolPackages":
+                    result = await SyncToolPackagesAsync();
+                    break;
+                case "saveOffline":
+                    result = await SaveOfflineAsync(tab);
+                    break;
+                case "backupData":
+                    result = BackupNow();
+                    break;
+                case "restoreBackup":
+                    result = RestoreNow();
+                    break;
+                case "enablePortable":
+                    result = EnablePortable();
+                    break;
+                case "registerOpenWith":
+                {
+                    var toolId = ArgString(args, 0);
+                    var extensions = ArgString(args, 1);
+                    if (string.IsNullOrWhiteSpace(toolId) || string.IsNullOrWhiteSpace(extensions))
+                        throw new InvalidOperationException("需要工具 id 和扩展名");
+                    var tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                    if (tool == null) throw new InvalidOperationException("没有这个工具：" + toolId);
+                    var count = OpenWithService.Register(tool.Id, tool.Name,
+                        extensions!.Split(new[] { ' ', ',', ';' }, StringSplitOptions.RemoveEmptyEntries));
+                    result = new Dictionary<string, object?> { ["extensions"] = count };
+                    break;
+                }
+                case "prompt":
+                    result = PromptForm.Ask(this, ArgString(args, 0) ?? "输入", ArgString(args, 1) ?? "",
+                        ArgString(args, 2) ?? "");
+                    break;
+                case "pickFileForTool":
+                {
+                    var toolId = ArgString(args, 0);
+                    var tool = _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                    if (tool == null) throw new InvalidOperationException("没有这个工具：" + toolId);
+                    using var dialog = new OpenFileDialog { Title = "选择要交给这个工具的文件" };
+                    if (dialog.ShowDialog(this) != DialogResult.OK)
+                    {
+                        result = new Dictionary<string, object?> { ["canceled"] = true };
+                        break;
+                    }
+                    OpenTool(tool, null, dialog.FileName);
+                    result = new Dictionary<string, object?> { ["path"] = dialog.FileName };
                     break;
                 }
                 case "createShortcut":
@@ -1147,6 +2269,234 @@ internal sealed class ShellWindow : Form
             ? args[index].ToString()
             : null;
 
+    // ───────────────────────── 工具状态点 ─────────────────────────
+
+    private static HttpClient CreateHealthClient()
+    {
+        var handler = new HttpClientHandler
+        {
+            AllowAutoRedirect = true,
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+            UseCookies = false
+        };
+        var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(10) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("TinyShell/1.8.0");
+        client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml");
+        return client;
+    }
+
+    private async Task<List<Dictionary<string, object?>>> CheckToolStatusesAsync(
+        IReadOnlyList<ToolDefinition> tools)
+    {
+        var gate = new SemaphoreSlim(4);
+        var tasks = tools.Select(async tool =>
+        {
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                return await ProbeToolAsync(tool).ConfigureAwait(false);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }).ToArray();
+
+        var rows = await Task.WhenAll(tasks).ConfigureAwait(false);
+        gate.Dispose();
+        return rows.ToList();
+    }
+
+    private static async Task<Dictionary<string, object?>> ProbeToolAsync(ToolDefinition tool)
+    {
+        var started = Stopwatch.StartNew();
+        var url = tool.Url!;
+        try
+        {
+            var response = await ProbeOnceAsync(url, HttpMethod.Head).ConfigureAwait(false);
+            if (response.StatusCode == HttpStatusCode.MethodNotAllowed
+                || response.StatusCode == HttpStatusCode.NotImplemented
+                || response.StatusCode == HttpStatusCode.Forbidden)
+            {
+                response.Dispose();
+                response = await ProbeOnceAsync(url, HttpMethod.Get).ConfigureAwait(false);
+            }
+
+            using (response)
+            {
+                var code = (int)response.StatusCode;
+                var state = code >= 200 && code < 400
+                    ? "ok"
+                    : (code == 401 || code == 403 ? "auth" : "down");
+                return new Dictionary<string, object?>
+                {
+                    ["id"] = tool.Id,
+                    ["status"] = state,
+                    ["code"] = code,
+                    ["ms"] = (int)started.ElapsedMilliseconds,
+                    ["error"] = state == "down" ? (response.ReasonPhrase ?? "") : ""
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            return new Dictionary<string, object?>
+            {
+                ["id"] = tool.Id,
+                ["status"] = "down",
+                ["code"] = 0,
+                ["ms"] = (int)started.ElapsedMilliseconds,
+                ["error"] = TrimError(ex.InnerException?.Message ?? ex.Message)
+            };
+        }
+    }
+
+    private static async Task<HttpResponseMessage> ProbeOnceAsync(string url, HttpMethod method)
+    {
+        using var request = new HttpRequestMessage(method, url);
+        return await HealthClient
+            .SendAsync(request, HttpCompletionOption.ResponseHeadersRead)
+            .ConfigureAwait(false);
+    }
+
+    private static string TrimError(string message)
+    {
+        var text = message.Trim();
+        return text.Length <= 120 ? text : text.Substring(0, 120) + "…";
+    }
+
+    // ───────────────────────── 阅读模式 ─────────────────────────
+
+    private async Task<Dictionary<string, object?>> ToggleReaderAsync(Tab tab)
+    {
+        var core = tab.View?.CoreWebView2
+            ?? throw new InvalidOperationException("当前标签还没有准备好");
+        if (tab.Kind != TabKind.Online)
+            throw new InvalidOperationException("阅读模式只适用于在线工具");
+
+        var script = LoadReadabilityScript() + "\n" + ReaderToggleScript;
+        var raw = await core.ExecuteScriptAsync(script).ConfigureAwait(true);
+        if (string.IsNullOrWhiteSpace(raw) || raw == "null")
+            throw new InvalidOperationException("阅读模式没有返回结果，请刷新页面后重试");
+
+        var token = JToken.Parse(raw);
+        if (token.Type == JTokenType.String)
+            token = JToken.Parse(token.ToString());
+
+        if (token is not JObject result)
+            throw new InvalidOperationException("阅读模式返回了无法识别的结果");
+
+        if (result["ok"]?.ToObject<bool>() != true)
+            throw new InvalidOperationException(
+                result["error"]?.ToString() ?? "这个页面没有找到可读正文");
+
+        var readerOn = result["on"]?.ToObject<bool>() ?? false;
+        Log.Write($"reader toggle: {tab.Tool?.Id} on={readerOn}");
+        return new Dictionary<string, object?>
+        {
+            ["on"] = readerOn,
+            ["title"] = result["title"]?.ToString() ?? "",
+            ["chars"] = result["chars"]?.ToObject<int>() ?? 0
+        };
+    }
+
+    private string LoadReadabilityScript()
+    {
+        if (_readabilityScript != null) return _readabilityScript;
+        var path = Path.Combine(_webRoot, "assets", "Readability.js");
+        if (!File.Exists(path))
+            throw new InvalidOperationException("缺少阅读模式组件 assets/Readability.js");
+        _readabilityScript = File.ReadAllText(path);
+        return _readabilityScript;
+    }
+
+    private const string ReaderToggleScript = """
+        (function () {
+          try {
+            if (window.__tinyReaderOn) {
+              window.__tinyReaderOn = false;
+              location.reload();
+              return { ok: true, on: false };
+            }
+            if (!window.Readability) {
+              return { ok: false, error: "Readability 没有加载" };
+            }
+
+            var article = new window.Readability(document.cloneNode(true), {
+              charThreshold: 0,
+              keepClasses: false
+            }).parse();
+            if (!article || !article.content) {
+              return { ok: false, error: "这个页面没有找到可读正文" };
+            }
+
+            var style = document.createElement("style");
+            style.setAttribute("data-tinyshell", "reader");
+            style.textContent = `
+              html, body { background: #0c0f13 !important; color: #dbe2ea !important; }
+              body { margin: 0 !important; }
+              #tinyshell-reader {
+                max-width: 760px; margin: 0 auto; padding: 64px 28px 96px;
+                color: #dbe2ea;
+                font: 18px/1.85 "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+              }
+              #tinyshell-reader header { margin-bottom: 34px; padding-bottom: 24px; border-bottom: 1px solid #27313b; }
+              #tinyshell-reader h1 { margin: 0; color: #f2f5f8; font-size: 34px; line-height: 1.28; letter-spacing: -.02em; }
+              #tinyshell-reader .tinyshell-byline { margin-top: 12px; color: #7f8b99; font: 12px/1.5 "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body { font-size: 18px; }
+              #tinyshell-reader .tinyshell-reader-body h2 { margin: 2.1em 0 .7em; color: #f2f5f8; font-size: 24px; line-height: 1.35; }
+              #tinyshell-reader .tinyshell-reader-body h3 { margin: 1.7em 0 .5em; color: #e6edf3; font-size: 20px; }
+              #tinyshell-reader .tinyshell-reader-body p { margin: 0 0 1.15em; }
+              #tinyshell-reader .tinyshell-reader-body a { color: #5eead4; text-decoration: none; border-bottom: 1px solid rgba(94, 234, 212, .35); }
+              #tinyshell-reader .tinyshell-reader-body img { max-width: 100%; height: auto; border-radius: 6px; }
+              #tinyshell-reader .tinyshell-reader-body blockquote { margin: 1.6em 0; padding: 2px 0 2px 18px; border-left: 2px solid #2dd4bf; color: #9aa6b4; }
+              #tinyshell-reader .tinyshell-reader-body pre { overflow: auto; padding: 14px 16px; border: 1px solid #26303a; border-radius: 8px; background: #11161c; font: 13px/1.6 "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body code { color: #b7f7ec; font-family: "Cascadia Mono", Consolas, monospace; }
+              #tinyshell-reader .tinyshell-reader-body li { margin-bottom: .45em; }
+              @media (max-width: 640px) {
+                #tinyshell-reader { padding: 38px 20px 70px; font-size: 17px; }
+                #tinyshell-reader h1 { font-size: 27px; }
+              }
+            `;
+            document.head.appendChild(style);
+
+            var main = document.createElement("main");
+            main.id = "tinyshell-reader";
+            var header = document.createElement("header");
+            var h1 = document.createElement("h1");
+            h1.textContent = article.title || document.title || "未命名页面";
+            header.appendChild(h1);
+            if (article.byline) {
+              var byline = document.createElement("div");
+              byline.className = "tinyshell-byline";
+              byline.textContent = article.byline;
+              header.appendChild(byline);
+            }
+            main.appendChild(header);
+
+            var body = document.createElement("div");
+            body.className = "tinyshell-reader-body";
+            body.innerHTML = article.content;
+            main.appendChild(body);
+
+            document.body.innerHTML = "";
+            document.body.appendChild(main);
+            document.body.setAttribute("data-tinyshell-reader", "on");
+            window.__tinyReaderOn = true;
+            window.scrollTo(0, 0);
+
+            return {
+              ok: true,
+              on: true,
+              title: article.title || document.title || "",
+              chars: (article.textContent || "").length
+            };
+          } catch (e) {
+            return { ok: false, error: String((e && e.message) || e) };
+          }
+        })()
+        """;
+
     private static bool? ArgBool(JArray? args, int index) =>
         args != null && args.Count > index && args[index].Type == JTokenType.Boolean
             ? args[index].Value<bool>()
@@ -1157,9 +2507,9 @@ internal sealed class ShellWindow : Form
             ? obj
             : null;
 
-    private void ShowUrlPrompt()
+    private void ShowUrlPrompt(string? initialUrl = null)
     {
-        using var dialog = new UrlPrompt();
+        using var dialog = new UrlPrompt(initialUrl);
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         OpenUrlTab(dialog.Url, null, "default");
     }
@@ -1202,6 +2552,7 @@ internal sealed class ShellWindow : Form
 
     private void SaveTabsState()
     {
+        if (_loadingWorkspace) return;
         if (!_config.RememberTabs) return;
         try
         {
@@ -1228,7 +2579,7 @@ internal sealed class ShellWindow : Form
                     catch { }
                 }
 
-                tabs.Add(new SavedTab(tab.Kind.ToString(), tab.Tool?.Id, url, tab.Title));
+                tabs.Add(new SavedTab(tab.Kind.ToString(), tab.Tool?.Id, url, tab.Title, tab.Profile));
             }
 
             var state = new SavedTabs(1, tabs, activeIndex);
@@ -1352,6 +2703,14 @@ internal sealed class ShellWindow : Form
 
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => ToggleVisibility();
+        _tray.BalloonTipClicked += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(_clipboardPendingUrl)) return;
+            var url = _clipboardPendingUrl!;
+            _clipboardPendingUrl = null;
+            ShowFromHidden();
+            ShowUrlPrompt(url);
+        };
         UpdateTrayToggleText();
         Log.Write($"tray created: visible={_tray.Visible}");
     }
@@ -1363,12 +2722,324 @@ internal sealed class ShellWindow : Form
         if (home != null) SelectTab(home);
     }
 
+    private void ShowBalloon(string message, int timeout = 5000)
+    {
+        if (_tray == null) return;
+        try
+        {
+            _tray.BalloonTipTitle = _config.DisplayTitle;
+            _tray.BalloonTipText = message;
+            _tray.BalloonTipIcon = ToolTipIcon.Info;
+            _tray.ShowBalloonTip(timeout);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("balloon failed: " + ex.Message);
+        }
+    }
+
+    private void StartClipboardWatcher()
+    {
+        _clipboardTimer = new System.Windows.Forms.Timer { Interval = 1200 };
+        _clipboardTimer.Tick += (_, _) =>
+        {
+            if (!_ui.ClipboardCapture || _tray == null) return;
+            string? text = null;
+            try
+            {
+                if (Clipboard.ContainsText(TextDataFormat.UnicodeText))
+                    text = Clipboard.GetText(TextDataFormat.UnicodeText).Trim();
+            }
+            catch { return; }
+            if (string.IsNullOrWhiteSpace(text) || text!.Length > 2048) return;
+            if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)) return;
+            if (string.Equals(text, _ui.LastClipboardUrl, StringComparison.Ordinal)) return;
+            if (_tabs.Any(t => t.Kind == TabKind.Online && t.Tool?.Url == text)) return;
+
+            _ui.LastClipboardUrl = text;
+            _uiStore.Save(_ui);
+            _clipboardPendingUrl = text;
+            ShowBalloon("复制到网址：" + uri.Host + "\n点击这里，把「" + uri.Host + "」收进小壳。", 8000);
+        };
+        _clipboardTimer.Start();
+    }
+
     private ToolCatalog LoadToolsFromStore()
     {
         var path = !string.IsNullOrWhiteSpace(_options.ToolsPath)
             ? _options.ToolsPath
             : (File.Exists(_userToolsPath) ? _userToolsPath : null);
         return ToolCatalog.Load(path);
+    }
+
+    private JObject ToolQr(string toolId)
+    {
+        var tool = _catalog.Tools.FirstOrDefault(t =>
+            string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("找不到这张工具卡");
+        if (string.IsNullOrWhiteSpace(tool.Url))
+            throw new InvalidOperationException("本地页面不能生成手机二维码，请选择在线工具");
+
+        var payload = new JObject
+        {
+            ["type"] = "tinyshell.tool",
+            ["version"] = 1,
+            ["name"] = tool.Name,
+            ["description"] = tool.Description ?? "",
+            ["url"] = tool.Url,
+            ["color"] = tool.Color ?? "",
+            ["icon"] = !string.IsNullOrWhiteSpace(tool.Icon)
+                && tool.Icon!.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                    ? tool.Icon
+                    : ""
+        };
+        var json = payload.ToString(Formatting.None);
+        var hints = new Dictionary<EncodeHintType, object>
+        {
+            [EncodeHintType.MARGIN] = 4,
+            [EncodeHintType.CHARACTER_SET] = "UTF-8"
+        };
+        var matrix = new MultiFormatWriter().encode(json, BarcodeFormat.QR_CODE, 360, 360, hints);
+        using var bitmap = new Bitmap(matrix.Width, matrix.Height, PixelFormat.Format24bppRgb);
+        for (var y = 0; y < matrix.Height; y++)
+        {
+            for (var x = 0; x < matrix.Width; x++)
+            {
+                bitmap.SetPixel(x, y, matrix[x, y] ? Color.Black : Color.White);
+            }
+        }
+
+        using var stream = new MemoryStream();
+        bitmap.Save(stream, ImageFormat.Png);
+        return new JObject
+        {
+            ["name"] = tool.Name,
+            ["payload"] = json,
+            ["dataUri"] = "data:image/png;base64," + Convert.ToBase64String(stream.ToArray())
+        };
+    }
+
+    private async Task<JObject> ProbeToolUrlAsync(string rawUrl)
+    {
+        if (!Uri.TryCreate(rawUrl.Trim(), UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            throw new InvalidOperationException("网页地址必须是 http:// 或 https:// 开头的完整链接");
+
+        var host = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
+            ? uri.Host.Substring(4)
+            : uri.Host;
+        var fallbackName = LimitText(host, 40);
+        var fallbackIcon = new Uri(uri, "/favicon.ico").AbsoluteUri;
+
+        var result = new JObject
+        {
+            ["ok"] = false,
+            ["url"] = uri.AbsoluteUri,
+            ["host"] = uri.Host,
+            ["name"] = fallbackName,
+            ["description"] = "",
+            ["icon"] = fallbackIcon,
+            ["color"] = ""
+        };
+
+        try
+        {
+            using var handler = new HttpClientHandler
+            {
+                AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate,
+                AllowAutoRedirect = true
+            };
+            using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "TinyShell/1.9.0");
+            client.DefaultRequestHeaders.TryAddWithoutValidation(
+                "Accept", "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8");
+            client.DefaultRequestHeaders.TryAddWithoutValidation(
+                "Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+
+            using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead);
+            if (!response.IsSuccessStatusCode)
+            {
+                result["error"] = "HTTP " + (int)response.StatusCode + " " + response.ReasonPhrase;
+                return result;
+            }
+
+            var html = await ReadLimitedTextAsync(response.Content, 512 * 1024);
+            var meta = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (Match tag in Regex.Matches(html, "<meta\\b[^>]*>", RegexOptions.IgnoreCase))
+            {
+                var key = HtmlAttr(tag.Value, "property");
+                if (key.Length == 0) key = HtmlAttr(tag.Value, "name");
+                if (key.Length == 0) continue;
+                var content = HtmlAttr(tag.Value, "content");
+                if (content.Length == 0 || meta.ContainsKey(key)) continue;
+                meta[key] = content;
+            }
+
+            var pageTitle = HtmlTagText(html, "title");
+            var siteName = meta.TryGetValue("og:site_name", out var site) ? CleanHtmlText(site) : "";
+            var displayName = !string.IsNullOrWhiteSpace(siteName) ? siteName : pageTitle;
+            if (string.IsNullOrWhiteSpace(displayName)) displayName = fallbackName;
+            result["name"] = LimitText(displayName, 40);
+            result["title"] = pageTitle;
+
+            var description = meta.TryGetValue("og:description", out var ogDesc)
+                ? CleanHtmlText(ogDesc)
+                : (meta.TryGetValue("description", out var desc) ? CleanHtmlText(desc) : "");
+            result["description"] = LimitText(description, 160);
+
+            var icon = "";
+            var iconScore = 0;
+            foreach (Match link in Regex.Matches(html, "<link\\b[^>]*>", RegexOptions.IgnoreCase))
+            {
+                var rel = HtmlAttr(link.Value, "rel").ToLowerInvariant();
+                if (rel.IndexOf("icon", StringComparison.Ordinal) < 0) continue;
+                var href = HtmlAttr(link.Value, "href");
+                if (href.Length == 0 || href.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) continue;
+                var score = rel.IndexOf("apple-touch-icon", StringComparison.Ordinal) >= 0
+                    ? 3
+                    : (rel.IndexOf("shortcut", StringComparison.Ordinal) >= 0 ? 2 : 1);
+                if (score > iconScore)
+                {
+                    iconScore = score;
+                    icon = href;
+                }
+            }
+
+            if (icon.Length > 0)
+            {
+                try
+                {
+                    var resolved = new Uri(uri, icon);
+                    if (resolved.Scheme == Uri.UriSchemeHttp || resolved.Scheme == Uri.UriSchemeHttps)
+                        result["icon"] = resolved.AbsoluteUri;
+                }
+                catch (UriFormatException)
+                {
+                    // 相对地址解析失败时保留默认 favicon.ico
+                }
+            }
+
+            var theme = meta.TryGetValue("theme-color", out var themeRaw)
+                ? NormalizeThemeColor(themeRaw)
+                : null;
+            if (theme != null) result["color"] = theme;
+            result["ok"] = true;
+        }
+        catch (Exception ex)
+        {
+            result["error"] = LimitText(ex.Message, 160);
+            Log.Write("probe url failed: " + uri.AbsoluteUri + " / " + ex.Message);
+        }
+
+        return result;
+    }
+
+    private static async Task<string> ReadLimitedTextAsync(HttpContent content, int maxBytes)
+    {
+        using var stream = await content.ReadAsStreamAsync();
+        using var memory = new MemoryStream();
+        var buffer = new byte[16 * 1024];
+        var total = 0;
+        while (total < maxBytes)
+        {
+            var read = await stream.ReadAsync(buffer, 0, Math.Min(buffer.Length, maxBytes - total));
+            if (read <= 0) break;
+            memory.Write(buffer, 0, read);
+            total += read;
+        }
+
+        var bytes = memory.ToArray();
+        var charset = content.Headers.ContentType?.CharSet?.Trim('"', ' ', '\'');
+        if (string.IsNullOrWhiteSpace(charset))
+        {
+            var head = Encoding.ASCII.GetString(bytes, 0, Math.Min(bytes.Length, 4096));
+            var match = Regex.Match(head,
+                "charset\\s*=\\s*[\\\"']?([a-zA-Z0-9._-]+)", RegexOptions.IgnoreCase);
+            if (match.Success) charset = match.Groups[1].Value;
+        }
+
+        Encoding encoding;
+        try
+        {
+            encoding = string.IsNullOrWhiteSpace(charset)
+                ? Encoding.UTF8
+                : Encoding.GetEncoding(charset!);
+        }
+        catch (ArgumentException)
+        {
+            encoding = Encoding.UTF8;
+        }
+
+        return encoding.GetString(bytes);
+    }
+
+    private static string HtmlTagText(string html, string tag)
+    {
+        var match = Regex.Match(html,
+            "<" + Regex.Escape(tag) + "\\b[^>]*>(.*?)</" + Regex.Escape(tag) + ">",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        return match.Success ? CleanHtmlText(match.Groups[1].Value) : "";
+    }
+
+    private static string HtmlAttr(string tag, string name)
+    {
+        var match = Regex.Match(tag,
+            "(?<![\\w-])" + Regex.Escape(name) +
+            "\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))",
+            RegexOptions.IgnoreCase);
+        if (!match.Success) return "";
+        var raw = match.Groups[2].Success
+            ? match.Groups[2].Value
+            : match.Groups[3].Success
+                ? match.Groups[3].Value
+                : match.Groups[4].Value;
+        return WebUtility.HtmlDecode(raw).Trim();
+    }
+
+    private static string CleanHtmlText(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        var text = Regex.Replace(value, "<[^>]*>", " ");
+        text = WebUtility.HtmlDecode(text);
+        return Regex.Replace(text, "\\s+", " ").Trim();
+    }
+
+    private static string LimitText(string value, int max)
+    {
+        value = CleanHtmlText(value);
+        if (value.Length <= max) return value;
+        var cut = value.Substring(0, max);
+        var lastSpace = cut.LastIndexOf(' ');
+        if (lastSpace > max / 2) cut = cut.Substring(0, lastSpace);
+        return cut.TrimEnd(' ', '·', '-', '—', '–') + "…";
+    }
+
+    private static string? NormalizeThemeColor(string? raw)
+    {
+        var value = (raw ?? "").Trim();
+        if (value.StartsWith("#", StringComparison.Ordinal))
+        {
+            var hex = value.Substring(1).Trim();
+            if (hex.Length == 3)
+                hex = new string(new[] { hex[0], hex[0], hex[1], hex[1], hex[2], hex[2] });
+            if (hex.Length == 6 && Regex.IsMatch(hex, "^[0-9A-Fa-f]{6}$"))
+                return "#" + hex.ToUpperInvariant();
+        }
+
+        var rgb = Regex.Match(value,
+            "^rgba?\\s*\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})",
+            RegexOptions.IgnoreCase);
+        if (!rgb.Success) return null;
+
+        var parts = new int[3];
+        for (var i = 0; i < 3; i++)
+        {
+            if (!int.TryParse(rgb.Groups[i + 1].Value, out var n) || n < 0 || n > 255) return null;
+            parts[i] = n;
+        }
+
+        return "#" + string.Join("", parts.Select(n => n.ToString("X2")));
     }
 
     private JObject SaveTool(JObject input)
@@ -1481,6 +3152,23 @@ internal sealed class ShellWindow : Form
         return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
     }
 
+    private JObject SetToolGroup(string toolId, string group)
+    {
+        var clean = Regex.Replace((group ?? "").Trim(), @"\s+", " ");
+        if (clean.Length > 20) throw new InvalidOperationException("分组名称不能超过 20 个字符");
+
+        var candidate = _catalog.Clone();
+        var tool = candidate.Tools.FirstOrDefault(t =>
+            string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+        if (tool == null) throw new InvalidOperationException("要设置分组的卡片不存在");
+
+        tool.Group = clean.Length == 0 ? null : clean;
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"tool group: {tool.Id} = {clean}");
+        return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
+    }
+
     private JObject ReorderTools(string[] ids)
     {
         if (ids.Length == 0) throw new InvalidOperationException("reorderTools 需要卡片 id 列表");
@@ -1545,19 +3233,564 @@ internal sealed class ShellWindow : Form
         UpdateWindowTitle();
     }
 
+    // ───────────────────────── 工作区 / 工具包 / 备份 / 便携 ─────────────────────────
+
+    private static readonly string[] KnownPermissions =
+    {
+        "camera", "microphone", "clipboard", "notifications", "geolocation", "sensors", "other"
+    };
+
+    private JObject PermissionView()
+    {
+        var view = new JObject();
+        foreach (var key in KnownPermissions)
+        {
+            var value = _ui.Permissions.TryGetValue(key, out var saved) ? saved : "ask";
+            if (value != "allow" && value != "deny") value = "ask";
+            view[key] = value;
+        }
+        return view;
+    }
+
+    private JObject SavePermissions(JObject input)
+    {
+        foreach (var key in KnownPermissions)
+        {
+            var token = input[key];
+            if (token == null || token.Type == JTokenType.Null) continue;
+            var value = token.ToString().Trim().ToLowerInvariant();
+            if (value != "ask" && value != "allow" && value != "deny")
+                throw new InvalidOperationException("权限策略只能是 ask、allow 或 deny");
+            _ui.Permissions[key] = value;
+        }
+
+        _uiStore.Save(_ui);
+        return PermissionView();
+    }
+
+    private Dictionary<string, object?> FeatureState() => new()
+    {
+        ["clipboardCapture"] = _ui.ClipboardCapture,
+        ["portable"] = ShellPaths.Portable,
+        ["dataDir"] = _dataDir,
+        ["canPortable"] = !ShellPaths.Portable,
+        ["workspaces"] = _workspaces.Load().Count,
+        ["packageSources"] = _packages.Sources().Count,
+        ["activeTool"] = _active?.Tool?.Id,
+        ["recent"] = _ui.RecentToolIds ?? new List<string>(),
+        ["downloads"] = _downloads.Count,
+        ["downloadDir"] = DownloadDir()
+    };
+
+    private static List<Dictionary<string, object?>> WorkspaceList(IEnumerable<WorkspaceSnapshot> items) =>
+        items.Select(item => new Dictionary<string, object?>
+        {
+            ["id"] = item.Id,
+            ["name"] = item.Name,
+            ["count"] = item.Tabs.Count,
+            ["createdAt"] = item.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+        }).ToList();
+
+    private JObject WorkspaceView()
+    {
+        var list = _workspaces.Load();
+        return new JObject
+        {
+            ["items"] = JArray.FromObject(WorkspaceList(list))
+        };
+    }
+
+    private JObject SaveWorkspace(string name)
+    {
+        var snapshot = new WorkspaceSnapshot
+        {
+            Name = name.Trim(),
+            CreatedAt = DateTime.Now
+        };
+        foreach (var tab in _tabs)
+        {
+            if (tab.Kind == TabKind.Home) continue;
+            if (ReferenceEquals(tab, _active)) snapshot.ActiveIndex = snapshot.Tabs.Count;
+            var url = tab.Tool?.Url;
+            if (tab.View?.CoreWebView2 != null)
+            {
+                try
+                {
+                    var source = tab.View.CoreWebView2.Source;
+                    if (source.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                        || source.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                        url = source;
+                }
+                catch { }
+            }
+            snapshot.Tabs.Add(new WorkspaceTab
+            {
+                Kind = tab.Kind.ToString(),
+                ToolId = tab.Tool?.Id,
+                Url = url,
+                Title = tab.Title,
+                Profile = tab.Profile
+            });
+        }
+
+        if (snapshot.Tabs.Count == 0)
+            throw new InvalidOperationException("当前没有可保存的工具标签");
+        if (snapshot.Name.Length > 60) snapshot.Name = snapshot.Name.Substring(0, 60);
+
+        var list = _workspaces.Load();
+        var existing = list.FirstOrDefault(w =>
+            string.Equals(w.Name, snapshot.Name, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            snapshot.Id = existing.Id;
+            existing.Tabs = snapshot.Tabs;
+            existing.ActiveIndex = snapshot.ActiveIndex;
+            existing.CreatedAt = snapshot.CreatedAt;
+        }
+        else
+        {
+            snapshot.Id = WorkspaceStore.NewId();
+            list.Add(snapshot);
+        }
+        _workspaces.Save(list);
+        Log.Write($"workspace saved: {snapshot.Name} / {snapshot.Tabs.Count} tabs");
+        return new JObject
+        {
+            ["name"] = snapshot.Name,
+            ["count"] = snapshot.Tabs.Count,
+            ["items"] = JArray.FromObject(WorkspaceList(list))
+        };
+    }
+
+    private async Task<JObject> OpenWorkspaceAsync(string id)
+    {
+        var snapshot = _workspaces.Load().FirstOrDefault(w =>
+            string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (snapshot == null) throw new InvalidOperationException("工作区不存在，可能已被删除");
+
+        _loadingWorkspace = true;
+        try
+        {
+            foreach (var tab in _tabs.Where(t => t.Kind != TabKind.Home).ToList())
+                CloseTab(tab);
+
+            var restored = new List<Tab?>();
+            foreach (var item in snapshot.Tabs)
+            {
+                Tab? tab = null;
+                try
+                {
+                    ToolDefinition? tool = null;
+                    if (!string.IsNullOrWhiteSpace(item.ToolId))
+                        tool = _catalog.Tools.FirstOrDefault(t =>
+                            string.Equals(t.Id, item.ToolId, StringComparison.OrdinalIgnoreCase));
+
+                    if (tool != null)
+                        tab = await CreateToolTabAsync(tool, false, item.Profile);
+                    else if (!string.IsNullOrWhiteSpace(item.Url))
+                        tab = await OpenUrlTabAsync(item.Url!, item.Title, item.Profile, false);
+                }
+                catch (Exception ex)
+                {
+                    Log.Write("workspace tab failed: " + ex.Message);
+                }
+                restored.Add(tab);
+            }
+
+            var active = snapshot.ActiveIndex >= 0 && snapshot.ActiveIndex < restored.Count
+                ? restored[snapshot.ActiveIndex]
+                : restored.LastOrDefault(t => t != null);
+            if (active != null) SelectTab(active);
+            Log.Write($"workspace opened: {snapshot.Name} / {restored.Count(t => t != null)} tabs");
+            return new JObject
+            {
+                ["name"] = snapshot.Name,
+                ["opened"] = restored.Count(t => t != null),
+                ["skipped"] = snapshot.Tabs.Count - restored.Count(t => t != null),
+                ["tools"] = _catalog.ToClientArray(IconDataUri)
+            };
+        }
+        finally
+        {
+            _loadingWorkspace = false;
+        }
+    }
+
+    private JObject DeleteWorkspace(string id)
+    {
+        var list = _workspaces.Load();
+        var item = list.FirstOrDefault(w => string.Equals(w.Id, id, StringComparison.OrdinalIgnoreCase));
+        if (item == null) throw new InvalidOperationException("工作区不存在");
+        list.Remove(item);
+        _workspaces.Save(list);
+        return new JObject { ["items"] = JArray.FromObject(WorkspaceList(list)) };
+    }
+
+    private JObject ImportToolPackageDialog()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "导入工具包",
+            Filter = "小壳工具包 (*.tinytools;*.json)|*.tinytools;*.json|所有文件 (*.*)|*.*"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return new JObject { ["canceled"] = true };
+        var imported = _packages.Import(dialog.FileName, false);
+        return MergeImported(imported.Manifest, imported.Tools, Path.GetFileName(dialog.FileName));
+    }
+
+    private JObject ExportToolPackageDialog(string? toolId)
+    {
+        var tools = string.IsNullOrWhiteSpace(toolId)
+            ? _catalog.Tools.ToList()
+            : _catalog.Tools.Where(t => string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (tools.Count == 0) throw new InvalidOperationException("没有可导出的工具");
+
+        var packageName = string.IsNullOrWhiteSpace(toolId)
+            ? _config.DisplayTitle + " 工具包"
+            : tools[0].Name;
+        using var dialog = new SaveFileDialog
+        {
+            Title = "导出工具包",
+            Filter = "小壳工具包 (*.tinytools)|*.tinytools",
+            DefaultExt = "tinytools",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = SafeFileName(packageName) + ".tinytools",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return new JObject { ["canceled"] = true };
+
+        var path = _packages.Export(tools, dialog.FileName, packageName, ResolveIconPath);
+        return new JObject
+        {
+            ["canceled"] = false,
+            ["path"] = path,
+            ["count"] = tools.Count,
+            ["size"] = new FileInfo(path).Length
+        };
+    }
+
+    private JObject MergeImported(ToolPackageManifest manifest, List<ToolDefinition> imported, string source)
+    {
+        var candidate = _catalog.Clone();
+        var added = 0;
+        var updated = 0;
+        foreach (var sourceTool in imported)
+        {
+            var id = sourceTool.Id;
+            var existing = candidate.Tools.FirstOrDefault(t =>
+                string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (existing != null)
+            {
+                var index = candidate.Tools.IndexOf(existing);
+                candidate.Tools[index] = sourceTool;
+                updated++;
+            }
+            else
+            {
+                if (string.IsNullOrWhiteSpace(sourceTool.Id)
+                    || candidate.Tools.Any(t => string.Equals(t.Id, sourceTool.Id, StringComparison.OrdinalIgnoreCase)))
+                    sourceTool.Id = NewToolId(sourceTool.Name, candidate);
+                sourceTool.Partition = sourceTool.Id;
+                candidate.Tools.Add(sourceTool);
+                added++;
+            }
+        }
+
+        candidate.Validate();
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        RefreshHomeAfterSync();
+        Log.Write($"tool package merged: {manifest.Name} +{added} ~{updated}");
+        return new JObject
+        {
+            ["canceled"] = false,
+            ["name"] = manifest.Name,
+            ["source"] = source,
+            ["added"] = added,
+            ["updated"] = updated,
+            ["total"] = _catalog.Tools.Count,
+            ["tools"] = _catalog.ToClientArray(IconDataUri)
+        };
+    }
+
+    private async Task<JObject> SyncToolPackagesAsync()
+    {
+        var sources = _packages.Sources();
+        if (sources.Count == 0) throw new InvalidOperationException("还没有订阅源。先用“从链接导入”添加一个。");
+        var added = 0;
+        var updated = 0;
+        var errors = new List<string>();
+        foreach (var source in sources)
+        {
+            try
+            {
+                var imported = await _packages.ImportUrlAsync(source.Url, false);
+                var result = MergeImported(imported.Manifest, imported.Tools, source.Url);
+                added += result["added"]?.ToObject<int>() ?? 0;
+                updated += result["updated"]?.ToObject<int>() ?? 0;
+            }
+            catch (Exception ex)
+            {
+                errors.Add(source.Url + "：" + ex.Message);
+                _packages.RememberSource(source.Url,
+                    new ToolPackageManifest { Name = source.Name }, 0, ex.Message);
+            }
+        }
+
+        return new JObject
+        {
+            ["added"] = added,
+            ["updated"] = updated,
+            ["errors"] = JArray.FromObject(errors),
+            ["sources"] = JArray.FromObject(_packages.Sources()),
+            ["tools"] = _catalog.ToClientArray(IconDataUri)
+        };
+    }
+
+    private async Task<JObject> SaveOfflineAsync(Tab caller)
+    {
+        var target = caller.Tool != null ? caller : _active;
+        if (target == null || target.Kind != TabKind.Online || target.View?.CoreWebView2 == null)
+            throw new InvalidOperationException("先打开一个在线工具页，再收藏");
+        var core = target.View.CoreWebView2;
+        var script = LoadReadabilityScript() + "\n" + OfflineCaptureScript;
+        var raw = await core.ExecuteScriptAsync(script);
+        var result = ParseScriptObject(raw);
+        if (result?["ok"]?.ToObject<bool>() != true)
+            throw new InvalidOperationException(
+                result?["error"]?.ToString() ?? "这个页面没有可收藏的正文");
+
+        var title = (result["title"]?.ToString() ?? target.Title).Trim();
+        if (title.Length == 0) title = "离线收藏";
+        if (title.Length > 40) title = title.Substring(0, 40);
+        var content = result["content"]?.ToString() ?? "";
+        if (content.Length == 0) throw new InvalidOperationException("页面正文为空");
+
+        var slug = SafeFileName(title);
+        var id = "offline-" + slug + "-" + DateTime.Now.ToString("MMddHHmm");
+        id = Regex.Replace(id, "[^A-Za-z0-9_-]", "-");
+        if (id.Length > 48) id = id.Substring(0, 48);
+        var folder = Path.Combine(_webRoot, "offline", id);
+        var relative = "offline/" + id + "/index.html";
+        Directory.CreateDirectory(folder);
+        var html = BuildOfflineHtml(title, result["url"]?.ToString() ?? "", result["byline"]?.ToString() ?? "", content);
+        var path = Path.Combine(folder, "index.html");
+        File.WriteAllText(path, html, new System.Text.UTF8Encoding(false));
+
+        var tool = new ToolDefinition
+        {
+            Id = id,
+            Name = title,
+            Description = "离线收藏 · " + (result["url"]?.ToString() ?? ""),
+            Path = relative,
+            Partition = id,
+            Color = "#2DD4BF"
+        };
+        var candidate = _catalog.Clone();
+        candidate.Tools.Add(tool);
+        candidate.Validate();
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"offline saved: {relative}");
+        return new JObject
+        {
+            ["id"] = id,
+            ["title"] = title,
+            ["path"] = relative,
+            ["bytes"] = new FileInfo(path).Length,
+            ["tools"] = _catalog.ToClientArray(IconDataUri)
+        };
+    }
+
+    private static string BuildOfflineHtml(string title, string url, string byline, string content)
+    {
+        var safeTitle = System.Security.SecurityElement.Escape(title) ?? "";
+        var safeUrl = System.Security.SecurityElement.Escape(url) ?? "";
+        var safeByline = System.Security.SecurityElement.Escape(byline) ?? "";
+        return """
+            <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>__TITLE__</title>
+            <style>
+              html,body { margin:0; background:#0c0f13; color:#dbe2ea; }
+              main { max-width:760px; margin:0 auto; padding:56px 26px 96px;
+                font:18px/1.85 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif; }
+              header { padding-bottom:24px; margin-bottom:30px; border-bottom:1px solid #27313b; }
+              h1 { margin:0; color:#f2f5f8; font-size:34px; line-height:1.28; letter-spacing:-.02em; }
+              .meta { margin-top:12px; color:#7f8b99; font:12px/1.5 "Cascadia Mono",Consolas,monospace; }
+              .meta a { color:#5eead4; text-decoration:none; }
+              h2 { margin:2em 0 .7em; color:#f2f5f8; font-size:24px; }
+              h3 { margin:1.7em 0 .5em; color:#e6edf3; font-size:20px; }
+              p { margin:0 0 1.15em; }
+              a { color:#5eead4; text-decoration:none; border-bottom:1px solid rgba(94,234,212,.35); }
+              img { max-width:100%; height:auto; border-radius:6px; }
+              blockquote { margin:1.6em 0; padding:2px 0 2px 18px; border-left:2px solid #2dd4bf; color:#9aa6b4; }
+              pre { overflow:auto; padding:14px 16px; border:1px solid #26303a; border-radius:8px; background:#11161c;
+                font:13px/1.6 "Cascadia Mono",Consolas,monospace; }
+              code { color:#b7f7ec; font-family:"Cascadia Mono",Consolas,monospace; }
+              li { margin-bottom:.45em; }
+            </style></head><body><main><header><h1>__TITLE__</h1>
+            <div class="meta">__BYLINE____SEP__<a href="__URL__">__URL__</a></div></header>
+            <article>__CONTENT__</article></main></body></html>
+            """
+            .Replace("__TITLE__", safeTitle)
+            .Replace("__BYLINE__", safeByline)
+            .Replace("__SEP__", safeByline.Length > 0 && safeUrl.Length > 0 ? " · " : "")
+            .Replace("__URL__", safeUrl)
+            .Replace("__CONTENT__", content);
+    }
+
+    private const string OfflineCaptureScript = """
+        (function () {
+          try {
+            if (!window.Readability) return { ok: false, error: "Readability 没有加载" };
+            var article = new window.Readability(document.cloneNode(true), {
+              charThreshold: 0, keepClasses: false
+            }).parse();
+            if (!article || !article.content) return { ok: false, error: "这个页面没有可读正文" };
+            return {
+              ok: true,
+              title: article.title || document.title || "",
+              byline: article.byline || "",
+              content: article.content,
+              url: location.href
+            };
+          } catch (e) {
+            return { ok: false, error: String((e && e.message) || e) };
+          }
+        })()
+        """;
+
+    private static JObject? ParseScriptObject(string raw)
+    {
+        try
+        {
+            var token = JToken.Parse(raw);
+            if (token.Type == JTokenType.String) token = JToken.Parse(token.ToString());
+            return token as JObject;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private JObject BackupNow()
+    {
+        var answer = MessageBox.Show(this,
+            "备份会保存工具卡片、工作区和设置。\n\n是否同时包含网页登录态？\n包含登录态体积会明显变大，恢复后需要重启小壳。",
+            "一键备份", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+        if (answer == DialogResult.Cancel) return new JObject { ["canceled"] = true };
+        var includeProfiles = answer == DialogResult.Yes;
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "保存小壳备份",
+            Filter = "小壳备份 (*.tinyshell-backup.zip)|*.tinyshell-backup.zip",
+            DefaultExt = "zip",
+            AddExtension = true,
+            OverwritePrompt = true,
+            FileName = "小壳备份-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".tinyshell-backup.zip",
+            InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return new JObject { ["canceled"] = true };
+
+        var result = BackupService.Create(_dataDir, _appId, Program.VersionText(),
+            dialog.FileName, includeProfiles);
+        return new JObject
+        {
+            ["canceled"] = false,
+            ["path"] = result.Path,
+            ["size"] = result.Size,
+            ["files"] = result.Files,
+            ["includesProfiles"] = result.IncludesProfiles
+        };
+    }
+
+    private JObject RestoreNow()
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "选择小壳备份",
+            Filter = "小壳备份 (*.tinyshell-backup.zip;*.zip)|*.tinyshell-backup.zip;*.zip|所有文件 (*.*)|*.*"
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return new JObject { ["canceled"] = true };
+        if (MessageBox.Show(this,
+                "恢复会覆盖当前工具卡片、工作区和设置。\n当前数据不会自动另存，确定继续吗？",
+                "恢复备份", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+            return new JObject { ["canceled"] = true };
+
+        var result = BackupService.Restore(dialog.FileName, _dataDir, _appId);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        _ui = _uiStore.Load();
+        RefreshHomeAfterSync();
+        return new JObject
+        {
+            ["canceled"] = false,
+            ["files"] = result.Files,
+            ["skipped"] = result.Skipped,
+            ["warnings"] = JArray.FromObject(result.Warnings),
+            ["restart"] = result.IncludesProfiles,
+            ["tools"] = _catalog.ToClientArray(IconDataUri)
+        };
+    }
+
+    private JObject EnablePortable()
+    {
+        if (ShellPaths.Portable)
+            return new JObject { ["already"] = true, ["dataDir"] = ShellPaths.DataRoot };
+
+        var flag = Path.Combine(ShellPaths.ExeDir, "portable.flag");
+        var targetRoot = Path.Combine(ShellPaths.ExeDir, "data");
+        var targetApp = Path.Combine(targetRoot, "apps", _appId);
+        Directory.CreateDirectory(targetApp);
+        File.WriteAllText(flag, "TinyShell portable mode" + Environment.NewLine);
+
+        var copied = 0;
+        var candidate = _catalog.Clone();
+        candidate.Save(Path.Combine(targetApp, "tools.json"));
+        copied++;
+        foreach (var name in new[]
+        {
+            "window.json", "tabs.json", "intro.json", "workspaces.json",
+            "toolpackages.json", "sync.json", "sync-state.json", "ui.json"
+        })
+        {
+            var source = Path.Combine(_dataDir, name);
+            if (!File.Exists(source)) continue;
+            File.Copy(source, Path.Combine(targetApp, name), true);
+            copied++;
+        }
+
+        Log.Write("portable mode enabled: " + targetRoot);
+        return new JObject
+        {
+            ["enabled"] = true,
+            ["flag"] = flag,
+            ["dataDir"] = targetRoot,
+            ["copied"] = copied,
+            ["restart"] = true
+        };
+    }
+
+    private void ReloadHomePage()
+    {
+        var home = _tabs.FirstOrDefault(t => t.Kind == TabKind.Home);
+        try { home?.View?.CoreWebView2?.Reload(); } catch { }
+    }
+
     private JObject ExportSingleExe(ToolDefinition tool)
     {
         if (string.IsNullOrWhiteSpace(tool.Url) && string.IsNullOrWhiteSpace(tool.Path))
             throw new InvalidOperationException("这张卡片没有可导出的网址或本地页面");
 
-        var answer = MessageBox.Show(this,
-            $"将把「{tool.Name}」打包成一个单页 Windows 程序。\n\n" +
-            "· 生成的是未签名 exe，首次运行可能出现 SmartScreen 提示\n" +
-            "· 请只导出你有权打包的网页\n" +
-            "· 本地页面按所在目录整包导出，CSS/JS/图片要放在同一目录\n" +
-            "· 目标电脑需要 WebView2 运行时（Windows 10/11 通常已有）\n\n继续吗？",
-            "导出单页 EXE", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
-        if (answer != DialogResult.Yes)
+        using var options = new ExportOptionsForm(tool.Name, 1100, 800);
+        if (options.ShowDialog(this) != DialogResult.OK)
             return new JObject { ["canceled"] = true };
 
         using var dialog = new SaveFileDialog
@@ -1605,6 +3838,7 @@ internal sealed class ShellWindow : Form
             };
         }
 
+        options.Apply(payload);
         var hash = SinglePageStore.Build(payload, dialog.FileName);
         return new JObject
         {
@@ -1907,6 +4141,36 @@ internal sealed class ShellWindow : Form
         }
     }
 
+    private void OnOpenFileRequested(string toolId, string filePath)
+    {
+        try
+        {
+            if (!_started || !IsHandleCreated)
+            {
+                _pendingOpenId = string.IsNullOrWhiteSpace(toolId) ? null : toolId;
+                _pendingOpenFile = filePath;
+                Log.Write("ipc open-file queued: " + toolId + " / " + filePath);
+                return;
+            }
+
+            BeginInvoke(new Action(() =>
+            {
+                ShowFromHidden();
+                var tool = string.IsNullOrWhiteSpace(toolId)
+                    ? null
+                    : _catalog.Tools.FirstOrDefault(t =>
+                        string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase));
+                if (tool != null) OpenTool(tool, null, filePath);
+                else ChooseToolForFile(filePath);
+                Log.Write("ipc open-file: " + filePath);
+            }));
+        }
+        catch (Exception ex)
+        {
+            Log.Write("ipc open-file failed: " + ex.Message);
+        }
+    }
+
     private string BuildShortcutArguments(ToolDefinition tool)
     {
         var parts = new List<string>();
@@ -1967,6 +4231,7 @@ internal sealed class ShellWindow : Form
 
         _watcher?.Dispose();
         _reloadTimer?.Dispose();
+        _lab.Dispose();
 
         foreach (var tab in _tabs)
         {
@@ -2228,6 +4493,7 @@ internal sealed class ShellWindow : Form
         _tabBar.Bounds = new Rectangle(0, 0, ClientSize.Width, barHeight);
         _host.Bounds = new Rectangle(0, barHeight, ClientSize.Width,
             Math.Max(0, ClientSize.Height - barHeight));
+        if (_splitTab != null) LayoutViews();
     }
 
     private Icon LoadWindowIcon()
@@ -2254,3 +4520,4 @@ internal sealed class ShellWindow : Form
         return SystemIcons.Application;
     }
 }
+

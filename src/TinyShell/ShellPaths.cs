@@ -15,8 +15,16 @@ internal static class ShellPaths
     public static string ExeDir =>
         Path.GetDirectoryName(Application.ExecutablePath) ?? AppContext.BaseDirectory;
 
-    public static string DataRoot =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TinyShell");
+    /// <summary>
+    /// 便携模式：exe 旁边放一个 portable.flag，数据就落在 exe\data。
+    /// 没有这个标记时保持原来的 %LOCALAPPDATA%\TinyShell。
+    /// </summary>
+    public static bool Portable =>
+        File.Exists(Path.Combine(ExeDir, "portable.flag"));
+
+    public static string DataRoot => Portable
+        ? Path.Combine(ExeDir, "data")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TinyShell");
 
     public static string AppData(string appId) => Path.Combine(DataRoot, "apps", appId);
 

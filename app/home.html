@@ -160,6 +160,19 @@
   .nav-item.is-active svg { color: var(--accent); opacity: 1; }
   .nav-item.is-active b { color: var(--muted); }
 
+  .group-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    margin-left: 4px;
+    margin-right: 5px;
+    border-radius: 2px;
+    background: var(--faint);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .04);
+  }
+  .nav-item.is-active .group-dot { background: var(--accent); }
+  .group-nav-caption { margin-top: 9px; }
+
   .rail-note {
     margin-top: auto;
     padding: 14px 13px 13px;
@@ -618,6 +631,20 @@
     border-radius: 50%;
     background: var(--c);
   }
+  .health {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #3b4552;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .04);
+    transition: background .16s ease, box-shadow .16s ease;
+  }
+  .health.is-checking { background: #65707e; animation: health-pulse 1.2s ease-in-out infinite; }
+  .health.is-ok { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, .45); }
+  .health.is-auth { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, .38); }
+  .health.is-down { background: #f87171; box-shadow: 0 0 8px rgba(248, 113, 113, .4); }
+  @keyframes health-pulse { 50% { opacity: .45; } }
   .card:hover .badge { color: var(--muted); border-color: var(--line-strong); }
 
   .go {
@@ -701,7 +728,10 @@
     color: var(--faint);
     font-size: 10.5px;
   }
-  .footer .tip { color: #4e5865; }
+  .footer .tip { flex: 1 1 auto; min-width: 0; color: #4e5865; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .footer #count { flex: 0 0 auto; white-space: nowrap; }
+  .footer .sync-btn,
+  .footer .version-btn { flex: 0 0 auto; white-space: nowrap; }
   .sync-btn {
     display: inline-flex;
     align-items: center;
@@ -726,6 +756,54 @@
   }
   .sync-btn.is-on .sync-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(45, 212, 191, .1); }
   .sync-btn.is-busy { opacity: .6; pointer-events: none; }
+  .intro-ico {
+    width: 12px;
+    height: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+  }
+  .intro-ico svg { width: 12px; height: 12px; }
+  .field-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 0 2px;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .field-check input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .drop-hint {
+    position: fixed;
+    inset: 10px;
+    z-index: 90;
+    display: none;
+    place-items: center;
+    pointer-events: none;
+    border: 1px dashed rgba(94, 234, 212, .55);
+    border-radius: 14px;
+    background: rgba(5, 9, 12, .76);
+    backdrop-filter: blur(6px);
+  }
+  .drop-hint.is-on { display: grid; }
+  .drop-hint-card {
+    padding: 16px 22px;
+    border: 1px solid rgba(94, 234, 212, .35);
+    border-radius: 10px;
+    background: #0d151a;
+    color: #eafffb;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+  }
+  .drop-hint-card strong { display: block; font-size: 14px; }
+  .drop-hint-card span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
   .sync-note {
     margin: 12px 0 0;
     padding: 9px 10px;
@@ -785,6 +863,8 @@
     border-radius: 10px;
     background: #12171d;
     box-shadow: 0 18px 42px rgba(0, 0, 0, .5);
+    max-height: 72vh;
+    overflow: auto;
     animation: ctx-in .14s ease-out;
   }
   @keyframes ctx-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -840,6 +920,140 @@
   .ctx button.danger:hover { background: rgba(228, 106, 106, .1); }
   .ctx button.danger:hover svg { color: #e46a6a; }
   .ctx-sep { height: 1px; margin: 5px 4px; background: var(--line); }
+
+  /* ── 命令面板 ── */
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 11vh 20px 20px;
+    background: rgba(3, 6, 9, .7);
+    backdrop-filter: blur(5px);
+  }
+  .palette {
+    width: min(640px, 100%);
+    max-height: min(620px, calc(100vh - 24vh));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #303a47;
+    border-radius: 14px;
+    background: #10151b;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .72);
+    animation: modal-in .16s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  .palette-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .palette-head svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+  }
+  .palette-head input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: 15px/1.3 var(--font-ui);
+    letter-spacing: -.01em;
+  }
+  .palette-head input::placeholder { color: #626d7b; }
+  .palette-head kbd { flex: 0 0 auto; }
+  .palette-list {
+    min-height: 88px;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 7px;
+    scrollbar-width: thin;
+    scrollbar-color: #303a47 transparent;
+  }
+  .palette-list::-webkit-scrollbar { width: 8px; }
+  .palette-list::-webkit-scrollbar-thumb { border-radius: 99px; background: #303a47; }
+  .palette-item {
+    width: 100%;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .palette-item.is-active, .palette-item:hover { background: #181e25; }
+  .palette-item:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+  .palette-ico {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border: 1px solid #2a323c;
+    border-radius: 7px;
+    background: #0c1014;
+    color: var(--c, #2dd4bf);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .palette-ico svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    color: #9aa3af;
+  }
+  .palette-copy { flex: 1 1 auto; min-width: 0; }
+  .palette-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .palette-sub {
+    display: block;
+    margin-top: 1px;
+    color: var(--faint);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .palette-key {
+    flex: 0 0 auto;
+    color: var(--faint);
+    font: 9px/1 var(--font-mono);
+  }
+  .palette-empty { padding: 26px 10px; color: var(--faint); text-align: center; font-size: 12px; }
+  .palette-foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 9px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--faint);
+    font-size: 10.5px;
+  }
+  .palette-foot span { display: inline-flex; align-items: center; gap: 5px; }
 
   /* ── 卡片编辑弹层 ── */
   .modal-backdrop {
@@ -903,6 +1117,27 @@
   .modal-close svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
   .field { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+  .field-head { display: flex; align-items: center; gap: 8px; }
+  .field-head label { flex: 0 0 auto; }
+  .probe-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 3px 7px;
+    border: 1px solid #2a3643;
+    border-radius: 6px;
+    background: transparent;
+    color: #7f8c99;
+    font: inherit;
+    font-size: 10px;
+    cursor: pointer;
+    transition: color .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .probe-btn:hover { color: var(--accent); border-color: rgba(101,230,214,.45); background: rgba(101,230,214,.06); }
+  .probe-btn:disabled { opacity: .55; cursor: wait; }
+  .probe-btn svg { width: 11px; height: 11px; }
+  .probe-btn svg path { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .field label {
     display: flex;
     align-items: center;
@@ -932,6 +1167,69 @@
   }
   .field .hint { margin: 0; color: #56616e; font-size: 10.5px; line-height: 1.55; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .perm-modal { width: min(560px, 100%); }
+  .perm-list {
+    margin-top: 14px;
+    border: 1px solid #27323f;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0d1319;
+  }
+  .perm-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #1d2731;
+  }
+  .perm-row:last-child { border-bottom: 0; }
+  .perm-copy { min-width: 0; }
+  .perm-copy strong { display: block; color: var(--text); font-size: 12px; font-weight: 500; }
+  .perm-copy span { display: block; margin-top: 3px; color: #697684; font-size: 10px; line-height: 1.45; }
+  .perm-choices {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid #26313d;
+    border-radius: 7px;
+    background: #090e13;
+  }
+  .perm-choices button {
+    height: 26px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #788592;
+    font: inherit;
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+  .perm-choices button:hover { color: var(--text); }
+  .perm-choices button.is-active { background: #1a2731; color: var(--text); }
+  .perm-choices button.is-active[data-value="allow"] { background: rgba(61,190,139,.14); color: #86e8c0; }
+  .perm-choices button.is-active[data-value="deny"] { background: rgba(228,106,106,.14); color: #ffaaa4; }
+  .perm-hint { margin-top: 10px; }
+
+  .qr-modal { width: min(420px, 100%); }
+  .qr-box {
+    display: grid;
+    place-items: center;
+    margin: 16px auto 0;
+    padding: 12px;
+    width: 286px;
+    max-width: 100%;
+    border: 1px solid #27323f;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .qr-box img { width: 260px; height: 260px; image-rendering: pixelated; }
+  .qr-meta { margin-top: 12px; text-align: center; }
+  .qr-meta strong { display: block; color: var(--text); font-size: 14px; font-weight: 600; }
+  .qr-meta span { display: block; margin-top: 4px; color: #6e7b88; font-size: 10.5px; word-break: break-all; }
 
   .segmented {
     display: grid;
@@ -1111,13 +1409,23 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h7l5 5v11.4H6z"></path><path d="M13 3.8v5h5"></path><path d="M9 13h6M9 16.5h4"></path></svg>
         <span>本地页面</span><b id="nav-local">0</b>
       </button>
+      <button class="nav-item" type="button" data-filter="fav" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.3l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.6 2.4.9-5.2L8.2 9l5.2-.8z"></path></svg>
+        <span>收藏</span><b id="nav-fav">0</b>
+      </button>
+      <button class="nav-item" type="button" data-filter="recent" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"></circle><path d="M12 7.6v4.8l3.3 2"></path></svg>
+        <span>最近使用</span><b id="nav-recent">0</b>
+      </button>
+      <div id="group-nav"></div>
     </nav>
 
     <div class="rail-note">
       <div class="note-title">快捷操作</div>
-      <div class="hint-row"><span>搜索工具</span><kbd>Ctrl K</kbd></div>
+      <div class="hint-row"><span>命令面板</span><kbd>Ctrl K</kbd></div>
       <div class="hint-row"><span>打开卡片</span><kbd>Enter</kbd></div>
       <div class="hint-row"><span>直达工具</span><kbd>Ctrl 1–9</kbd></div>
+      <div class="hint-row"><span>阅读模式</span><kbd>Ctrl Alt R</kbd></div>
       <div class="hint-row"><span>调整顺序</span><kbd>拖动</kbd></div>
       <div class="hint-row"><span>桌面快捷方式</span><kbd>右键</kbd></div>
     </div>
@@ -1195,18 +1503,44 @@
     <footer class="footer">
       <span id="count">正在读取工具列表…</span>
       <span class="tip">右键卡片可编辑、创建快捷方式或导出 EXE</span>
+      <button class="sync-btn" id="intro-config" type="button" title="开启动画">
+        <span class="intro-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"></path></svg></span>
+        <span>启动动画</span>
+      </button>
       <button class="sync-btn" id="sync-config" type="button" title="WebDAV 配置同步">
         <span class="sync-dot" aria-hidden="true"></span>
         <span id="sync-label">配置同步</span>
       </button>
+      <button class="sync-btn" id="download-center" type="button" title="统一下载中心，可把文件拖出">
+        <span>下载</span>
+      </button>
+      <button class="sync-btn" id="more-tools" type="button" title="工作区、工具包、备份与便携模式">
+        <span>更多</span>
+      </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v1.4.8</span>
+        <span id="version">v1.9.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
         <span class="version-action">检查更新</span>
       </button>
     </footer>
+  </div>
+</div>
+
+<div class="palette-backdrop" id="palette" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="palette-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="M15.7 15.7 21 21"></path></svg>
+      <input id="palette-input" type="search" placeholder="搜索工具或执行命令…" aria-label="命令面板" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette-list" id="palette-list" role="listbox" aria-labelledby="palette-title"></div>
+    <div class="palette-foot">
+      <span><kbd>↑ ↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 执行</span>
+      <span id="palette-count"></span>
+    </div>
   </div>
 </div>
 
@@ -1239,7 +1573,13 @@
     </div>
 
     <div class="field">
-      <label for="tool-location" id="location-label">网页地址 <em>*</em></label>
+      <div class="field-head">
+        <label for="tool-location" id="location-label">网页地址 <em>*</em></label>
+        <button class="probe-btn" id="probe-url" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6"></path><path d="M4 5v5h5M20 19v-5h-5"></path></svg>
+          自动识别
+        </button>
+      </div>
       <input id="tool-location" placeholder="https://..." autocomplete="off" spellcheck="false">
       <p class="hint" id="location-hint">支持 http / https 地址，每个网站会保留自己的登录状态。</p>
     </div>
@@ -1322,6 +1662,150 @@
   </form>
 </div>
 
+<div class="modal-backdrop" id="qr-modal" hidden>
+  <div class="modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">SEND TO PHONE</div>
+        <h2 id="qr-title">手机扫码添加</h2>
+        <p class="modal-sub">用手机小壳的“扫码添加工具”读取这张卡，名称、地址和说明会一起过去。</p>
+      </div>
+      <button class="modal-close" id="qr-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+    <div class="qr-box">
+      <img id="qr-img" alt="工具二维码" width="260" height="260">
+    </div>
+    <div class="qr-meta">
+      <strong id="qr-name">工具</strong>
+      <span id="qr-link">在线工具</span>
+    </div>
+    <p class="hint">手机和电脑不需要在同一网络；二维码只包含工具地址和卡片信息，不含登录态。</p>
+    <div class="modal-foot">
+      <button class="modal-btn" id="qr-copy" type="button">复制二维码内容</button>
+      <span class="spacer"></span>
+      <button class="modal-btn modal-primary" id="qr-done" type="button">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="perm-modal" hidden>
+  <div class="modal perm-modal" role="dialog" aria-modal="true" aria-labelledby="perm-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">WEB PERMISSIONS</div>
+        <h2 id="perm-title">权限与隐私</h2>
+        <p class="modal-sub">网页工具请求摄像头、麦克风等权限时，按这里的策略处理。默认每次都询问。</p>
+      </div>
+      <button class="modal-close" id="perm-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="perm-list">
+      <div class="perm-row" data-perm="camera">
+        <div class="perm-copy"><strong>摄像头</strong><span>视频会议、扫码识别、拍照类工具</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="microphone">
+        <div class="perm-copy"><strong>麦克风</strong><span>语音输入、录音、会议类工具</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="clipboard">
+        <div class="perm-copy"><strong>读取剪贴板</strong><span>粘贴板、批量处理、取色类工具</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="notifications">
+        <div class="perm-copy"><strong>通知</strong><span>消息提醒、任务完成提示</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="geolocation">
+        <div class="perm-copy"><strong>定位</strong><span>地图、天气、附近服务类工具</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="sensors">
+        <div class="perm-copy"><strong>传感器</strong><span>陀螺仪、环境光等设备能力</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+      <div class="perm-row" data-perm="other">
+        <div class="perm-copy"><strong>其他网页能力</strong><span>未列出的权限请求，统一按这里处理</span></div>
+        <div class="perm-choices">
+          <button type="button" data-value="ask">询问</button><button type="button" data-value="allow">允许</button><button type="button" data-value="deny">拒绝</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint perm-hint">策略只影响网页工具，不会读取或上传工具里的内容；登录态仍按工具单独保存。</p>
+    <div class="modal-error" id="perm-error" hidden></div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="modal-btn" id="perm-cancel" type="button">关闭</button>
+      <button class="modal-btn modal-primary" id="perm-save" type="button">保存策略</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="intro-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">STARTUP / INTRO</div>
+        <h2 id="intro-title">开启动画</h2>
+        <p class="modal-sub">控制拔刀斩启动片的播放频率和默认声音。预览不会占用“每天一次 / 仅首次”的次数。</p>
+      </div>
+      <button class="modal-close" id="intro-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>播放频率</label>
+      <div class="segmented" id="intro-modes" role="radiogroup" aria-label="开启动画播放频率">
+        <button type="button" data-mode="always" role="radio" aria-checked="false">每次启动</button>
+        <button type="button" data-mode="daily" role="radio" aria-checked="true">每天一次</button>
+        <button type="button" data-mode="once" role="radio" aria-checked="false">仅首次</button>
+        <button type="button" data-mode="off" role="radio" aria-checked="false">关闭</button>
+      </div>
+      <p class="hint">内置 1080p 启动片；4K 母版留在项目素材目录，不参与打包。</p>
+    </div>
+
+    <label class="field-check" for="intro-muted">
+      <input id="intro-muted" type="checkbox" checked>
+      <span>默认静音，点击启动页开启声音</span>
+    </label>
+
+    <div class="sync-note" id="intro-note">正在读取设置…</div>
+    <div class="modal-error" id="intro-error" hidden></div>
+
+    <div class="modal-foot">
+      <button class="modal-btn" id="intro-preview" type="button">立即预览</button>
+      <span class="spacer"></span>
+      <button class="modal-btn" id="intro-cancel" type="button">取消</button>
+      <button class="modal-btn modal-primary" id="intro-save" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="drop-hint" id="drop-hint" hidden>
+  <div class="drop-hint-card">
+    <strong>松开添加网页卡片</strong>
+    <span>支持 http / https 网址；文件拖到卡片会交给对应工具</span>
+  </div>
+</div>
+
 <script src="bridge-tauri.js"></script>
 <script>
   var api = window.tiny;
@@ -1331,8 +1815,16 @@
   var ctxMenu = null;
   var state = { filter: 'all', query: '' };
   var dragCardId = null;
-  var editor = { id: '', kind: 'online', color: '', lastFocus: null };
+  var editor = { id: '', kind: 'online', color: '', lastFocus: null, autoProbe: false, probeName: '', probeSeq: 0 };
+  var intro = { mode: 'daily', muted: true, lastFocus: null };
   var syncing = false;
+  var statusById = Object.create(null);
+  var statusTimer = 0;
+  var palette = { open: false, items: [], active: 0 };
+  var featureState = { clipboardCapture: true, portable: false, workspaces: 0, packageSources: 0 };
+  var recentIds = [];
+  var workspaceItems = [];
+  var toolById = Object.create(null);
 
   function pad2(n) {
     n = Number(n) || 0;
@@ -1362,8 +1854,355 @@
 
   function openTool(tool) {
     if (!api) return;
-    api.openTool(tool.id).catch(function (err) { toast(err.message); });
+    api.openTool(tool.id).then(function () {
+      rememberRecent(tool.id);
+    }).catch(function (err) { toast(err.message); });
   }
+
+  function rememberRecent(id) {
+    if (!id) return;
+    recentIds = recentIds.filter(function (item) { return item !== id; });
+    recentIds.unshift(id);
+    if (recentIds.length > 12) recentIds.length = 12;
+    updateCounts();
+    if (state.filter === 'recent') applyFilter();
+  }
+
+  function statusLabel(info) {
+    if (!info) return '状态未知';
+    if (info.state === 'checking') return '正在检查状态';
+    if (info.state === 'ok') {
+      return '可访问' + (info.code ? ' · HTTP ' + info.code : '') + (info.ms != null ? ' · ' + info.ms + 'ms' : '');
+    }
+    if (info.state === 'auth') return '需要登录或拒绝访问' + (info.code ? ' · HTTP ' + info.code : '');
+    return '无法连接' + (info.error ? '：' + info.error : (info.code ? ' · HTTP ' + info.code : ''));
+  }
+
+  function applyStatusDot(id) {
+    var dot = document.getElementById('status-' + id);
+    if (!dot) return;
+    var info = statusById[id];
+    dot.className = 'health ' + (info ? 'is-' + info.state : 'is-checking');
+    dot.title = statusLabel(info);
+  }
+
+  function setStatus(id, info) {
+    statusById[id] = info;
+    applyStatusDot(id);
+  }
+
+  async function refreshStatuses(force) {
+    if (!api || !api.checkTools) return;
+    var targets = allTools.filter(function (t) { return t.kind === 'online'; });
+    if (!targets.length) return;
+
+    var pending = [];
+    targets.forEach(function (t) {
+      var known = statusById[t.id];
+      if (force || !known || known.state === 'checking') {
+        statusById[t.id] = { state: 'checking' };
+        applyStatusDot(t.id);
+        pending.push(t.id);
+      }
+    });
+    if (!pending.length) return;
+
+    try {
+      var result = await api.checkTools(pending);
+      var seen = Object.create(null);
+      (result || []).forEach(function (row) {
+        if (!row || !row.id) return;
+        seen[row.id] = true;
+        var state = row.status === 'ok' ? 'ok' : (row.status === 'auth' ? 'auth' : 'down');
+        setStatus(row.id, {
+          state: state,
+          code: row.code || 0,
+          ms: row.ms,
+          error: row.error || ''
+        });
+      });
+      pending.forEach(function (id) {
+        if (!seen[id]) setStatus(id, { state: 'down', error: '没有返回检查结果' });
+      });
+    } catch (err) {
+      pending.forEach(function (id) {
+        setStatus(id, { state: 'down', error: err && err.message ? err.message : String(err) });
+      });
+    }
+  }
+
+  function scheduleStatusCheck(force) {
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () { refreshStatuses(!!force); }, 120);
+  }
+
+  function applyToolsResult(res) {
+    if (res && res.tools) render(res.tools);
+    if (api && api.listWorkspaces) {
+      api.listWorkspaces().then(function (r) {
+        workspaceItems = (r && r.items) || [];
+        featureState.workspaces = workspaceItems.length;
+      }).catch(function () { });
+    }
+  }
+
+  function askText(title, initial, note) {
+    if (api && api.prompt) return api.prompt(title, initial || '', note || '');
+    return Promise.resolve(window.prompt(title, initial || ''));
+  }
+
+  function saveWorkspacePrompt() {
+    if (!api) return;
+    askText('保存工作区', '工作区 ' + new Date().toLocaleDateString(),
+      '给当前工作区起个名字，保存所有已打开的标签').then(function (name) {
+      if (!name) return;
+      api.saveWorkspace(name).then(function (res) {
+        workspaceItems = (res && res.items) || workspaceItems;
+        featureState.workspaces = workspaceItems.length;
+        toast('已保存「' + res.name + '」 · ' + res.count + ' 个标签');
+      }).catch(function (err) { toast('保存工作区失败：' + err.message); });
+    });
+  }
+
+  function openWorkspace(id) {
+    if (!api) return;
+    api.openWorkspace(id).then(function (res) {
+      applyToolsResult(res);
+      toast('已打开「' + res.name + '」 · ' + res.opened + ' 个标签');
+    }).catch(function (err) { toast('打开工作区失败：' + err.message); });
+  }
+
+  function importPackage() {
+    if (!api) return;
+    api.importToolPackage().then(function (res) {
+      if (!res || res.canceled) return;
+      applyToolsResult(res);
+      toast('已导入「' + res.name + '」 +' + res.added + ' ~' + res.updated);
+    }).catch(function (err) { toast('导入失败：' + err.message); });
+  }
+
+  function importPackageUrl() {
+    if (!api) return;
+    askText('订阅工具包', '', '粘贴 GitHub raw 或任意 .tinytools 链接').then(function (url) {
+      if (!url) return;
+      api.importToolPackageUrl(url).then(function (res) {
+        if (!res || res.canceled) return;
+        applyToolsResult(res);
+        toast('已订阅并导入「' + res.name + '」 +' + res.added + ' ~' + res.updated);
+      }).catch(function (err) { toast('链接导入失败：' + err.message); });
+    });
+  }
+
+  function exportPackage() {
+    if (!api) return;
+    api.exportToolPackage().then(function (res) {
+      if (!res || res.canceled) return;
+      var file = String(res.path || '').split(/[\\/]/).pop();
+      toast('已导出 ' + file + ' · ' + res.count + ' 个工具');
+    }).catch(function (err) { toast('导出失败：' + err.message); });
+  }
+
+  function syncPackages() {
+    if (!api) return;
+    toast('正在同步工具包订阅…');
+    api.syncToolPackages().then(function (res) {
+      applyToolsResult(res);
+      var errCount = (res.errors || []).length;
+      toast('订阅同步完成 +' + res.added + ' ~' + res.updated + (errCount ? ' · ' + errCount + ' 个失败' : ''));
+    }).catch(function (err) { toast('同步失败：' + err.message); });
+  }
+
+  function backupNow() {
+    if (!api) return;
+    api.backupData().then(function (res) {
+      if (!res || res.canceled) return;
+      var mb = (res.size / 1024 / 1024).toFixed(2);
+      toast('备份完成 · ' + res.files + ' 个文件 · ' + mb + ' MB');
+    }).catch(function (err) { toast('备份失败：' + err.message); });
+  }
+
+  function restoreBackup() {
+    if (!api) return;
+    api.restoreBackup().then(function (res) {
+      if (!res || res.canceled) return;
+      applyToolsResult(res);
+      toast('恢复完成 · ' + res.files + ' 个文件' + (res.restart ? ' · 重启后登录态生效' : ''));
+    }).catch(function (err) { toast('恢复失败：' + err.message); });
+  }
+
+  function enablePortable() {
+    if (!api) return;
+    if (!window.confirm('启用便携模式后，数据会写到 exe 旁边的 data 目录，需要重启小壳。继续吗？')) return;
+    api.enablePortable().then(function (res) {
+      if (res.already) { toast('已经在便携模式'); return; }
+      toast('已启用便携模式 · 重启后使用 ' + res.dataDir);
+    }).catch(function (err) { toast('启用失败：' + err.message); });
+  }
+
+  function toggleClipboard() {
+    if (!api) return;
+    api.setClipboardCapture(!featureState.clipboardCapture).then(function (res) {
+      featureState = res || featureState;
+      toast('剪贴板捕获已' + (featureState.clipboardCapture ? '开启' : '关闭'));
+    }).catch(function (err) { toast(err.message); });
+  }
+
+  function offlineSave() {
+    if (!api) return;
+    api.saveOffline().then(function (res) {
+      applyToolsResult(res);
+      toast('已离线收藏「' + res.title + '」');
+    }).catch(function (err) { toast('收藏失败：' + err.message); });
+  }
+
+  function commandActions() {
+    return [
+      { type: 'action', title: '添加工具', sub: '新建一张在线或本地工具卡片', icon: 'edit', run: function () { openEditor(null); } },
+      { type: 'action', title: '检查更新', sub: '检查并安装小壳新版本', icon: 'exe', run: checkForUpdate },
+      { type: 'action', title: '权限与隐私', sub: '摄像头、麦克风、剪贴板、通知等网页权限', icon: 'edit', run: openPermissions },
+      { type: 'action', title: '配置同步', sub: '用 WebDAV 同步工具卡片', icon: 'shortcut', run: openSync },
+      { type: 'action', title: '刷新工具状态', sub: '重新检查全部在线工具', icon: 'open', run: function () { refreshStatuses(true); } },
+      { type: 'action', title: '保存当前工作区', sub: '把已打开的标签存成快照', icon: 'edit', run: saveWorkspacePrompt },
+      { type: 'action', title: '导入工具包', sub: '读取 .tinytools 或 JSON 文件', icon: 'open', run: importPackage },
+      { type: 'action', title: '从链接导入 / 订阅', sub: 'GitHub raw 或任意 .tinytools 地址', icon: 'shortcut', run: importPackageUrl },
+      { type: 'action', title: '同步工具包订阅', sub: (featureState.packageSources || 0) + ' 个订阅源', icon: 'open', run: syncPackages },
+      { type: 'action', title: '导出全部工具包', sub: '把全部卡片打包成 .tinytools', icon: 'exe', run: exportPackage },
+      { type: 'action', title: '一键备份', sub: '工具卡片、工作区、设置和可选登录态', icon: 'exe', run: backupNow },
+      { type: 'action', title: '恢复备份', sub: '从 .tinyshell-backup.zip 恢复', icon: 'open', run: restoreBackup },
+      { type: 'action', title: '启用便携模式', sub: featureState.portable ? '已启用' : '数据写到 exe 旁边的 data 目录', icon: 'shortcut', run: enablePortable },
+      { type: 'action', title: '剪贴板捕获', sub: '当前：' + (featureState.clipboardCapture ? '开' : '关') + ' · 复制网址时托盘提示', icon: 'edit', run: toggleClipboard },
+      { type: 'action', title: '下载中心', sub: '查看下载进度，把文件直接拖出去', icon: 'exe', run: function () { if (api && api.openDownloadCenter) api.openDownloadCenter().catch(function (err) { toast(err.message); }); } },
+      { type: 'action', title: '离线收藏当前页', sub: '把在线工具正文存成本地卡片', icon: 'open', run: offlineSave }
+    ].concat(workspaceItems.map(function (item) {
+      return {
+        type: 'workspace',
+        title: '工作区：' + item.name,
+        sub: item.count + ' 个标签 · ' + item.createdAt,
+        icon: 'open',
+        run: function () { openWorkspace(item.id); }
+      };
+    }));
+  }
+
+  function paletteMatches() {
+    var q = (document.getElementById('palette-input').value || '').trim().toLowerCase();
+    var actions = commandActions();
+    var tools = allTools.map(function (tool) {
+      return {
+        type: 'tool',
+        tool: tool,
+        title: tool.name,
+        sub: (tool.kind === 'online' ? '在线工具' : '本地页面') + (tool.description ? ' · ' + tool.description : ''),
+        color: tool.color || ''
+      };
+    });
+    var all = actions.concat(tools);
+    if (!q) return all;
+    return all.filter(function (item) {
+      var hay = (item.title + ' ' + item.sub).toLowerCase();
+      return q.split(/\s+/).every(function (part) { return !part || hay.indexOf(part) >= 0; });
+    });
+  }
+
+  function setPaletteActive(index) {
+    if (!palette.items.length) return;
+    palette.active = Math.max(0, Math.min(palette.items.length - 1, index));
+    var rows = document.querySelectorAll('.palette-item');
+    for (var i = 0; i < rows.length; i++) {
+      var active = i === palette.active;
+      rows[i].classList.toggle('is-active', active);
+      rows[i].setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active && rows[i].scrollIntoView) rows[i].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function renderPalette() {
+    palette.items = paletteMatches();
+    palette.active = 0;
+    var list = document.getElementById('palette-list');
+    list.innerHTML = '';
+    document.getElementById('palette-count').textContent = palette.items.length + ' 项';
+
+    if (!palette.items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'palette-empty';
+      empty.textContent = '没有匹配的工具或命令';
+      list.appendChild(empty);
+      return;
+    }
+
+    palette.items.forEach(function (item, index) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'palette-item' + (index === 0 ? ' is-active' : '');
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', index === 0 ? 'true' : 'false');
+
+      var ico = document.createElement('span');
+      ico.className = 'palette-ico';
+      if (item.type === 'tool') {
+        ico.style.setProperty('--c', item.color || '#2dd4bf');
+        ico.textContent = item.title ? item.title.substring(0, 1) : '·';
+      } else {
+        ico.innerHTML = svgIcon(item.icon);
+      }
+      row.appendChild(ico);
+
+      var copy = document.createElement('span');
+      copy.className = 'palette-copy';
+      var title = document.createElement('span');
+      title.className = 'palette-title';
+      title.textContent = item.title;
+      var sub = document.createElement('span');
+      sub.className = 'palette-sub';
+      sub.textContent = item.sub;
+      copy.appendChild(title);
+      copy.appendChild(sub);
+      row.appendChild(copy);
+
+      if (item.type === 'tool') {
+        var key = document.createElement('span');
+        key.className = 'palette-key';
+        key.textContent = item.tool.kind === 'online' ? '打开' : '本地';
+        row.appendChild(key);
+      }
+
+      row.addEventListener('mouseenter', function () { setPaletteActive(index); });
+      row.addEventListener('click', function () { runPaletteItem(item); });
+      list.appendChild(row);
+    });
+  }
+
+  function openPalette() {
+    if (!byId('palette').hidden) return;
+    closeCtx();
+    palette.open = true;
+    byId('palette').hidden = false;
+    byId('palette-input').value = '';
+    renderPalette();
+    setTimeout(function () { byId('palette-input').focus(); byId('palette-input').select(); }, 30);
+  }
+
+  function closePalette() {
+    if (byId('palette').hidden) return;
+    var paletteEl = byId('palette');
+    paletteEl.hidden = true;
+    palette.open = false;
+    palette.items = [];
+    palette.active = 0;
+  }
+
+  function runPaletteItem(item) {
+    if (!item) return;
+    closePalette();
+    if (item.tool) {
+      openTool(item.tool);
+      return;
+    }
+    if (typeof item.run === 'function') item.run();
+  }
+
+  window.tinyPalette = { open: openPalette, close: closePalette };
 
   function makeShortcut(tool) {
     if (!api) return;
@@ -1409,6 +2248,16 @@
     });
   }
 
+  function setToolGroup(tool, group) {
+    if (!api) return;
+    api.setToolGroup(tool.id, group).then(function (res) {
+      render(res && res.tools ? res.tools : []);
+      toast(group ? '已放入分组「' + group + '」' : '已移出分组');
+    }).catch(function (err) {
+      toast('分组失败：' + (err && err.message ? err.message : String(err)));
+    });
+  }
+
   function exportSingle(tool) {
     if (!api) return;
     toast('正在生成单页 EXE…');
@@ -1422,6 +2271,45 @@
     }).catch(function (err) {
       toast('导出失败：' + (err && err.message ? err.message : String(err)));
     });
+  }
+
+  var qrPayload = '';
+
+  function showToolQr(tool) {
+    if (!api || !api.toolQr) return;
+    api.toolQr(tool.id).then(function (res) {
+      if (!res || !res.dataUri) throw new Error('没有生成二维码');
+      qrPayload = res.payload || '';
+      byId('qr-img').src = res.dataUri;
+      byId('qr-name').textContent = res.name || tool.name;
+      byId('qr-link').textContent = tool.location || '';
+      byId('qr-modal').hidden = false;
+      document.body.classList.add('modal-open');
+    }).catch(function (err) {
+      toast('生成二维码失败：' + (err && err.message ? err.message : String(err)));
+    });
+  }
+
+  function closeQr() {
+    var modal = byId('qr-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (byId('tool-modal').hidden && byId('sync-modal').hidden &&
+        byId('intro-modal').hidden && byId('perm-modal').hidden) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  function copyQrPayload() {
+    if (!qrPayload) return;
+    var done = function () { toast('二维码内容已复制'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(qrPayload).then(done, function () {
+        toast('复制失败，请手动截图二维码');
+      });
+      return;
+    }
+    toast('当前环境不支持复制');
   }
 
   function showCtx(tool, x, y) {
@@ -1442,6 +2330,42 @@
     open.innerHTML = svgIcon('open') + '<span>打开</span><em>Enter</em>';
     open.addEventListener('click', function () { closeCtx(); openTool(tool); });
 
+    var splitBtn = document.createElement('button');
+    splitBtn.type = 'button';
+    splitBtn.setAttribute('role', 'menuitem');
+    splitBtn.innerHTML = svgIcon('open') + '<span>并排打开（右侧）</span>';
+    splitBtn.addEventListener('click', function () {
+      closeCtx();
+      if (!api) return;
+      api.openTool(tool.id, null, true).then(function () {
+        rememberRecent(tool.id);
+      }).catch(function (err) { toast('分屏失败：' + err.message); });
+    });
+
+    var detached = document.createElement('button');
+    detached.type = 'button';
+    detached.setAttribute('role', 'menuitem');
+    detached.innerHTML = svgIcon('open') + '<span>在独立窗口打开</span>';
+    detached.addEventListener('click', function () {
+      closeCtx();
+      if (!api) return;
+      api.openDetached(tool.id).then(function () {
+        rememberRecent(tool.id);
+      }).catch(function (err) { toast('独立窗口失败：' + err.message); });
+    });
+
+    var groupBtn = document.createElement('button');
+    groupBtn.type = 'button';
+    groupBtn.setAttribute('role', 'menuitem');
+    groupBtn.innerHTML = svgIcon('edit') + '<span>设置分组…</span>';
+    groupBtn.addEventListener('click', function () {
+      closeCtx();
+      askText('设置分组', tool.group || '', '留空表示移出分组；最多 20 个字').then(function (value) {
+        if (value === null) return;
+        setToolGroup(tool, value);
+      });
+    });
+
     var pinBtn = document.createElement('button');
     pinBtn.type = 'button';
     pinBtn.setAttribute('role', 'menuitem');
@@ -1453,6 +2377,47 @@
     shortcut.setAttribute('role', 'menuitem');
     shortcut.innerHTML = svgIcon('shortcut') + '<span>创建桌面快捷方式</span>';
     shortcut.addEventListener('click', function () { closeCtx(); makeShortcut(tool); });
+
+    var session = document.createElement('button');
+    session.type = 'button';
+    session.setAttribute('role', 'menuitem');
+    session.innerHTML = svgIcon('open') + '<span>打开新会话（独立登录态）</span>';
+    session.addEventListener('click', function () {
+      closeCtx();
+      api.newToolSession(tool.id).then(function () {
+        toast('已打开「' + tool.name + '」新会话');
+      }).catch(function (err) { toast('新会话失败：' + err.message); });
+    });
+
+    var qrBtn = document.createElement('button');
+    qrBtn.type = 'button';
+    qrBtn.setAttribute('role', 'menuitem');
+    qrBtn.innerHTML = svgIcon('open') + '<span>手机扫码添加</span>';
+    qrBtn.addEventListener('click', function () { closeCtx(); showToolQr(tool); });
+
+    var fileOpen = document.createElement('button');
+    fileOpen.type = 'button';
+    fileOpen.setAttribute('role', 'menuitem');
+    fileOpen.innerHTML = svgIcon('open') + '<span>用文件打开…</span>';
+    fileOpen.addEventListener('click', function () {
+      closeCtx();
+      api.pickFileForTool(tool.id).catch(function (err) { toast(err.message); });
+    });
+
+    var openWith = document.createElement('button');
+    openWith.type = 'button';
+    openWith.setAttribute('role', 'menuitem');
+    openWith.innerHTML = svgIcon('shortcut') + '<span>添加到“打开方式”…</span>';
+    openWith.addEventListener('click', function () {
+      closeCtx();
+      askText('添加到“打开方式”', 'pdf',
+        '输入扩展名，用空格分隔，例如 pdf png jpg').then(function (exts) {
+        if (!exts) return;
+        api.registerOpenWith(tool.id, exts).then(function (res) {
+          toast('已注册 ' + res.extensions + ' 个扩展名的“打开方式”');
+        }).catch(function (err) { toast('注册失败：' + err.message); });
+      });
+    });
 
     var edit = document.createElement('button');
     edit.type = 'button';
@@ -1469,6 +2434,17 @@
     exportBtn.innerHTML = svgIcon('exe') + '<span>导出为单页 EXE</span>';
     exportBtn.addEventListener('click', function () { closeCtx(); exportSingle(tool); });
 
+    var exportPkg = document.createElement('button');
+    exportPkg.type = 'button';
+    exportPkg.setAttribute('role', 'menuitem');
+    exportPkg.innerHTML = svgIcon('exe') + '<span>导出这张卡片的工具包</span>';
+    exportPkg.addEventListener('click', function () {
+      closeCtx();
+      api.exportToolPackage(tool.id).then(function (res) {
+        if (res && !res.canceled) toast('已导出 ' + String(res.path || '').split(/[\\/]/).pop());
+      }).catch(function (err) { toast('导出失败：' + err.message); });
+    });
+
     var del = document.createElement('button');
     del.type = 'button';
     del.setAttribute('role', 'menuitem');
@@ -1477,10 +2453,20 @@
     del.addEventListener('click', function () { closeCtx(); removeTool(tool); });
 
     menu.appendChild(open);
+    menu.appendChild(splitBtn);
+    menu.appendChild(detached);
     menu.appendChild(pinBtn);
+    menu.appendChild(groupBtn);
     menu.appendChild(edit);
     menu.appendChild(shortcut);
+    if (tool.kind === 'online') {
+      menu.appendChild(session);
+      menu.appendChild(qrBtn);
+    }
+    menu.appendChild(fileOpen);
+    menu.appendChild(openWith);
     if (exportBtn) menu.appendChild(exportBtn);
+    if (exportPkg) menu.appendChild(exportPkg);
     menu.appendChild(sep);
     menu.appendChild(del);
     document.body.appendChild(menu);
@@ -1499,6 +2485,8 @@
     editor.id = tool ? tool.id : '';
     editor.kind = tool && tool.kind === 'local' ? 'local' : 'online';
     editor.color = tool ? (tool.colorValue || '') : '';
+    editor.autoProbe = !!(tool && tool.autoProbe);
+    editor.probeSeq += 1;
 
     byId('tool-name').value = tool ? tool.name : '';
     byId('tool-location').value = tool ? (tool.location || '') : '';
@@ -1518,14 +2506,19 @@
     byId('tool-delete').hidden = !tool;
     byId('tool-modal').hidden = false;
     document.body.classList.add('modal-open');
+    editor.probeName = editor.autoProbe ? byId('tool-name').value.trim() : '';
+    setProbeBusy(false);
     setTimeout(function () { byId('tool-name').focus(); }, 30);
+    if (editor.autoProbe) setTimeout(probeEditorUrl, 80);
   }
 
   function closeEditor(skipFocus) {
     var modal = byId('tool-modal');
     if (modal.hidden) return;
     modal.hidden = true;
-    document.body.classList.remove('modal-open');
+    if (byId('sync-modal').hidden && byId('intro-modal').hidden && byId('perm-modal').hidden && byId('qr-modal').hidden) {
+      document.body.classList.remove('modal-open');
+    }
     var target = editor.lastFocus;
     editor.lastFocus = null;
     if (!skipFocus && target && typeof target.focus === 'function') {
@@ -1544,6 +2537,7 @@
     var local = editor.kind === 'local';
     byId('location-label').innerHTML = local ? '网页文件路径 <em>*</em>' : '网页地址 <em>*</em>';
     byId('tool-location').placeholder = local ? '例如 notes/index.html' : 'https://...';
+    byId('probe-url').hidden = local;
     byId('location-hint').textContent = local
       ? '填写网页目录内的相对路径，例如 notes/index.html；保存时会检查文件是否存在。'
       : '支持 http / https 地址，每个网站会保留自己的登录状态。';
@@ -1621,6 +2615,157 @@
     box.scrollIntoView({ block: 'nearest' });
   }
 
+  function introModeText(mode) {
+    return mode === 'always' ? '每次启动'
+      : mode === 'once' ? '仅首次'
+        : mode === 'off' ? '关闭'
+          : '每天一次';
+  }
+
+  function updateIntroView(cfg) {
+    cfg = cfg || {};
+    intro.mode = cfg.mode === 'always' || cfg.mode === 'once' || cfg.mode === 'off' ? cfg.mode : 'daily';
+    intro.muted = cfg.muted !== false;
+    byId('intro-muted').checked = intro.muted;
+    document.querySelectorAll('#intro-modes [data-mode]').forEach(function (btn) {
+      var active = btn.dataset.mode === intro.mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    var note = '当前：' + introModeText(intro.mode) + ' · 内置 1080p 启动片';
+    if (cfg.lastShownDate) note += ' · 上次播放 ' + cfg.lastShownDate;
+    byId('intro-note').textContent = note;
+    byId('intro-note').classList.toggle('on', intro.mode !== 'off');
+  }
+
+  function openIntroSettings() {
+    if (!api || !api.getIntroSettings) {
+      toast('当前版本还没有开启动画设置。');
+      return;
+    }
+    intro.lastFocus = document.activeElement;
+    api.getIntroSettings().then(function (cfg) {
+      updateIntroView(cfg);
+      byId('intro-error').hidden = true;
+      byId('intro-error').textContent = '';
+      byId('intro-modal').hidden = false;
+      document.body.classList.add('modal-open');
+      setTimeout(function () { byId('intro-modes').querySelector('.is-active').focus(); }, 30);
+    }).catch(function (err) {
+      toast(err && err.message ? err.message : String(err));
+    });
+  }
+
+  function closeIntroSettings() {
+    var modal = byId('intro-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (byId('tool-modal').hidden && byId('sync-modal').hidden && byId('perm-modal').hidden && byId('qr-modal').hidden) {
+      document.body.classList.remove('modal-open');
+    }
+    var target = intro.lastFocus;
+    intro.lastFocus = null;
+    if (target && typeof target.focus === 'function') {
+      try { target.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function setIntroMode(mode) {
+    intro.mode = mode === 'always' || mode === 'once' || mode === 'off' ? mode : 'daily';
+    document.querySelectorAll('#intro-modes [data-mode]').forEach(function (btn) {
+      var active = btn.dataset.mode === intro.mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function saveIntroSettings() {
+    if (!api || !api.saveIntroSettings) return;
+    byId('intro-error').hidden = true;
+    byId('intro-save').disabled = true;
+    api.saveIntroSettings(intro.mode, byId('intro-muted').checked).then(function (cfg) {
+      updateIntroView(cfg);
+      closeIntroSettings();
+      toast('开启动画设置已保存');
+    }).catch(function (err) {
+      var message = err && err.message ? err.message : String(err);
+      byId('intro-error').textContent = message.replace(/^Error:\s*/i, '');
+      byId('intro-error').hidden = false;
+    }).then(function () {
+      byId('intro-save').disabled = false;
+    });
+  }
+
+  function previewIntro() {
+    if (!api || !api.previewIntro) return;
+    closeIntroSettings();
+    api.previewIntro().then(function () {
+      toast('正在预览开启动画…');
+    }).catch(function (err) {
+      toast('预览失败：' + (err && err.message ? err.message : String(err)));
+    });
+  }
+
+  var permState = {};
+
+  function renderPermissions() {
+    document.querySelectorAll('#perm-modal .perm-row').forEach(function (row) {
+      var key = row.dataset.perm;
+      var value = permState[key] || 'ask';
+      row.querySelectorAll('.perm-choices button').forEach(function (btn) {
+        var active = btn.dataset.value === value;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  }
+
+  function openPermissions() {
+    if (!api || !api.getPermissions) {
+      toast('当前版本还没有权限设置。');
+      return;
+    }
+
+    api.getPermissions().then(function (res) {
+      permState = res || {};
+      renderPermissions();
+      byId('perm-error').hidden = true;
+      byId('perm-error').textContent = '';
+      byId('perm-modal').hidden = false;
+      document.body.classList.add('modal-open');
+      setTimeout(function () { byId('perm-close').focus(); }, 30);
+    }).catch(function (err) {
+      toast(err && err.message ? err.message : String(err));
+    });
+  }
+
+  function closePermissions() {
+    var modal = byId('perm-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (byId('tool-modal').hidden && byId('sync-modal').hidden && byId('intro-modal').hidden && byId('qr-modal').hidden) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  function savePermissions() {
+    if (!api || !api.setPermissions) return;
+    byId('perm-error').hidden = true;
+    byId('perm-save').disabled = true;
+    api.setPermissions(permState).then(function (res) {
+      permState = res || permState;
+      renderPermissions();
+      closePermissions();
+      toast('权限策略已保存，下一次网页请求立即生效');
+    }).catch(function (err) {
+      var message = err && err.message ? err.message : String(err);
+      byId('perm-error').textContent = message.replace(/^Error:\s*/i, '');
+      byId('perm-error').hidden = false;
+    }).then(function () {
+      byId('perm-save').disabled = false;
+    });
+  }
+
   function openSync() {
     if (!api) return;
     api.getSyncConfig().then(function (cfg) {
@@ -1642,7 +2787,7 @@
     var modal = byId('sync-modal');
     if (!modal || modal.hidden) return;
     modal.hidden = true;
-    if (byId('tool-modal').hidden) document.body.classList.remove('modal-open');
+    if (byId('tool-modal').hidden && byId('intro-modal').hidden && byId('perm-modal').hidden && byId('qr-modal').hidden) document.body.classList.remove('modal-open');
   }
 
   function syncFormValues() {
@@ -1726,6 +2871,62 @@
     });
   }
 
+
+  function setProbeBusy(busy) {
+    var btn = byId('probe-url');
+    if (!btn) return;
+    btn.disabled = !!busy;
+    btn.classList.toggle('is-busy', !!busy);
+    btn.innerHTML = busy
+      ? '识别中…'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6"></path><path d="M4 5v5h5M20 19v-5h-5"></path></svg> 自动识别';
+  }
+
+  function probeEditorUrl() {
+    if (!api || !api.probeUrl || editor.kind !== 'online') return;
+    var url = byId('tool-location').value.trim();
+    if (!url) return;
+
+    var parsed = null;
+    try { parsed = new URL(url); } catch (e) { parsed = null; }
+    if (!parsed || parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      showModalError('自动识别需要完整的 http:// 或 https:// 网页地址。');
+      return;
+    }
+
+    byId('modal-error').hidden = true;
+    var seq = ++editor.probeSeq;
+    setProbeBusy(true);
+    api.probeUrl(url).then(function (res) {
+      if (seq !== editor.probeSeq) return;
+      setProbeBusy(false);
+      if (!res) return;
+
+      var currentName = byId('tool-name').value.trim();
+      if (res.name && (!currentName || currentName === editor.probeName)) {
+        byId('tool-name').value = res.name;
+      }
+      if (res.description && !byId('tool-description').value.trim()) {
+        byId('tool-description').value = res.description;
+      }
+      if (res.icon && !byId('tool-icon').value.trim()) {
+        byId('tool-icon').value = res.icon;
+      }
+      if (res.color && !editor.color) {
+        selectColor(res.color);
+      }
+
+      if (res.ok) {
+        toast(res.color ? '已识别网页标题、图标和颜色，可直接保存' : '已识别网页标题、说明和图标，可直接保存');
+      } else {
+        toast('没读到网页信息：' + (res.error || '站点可能禁止抓取') + '，仍可手动填写');
+      }
+    }, function (err) {
+      if (seq !== editor.probeSeq) return;
+      setProbeBusy(false);
+      toast('识别失败：' + (err && err.message ? err.message : String(err)));
+    });
+  }
 
   function validateTool(input) {
     if (!input.name) return '请填写卡片名称。';
@@ -1813,7 +3014,7 @@
 
   function resetTools() {
     if (!api || !appConfig || !appConfig.canResetTools) return;
-    if (!window.confirm('恢复内置的 6 张工具卡片？\n\n当前本机工具库会被覆盖，自己添加的卡片会丢失。')) return;
+    if (!window.confirm('恢复内置的 14 张工具卡片？\n\n当前本机工具库会被覆盖，自己添加的卡片会丢失。')) return;
 
     api.resetTools().then(function (res) {
       render(res && res.tools ? res.tools : []);
@@ -1885,6 +3086,8 @@
     card.dataset.kind = tool.kind === 'online' ? 'online' : 'local';
     card.dataset.toolId = tool.id || '';
     card.dataset.name = (tool.name + ' ' + (tool.description || '')).toLowerCase();
+    card.dataset.pinned = tool.pinned ? '1' : '0';
+    card.dataset.group = (tool.group || '').trim();
     card.draggable = true;
 
     var tile = document.createElement('div');
@@ -1928,6 +3131,15 @@
       togglePin(tool);
     });
     side.appendChild(pin);
+
+    if (tool.kind === 'online' && api && api.checkTools) {
+      var health = document.createElement('span');
+      var saved = statusById[tool.id];
+      health.className = 'health ' + (saved ? 'is-' + saved.state : 'is-checking');
+      health.id = 'status-' + tool.id;
+      health.title = saved ? statusLabel(saved) : '正在检查状态';
+      side.appendChild(health);
+    }
 
     var badge = document.createElement('span');
     badge.className = 'badge';
@@ -2020,6 +3232,15 @@
     return card;
   }
 
+  function filterLabel(filter) {
+    if (filter === 'online') return '在线工具';
+    if (filter === 'local') return '本地页面';
+    if (filter === 'fav') return '收藏';
+    if (filter === 'recent') return '最近使用';
+    if (filter.indexOf('group:') === 0) return '分组 · ' + filter.slice(6);
+    return '全部工具';
+  }
+
   function setFilter(filter) {
     state.filter = filter;
     document.querySelectorAll('.nav-item').forEach(function (btn) {
@@ -2027,9 +3248,57 @@
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    document.getElementById('crumb-filter').textContent =
-      filter === 'online' ? '在线工具' : (filter === 'local' ? '本地页面' : '全部工具');
+    document.getElementById('crumb-filter').textContent = filterLabel(filter);
     applyFilter();
+  }
+
+  function updateCounts() {
+    var pinned = 0;
+    var recent = 0;
+    allTools.forEach(function (tool) {
+      if (tool.pinned) pinned++;
+      if (recentIds.indexOf(tool.id) >= 0) recent++;
+    });
+    var fav = document.getElementById('nav-fav');
+    var rec = document.getElementById('nav-recent');
+    if (fav) fav.textContent = pinned;
+    if (rec) rec.textContent = recent;
+  }
+
+  function renderGroups() {
+    var box = document.getElementById('group-nav');
+    if (!box) return;
+    box.innerHTML = '';
+    var groups = [];
+    allTools.forEach(function (tool) {
+      var name = (tool.group || '').trim();
+      if (name && groups.indexOf(name) < 0) groups.push(name);
+    });
+    if (!groups.length) return;
+
+    var caption = document.createElement('div');
+    caption.className = 'nav-caption group-nav-caption';
+    caption.textContent = 'GROUPS';
+    box.appendChild(caption);
+    groups.forEach(function (name) {
+      var count = allTools.filter(function (tool) { return (tool.group || '').trim() === name; }).length;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-item';
+      btn.dataset.filter = 'group:' + name;
+      btn.setAttribute('aria-pressed', 'false');
+      var dot = document.createElement('i');
+      dot.className = 'group-dot';
+      var span = document.createElement('span');
+      span.textContent = name;
+      var b = document.createElement('b');
+      b.textContent = count;
+      btn.appendChild(dot);
+      btn.appendChild(span);
+      btn.appendChild(b);
+      btn.addEventListener('click', function () { setFilter('group:' + name); });
+      box.appendChild(btn);
+    });
   }
 
   function applyFilter() {
@@ -2040,7 +3309,11 @@
 
     document.querySelectorAll('.card').forEach(function (card) {
       var kind = card.dataset.kind;
-      var categoryHit = filter === 'all' || kind === filter;
+      var categoryHit = filter === 'all' ||
+        ((filter === 'online' || filter === 'local') && kind === filter) ||
+        (filter === 'fav' && card.dataset.pinned === '1') ||
+        (filter === 'recent' && recentIds.indexOf(card.dataset.toolId) >= 0) ||
+        (filter.indexOf('group:') === 0 && card.dataset.group === filter.slice(6));
       var queryHit = !q || card.dataset.name.indexOf(q) >= 0 || q.split(/\s+/).every(function (part) {
         return part && card.dataset.name.indexOf(part) >= 0;
       });
@@ -2094,6 +3367,8 @@
 
   function render(tools) {
     allTools = tools || [];
+    toolById = Object.create(null);
+    allTools.forEach(function (tool) { toolById[tool.id] = tool; });
     var online = allTools.filter(function (t) { return t.kind === 'online'; });
     var local = allTools.filter(function (t) { return t.kind !== 'online'; });
 
@@ -2114,7 +3389,22 @@
     document.getElementById('hero-online').textContent = online.length + ' 在线';
     document.getElementById('hero-local').textContent = local.length + ' 本地';
 
+    if (state.filter.indexOf('group:') === 0) {
+      var groupName = state.filter.slice(6);
+      var still = allTools.some(function (tool) { return (tool.group || '').trim() === groupName; });
+      if (!still) state.filter = 'all';
+    }
+    recentIds = recentIds.filter(function (id) { return !!toolById[id]; });
+    renderGroups();
+    updateCounts();
+    document.querySelectorAll('.nav-item').forEach(function (btn) {
+      var active = btn.dataset.filter === state.filter;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    document.getElementById('crumb-filter').textContent = filterLabel(state.filter);
     applyFilter();
+    scheduleStatusCheck(false);
   }
 
   function firstVisible() {
@@ -2124,6 +3414,110 @@
     }
     return null;
   }
+
+  var dropDepth = 0;
+
+  function transferTypes(e) {
+    var dt = e.dataTransfer;
+    if (!dt || !dt.types) return [];
+    return Array.prototype.slice.call(dt.types);
+  }
+
+  function transferHasUrl(e) {
+    var types = transferTypes(e);
+    return types.indexOf('text/uri-list') >= 0 || types.indexOf('text/plain') >= 0;
+  }
+
+  function transferHasFiles(e) {
+    return transferTypes(e).indexOf('Files') >= 0;
+  }
+
+  function setDropHint(on) {
+    var hint = byId('drop-hint');
+    hint.hidden = !on;
+    hint.classList.toggle('is-on', on);
+  }
+
+  function firstDroppedUrl(e) {
+    var dt = e.dataTransfer;
+    if (!dt) return '';
+    var raw = dt.getData('text/uri-list') || dt.getData('text/plain') || '';
+    var lines = raw.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line.charAt(0) === '#') continue;
+      if (/^https?:\/\//i.test(line)) return line;
+    }
+    return '';
+  }
+
+  function nameFromUrl(url) {
+    try {
+      var host = new URL(url).hostname.replace(/^www\./i, '');
+      return host.length > 40 ? host.substring(0, 40) : host;
+    } catch (e) {
+      return '拖放网页';
+    }
+  }
+
+  document.addEventListener('dragenter', function (e) {
+    if (dragCardId) return;
+    if (transferHasUrl(e)) {
+      e.preventDefault();
+      dropDepth += 1;
+      setDropHint(true);
+    } else if (transferHasFiles(e)) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('dragover', function (e) {
+    if (dragCardId) return;
+    if (transferHasUrl(e)) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      setDropHint(true);
+    } else if (transferHasFiles(e)) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'none';
+    }
+  });
+
+  document.addEventListener('dragleave', function (e) {
+    if (dragCardId) return;
+    if (!transferHasUrl(e) && !transferHasFiles(e)) return;
+    dropDepth = Math.max(0, dropDepth - 1);
+    if (dropDepth === 0) setDropHint(false);
+  });
+
+  document.addEventListener('drop', function (e) {
+    if (dragCardId) return;
+    if (!transferHasUrl(e) && !transferHasFiles(e)) return;
+    e.preventDefault();
+    dropDepth = 0;
+    setDropHint(false);
+
+    if (transferHasFiles(e)) {
+      toast('文件或图片请拖到已打开的工具页；首页目前只收网页地址。');
+      return;
+    }
+
+    var url = firstDroppedUrl(e);
+    if (!url) {
+      toast('没有识别到网页地址，请拖入 http / https 链接。');
+      return;
+    }
+
+    openEditor({
+      name: nameFromUrl(url),
+      kind: 'online',
+      location: url,
+      description: '从拖放网址添加',
+      icon: '',
+      autoProbe: true
+    });
+    toast('已识别网址，正在读取网页信息…');
+  });
 
   async function boot() {
     document.getElementById('today').textContent = todayText();
@@ -2149,7 +3543,28 @@
         : (cfg.updateConfigured ? '检查更新' : '检查更新 · 尚未配置更新地址');
       document.title = '小壳工作台';
       applyFilter();
+      if (api.getFeatureState) {
+        api.getFeatureState().then(function (fs) {
+          featureState = fs || featureState;
+          recentIds = (fs && fs.recent) || [];
+          updateCounts();
+          if (state.filter === 'recent') applyFilter();
+        }).catch(function () { });
+      }
+      if (api.listWorkspaces) {
+        api.listWorkspaces().then(function (r) {
+          workspaceItems = (r && r.items) || [];
+          featureState.workspaces = workspaceItems.length;
+        }).catch(function () { });
+      }
+      if (api.listToolPackageSources) {
+        api.listToolPackageSources().then(function (list) {
+          featureState.packageSources = (list || []).length;
+        }).catch(function () { });
+      }
       api.getSyncConfig().then(updateSyncView).catch(function () { /* 同步是可选功能 */ });
+      scheduleStatusCheck(false);
+      setInterval(function () { refreshStatuses(true); }, 5 * 60 * 1000);
     } catch (err) {
       toast(err.message);
       document.getElementById('count').textContent = '工具列表读取失败';
@@ -2184,15 +3599,58 @@
 
   byId('new-tool').addEventListener('click', function () { openEditor(null); });
   byId('empty-add').addEventListener('click', function () { openEditor(null); });
+  byId('probe-url').addEventListener('click', probeEditorUrl);
+  byId('tool-location').addEventListener('blur', function () {
+    if (editor.id || editor.kind !== 'online') return;
+    if (byId('tool-name').value.trim()) return;
+    probeEditorUrl();
+  });
   byId('empty-reset').addEventListener('click', resetTools);
   byId('check-update').addEventListener('click', checkForUpdate);
   byId('sync-config').addEventListener('click', openSync);
+  byId('more-tools').addEventListener('click', openPalette);
+  byId('download-center').addEventListener('click', function () {
+    if (!api || !api.openDownloadCenter) return;
+    api.openDownloadCenter().catch(function (err) { toast(err.message); });
+  });
   byId('sync-close').addEventListener('click', closeSync);
   byId('sync-cancel').addEventListener('click', closeSync);
   byId('sync-save').addEventListener('click', saveSyncOnly);
   byId('sync-form').addEventListener('submit', runSync);
   byId('sync-modal').addEventListener('click', function (e) {
     if (e.target === this) closeSync();
+  });
+
+  byId('qr-close').addEventListener('click', closeQr);
+  byId('qr-done').addEventListener('click', closeQr);
+  byId('qr-copy').addEventListener('click', copyQrPayload);
+  byId('qr-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeQr();
+  });
+
+  byId('perm-close').addEventListener('click', closePermissions);
+  byId('perm-cancel').addEventListener('click', closePermissions);
+  byId('perm-save').addEventListener('click', savePermissions);
+  byId('perm-modal').addEventListener('click', function (e) {
+    if (e.target === this) { closePermissions(); return; }
+    var choice = e.target.closest && e.target.closest('.perm-choices button');
+    if (!choice) return;
+    var row = choice.closest('.perm-row');
+    if (!row) return;
+    permState[row.dataset.perm] = choice.dataset.value;
+    renderPermissions();
+  });
+
+  byId('intro-config').addEventListener('click', openIntroSettings);
+  byId('intro-close').addEventListener('click', closeIntroSettings);
+  byId('intro-cancel').addEventListener('click', closeIntroSettings);
+  byId('intro-save').addEventListener('click', saveIntroSettings);
+  byId('intro-preview').addEventListener('click', previewIntro);
+  document.querySelectorAll('#intro-modes [data-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setIntroMode(btn.dataset.mode); });
+  });
+  byId('intro-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeIntroSettings();
   });
 
   byId('modal-close').addEventListener('click', function () { closeEditor(); });
@@ -2254,12 +3712,40 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    var modal = byId('intro-modal');
+    if (!modal || modal.hidden) return;
+    if (e.key === 'Escape') {
       e.preventDefault();
-      var q = document.getElementById('q');
-      q.focus();
-      q.select();
+      closeIntroSettings();
     }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (!byId('tool-modal').hidden || !byId('sync-modal').hidden || !byId('intro-modal').hidden) return;
+      openPalette();
+    }
+  });
+
+  byId('palette-input').addEventListener('input', renderPalette);
+  byId('palette-input').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setPaletteActive(palette.active + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setPaletteActive(palette.active - 1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      runPaletteItem(palette.items[palette.active]);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePalette();
+    }
+  });
+  byId('palette').addEventListener('click', function (e) {
+    if (e.target === this) closePalette();
   });
 
   document.addEventListener('click', function (e) {
@@ -2269,7 +3755,7 @@
   document.addEventListener('scroll', closeCtx, true);
   window.addEventListener('blur', closeCtx);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeCtx();
+    if (e.key === 'Escape') { closeCtx(); closePalette(); }
   });
 
   if (api) boot();
@@ -2277,5 +3763,7 @@
 </script>
 </body>
 </html>
+
+
 
 

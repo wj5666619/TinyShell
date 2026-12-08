@@ -1,28 +1,37 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.4.8 把网页工具收进一个 1.24 MB 的窗口，6 张内置卡片已有自己的图标；手机上是 2.61 MB 的 Android 0.7.0 应用，支持 3 个工具标签；macOS / Linux 用 Tauri 2 0.7.3 接入；iOS 0.8 用 SwiftUI + WKWebView 接入。
+> Windows 1.9.0 把网页工具收进一个 5.16 MB 的窗口，14 张内置卡片覆盖在线工具、本地页面与 8 个实验室功能；1.9 新增一键建卡自动识别、权限与隐私中心、手机扫码添加；1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心和文件拖出继续保留。手机上是 2.88 MB 的 Android 0.9.0 应用，顶部「扫」可直接导入电脑卡片，并支持 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.9 源码用 SwiftUI + WKWebView 接入。
 
-![小壳工作台](docs/preview-0.4.0.gif)
+![小壳工作台 1.9.0](docs/windows-1.9.0.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [30 秒完整演示](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.4.8](https://github.com/wj5666619/TinyShell/releases/tag/v1.4.8) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [0.4 交互演示（历史）](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.9.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.9.0) · [1.9.0 发布说明](docs/release-1.9.0.md) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.4.8 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并把 6 张内置卡片换成彩色图标；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.9.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并在 1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获之上，新增一键建卡（自动识别标题、说明、图标与主题色）、权限与隐私中心、手机扫码添加；1.8 的分组/收藏/最近使用、双工具并排、独立窗口、统一下载中心与文件拖出继续保留；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
 
 
-打包出来是 **1.23 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **5.16 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md) 与 [Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.23 MB) + tools.json + app.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.16 MB) + tools.json + app.json
 ```
 
 ## 界面
 
 - **工作台布局**：左侧分类导航（全部 / 在线 / 本地），右侧是两列工具卡片；顶部搜索、`+ 添加工具`、`+ 新标签` 与状态统计在同一视线内。
-- **首页宫格**：按「在线工具 / 本地页面」分组，支持搜索（`Ctrl+K`），卡片显示图标、说明和来源角标。
+- **首页宫格**：按「在线工具 / 本地页面」分组，卡片显示图标、说明和来源角标；在线工具带连通状态点（绿=可访问，黄=需登录，红=无法连接），启动后检查一次、之后每 5 分钟复检。
+- **命令面板**：任意页面按 `Ctrl+K` 打开，实时搜索工具或执行「添加工具 / 检查更新 / 配置同步 / 刷新工具状态」，上下键选择、Enter 执行。
+- **阅读模式**：在线工具页按 `Ctrl+Alt+R`，用 Mozilla Readability 提取正文并切成深色阅读视图；再按一次恢复网页。
+- **开启动画设置**：页脚「启动动画」可选「每次启动 / 每天一次 / 仅首次 / 关闭」，默认静音；支持立即预览，配置保存在本机 `intro.json`。启动覆盖层是独立无边框窗口，动画自然播完或点「跳过」都不会把工作台留成白屏。
 - **卡片管理**：顶栏「添加工具」打开表单；卡片右键「编辑卡片 / 删除卡片」。保存后立即重绘首页，并写入本机工具库。
-- **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动；退出时保存打开的标签，下次启动恢复（`rememberTabs`，可用 `--open` 跳过）。\n- **工具快捷键**：`Ctrl+1`…`Ctrl+9` 按首页顺序直达前 9 张卡片，`Ctrl+0` 回首页。\n- **卡片排序与置顶**：卡片可直接拖动排序；悬停图钉或右键「置顶卡片」把常用工具固定到分组前面。
+- **一键建卡**：1.9.0 起添加工具时可只填网页地址，点「自动识别」抓取标题、说明、图标和主题色；网络失败时保留域名与 `favicon.ico` 回退。
+- **权限与隐私**：1.9.0 起把摄像头、麦克风、剪贴板、通知、定位、传感器和其他权限统一设为「询问 / 允许 / 拒绝」，WebView2 请求时按策略放行或弹原生确认。
+- **手机扫码添加**：1.9.0 起在线卡片右键可生成 `tinyshell.tool` 二维码；Android 0.9.0 与 iOS 0.9 源码用相机扫码，按地址新建或更新卡片。
+- **拖入网址**：从浏览器把 `http/https` 链接拖到首页，会直接预填「添加工具」表单，名称取域名；文件拖放仍请拖到具体工具页。
+- **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动；退出时保存打开的标签，下次启动恢复（`rememberTabs`，可用 `--open` 跳过）。
+- **工具快捷键**：`Ctrl+1`…`Ctrl+9` 按首页顺序直达前 9 张卡片，`Ctrl+0` 回首页。
+- **卡片排序与置顶**：卡片可直接拖动排序；悬停图钉或右键「置顶卡片」把常用工具固定到分组前面。
 - **一个工具一个会话**：每个在线工具独立 WebView2 profile，Cookie、登录、缓存互不干扰；本地页面也各自独立存储。
 - **弹窗留在应用内**：网页里的 `window.open` 会变成新标签，而不是丢给系统浏览器。
 - **独立桌面快捷方式**：卡片右键即可为单个工具生成带自己图标的 `.lnk`，双击直接进入该工具。
@@ -31,13 +40,58 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (1.23 MB)
 - **检查与自动更新**：页脚版本号、托盘菜单都能手动检查；配置 `updateUrl` 和 `autoUpdate` 后，启动时自动检查、下载、做 SHA-256 校验并重启安装。
 - **桌面能力照旧**：单实例、托盘、全局热键、开机启动、关闭到托盘、窗口位置记忆、退出恢复标签、深色标题栏。
 
+## 1.6 实验室（Windows）
+
+8 个功能共用 `app/tools/lab/index.html`，每张卡片打开自己的分区；能在本机完成的走宿主 C# API，必须依赖外部程序的只做检测、启动和调用，不把大模型或二进制塞进 exe。
+
+1. **局域网快传**：选一个文件夹，宿主用 `TcpListener` 起一个带 8 位 token 的轻量 HTTP 页；同一 Wi-Fi 下手机浏览器打开地址即可浏览、下载和 `PUT` 上传。端口 8765 被占用时自动换空闲端口。属于 dufs / LocalSend 思路的自有实现，暂未做 LocalSend 协议互通。
+2. **语音转文字**：检测 `whisper.cpp` 的 `whisper-cli.exe` / `main.exe` 与 `ggml-*.bin` 模型，调用 CLI 输出 txt；未安装时页面给安装路径提示，不自动下载。
+3. **硬件监控**：WMI 读 CPU 名称与占用、内存、显卡、开机时长，`DriveInfo` 枚举固定磁盘；已在本机实测 i5-14600KF / RTX 5060 Ti / C、D 盘。
+4. **扫码识别**：`ZXing.Net` 解码图片中的 QR、Data Matrix、Code128/39、EAN/UPC；只支持选图片，不含摄像头实时扫描。
+5. **API 调试**：宿主 `HttpClient` 代理请求，绕过网页 CORS；支持方法、URL、请求头、请求体和状态码 / 耗时 / 响应头 / 响应体，2 MB 截断。
+6. **Syncthing**：检测 `lab\syncthing\syncthing.exe`、数据目录、Program Files 与 LocalAppData，启动 `serve --gui-address=127.0.0.1:8384 --no-browser`，可停止并打开 Web UI。
+7. **朗读**：Windows SAPI，列出本机声音，支持声音、语速 -10..10、音量 0..100 与停止；Piper 只作为可选替换方向，当前代码走 SAPI。
+8. **本地 AI**：连接本机 Ollama，读 `/api/tags` 模型列表、调 `/api/chat` 非流式对话；未安装或未启动时给安装入口，不自动拉模型。
+
+首次从 1.5.x 升级时，启动会一次性把 8 张卡片补进旧工具库；补完后写标记，之后手动删除不会每次启动又出现。
+
+![1.6.0 首页：14 张卡片](docs/windows-1.6.0.png)
+
+![1.6.0 朗读页](docs/windows-1.6.0-tts.png)
+
+![1.6.0 本地 AI 页](docs/windows-1.6.0-ai.png)
+
 ![内置工具图标](docs/tool-icons.png)
 
 ![本地页面：便签](docs/tool-notes.png)
 
+## 1.7 桌面增强（Windows）
+
+1. **工具包 `.tinytools`**：把若干卡片和图标打成 zip，导入时按 id 合并；也能直接填订阅 URL 导入，并在 `toolpackages.json` 记录来源、最近同步时间和数量，下次一键同步。
+2. **文件拖到卡片/工具**：文件拖到首页卡片会打开对应工具并交接文件；拖到工具页则交给当前工具。资源管理器「打开方式」注册为 `TinyShell.<id>`，只写 HKCU，不抢默认程序。
+3. **工作区快照**：把当前标签组合保存成命名工作区（`workspaces.json`），可从命令面板或首页恢复；工具缺失时跳过并提示。
+4. **便携模式**：exe 旁放一个 `portable.flag`，数据改写到 `exe\data`；适合 U 盘和绿色版，不碰 `%LOCALAPPDATA%`。
+5. **单页 EXE 增强**：导出前可选窗口宽高、置顶、开机启动、PNG/JPG 图标、启动图和下载目录；命令行 `pack` 同步支持 `--icon/--splash/--topmost/--autostart/--download-dir`。
+6. **离线收藏**：在工具页按 `Ctrl+Shift+S`，宿主抓正文生成静态 HTML，写入 `offline/<id>/index.html` 并新增一张本地卡片，断网可读。
+7. **同站点多账号**：卡片右键「打开新会话」生成 `tool-<id>-s2` 独立 WebView2 profile，同一站点可以同时登录两个账号，标签标题带「· 会话」。
+8. **一键备份/迁移**：备份为 `.tinyshell-backup.zip`（`manifest.json` + `data/`），可选是否带登录态；恢复前校验 appId，跳过缓存与锁文件，覆盖后提示重启。
+9. **剪贴板快速捕获**：后台每 1.2 秒检查一次文本剪贴板，识别 `http/https` 后在托盘提示，点气泡可直接打开；可在页脚「更多」里关闭。
+
+这九项共用 `ShellWindow` 的 JSON 桥接，页面侧只有 `bridge.js` 和 `home.html` 的按钮/命令面板入口；没有把 Node、数据库或 WebDAV 客户端塞进 exe。
+
+## 1.8 工作台增强（Windows）
+
+1. **分组、收藏与最近使用**：卡片右键「设置分组」把工具放进自定义分组（写入 `tools.json` 的 `group` 字段），左侧导航自动出现分组入口；「收藏」复用已有置顶字段，「最近使用」由宿主写入 `ui.json`，最多保留 12 条，重启仍在。
+2. **双工具并排**：右键「并排打开（右侧）」或 `openTool(id, profile, true)`，同一窗口左右各占一半；点击右侧标签会交换主次，关闭一侧自动回到单页。适合便签对照网页、文档对照表格。
+3. **独立新窗口**：右键「在独立窗口打开」把工具放进独立顶层窗口，共用同一 WebView2 profile 与登录态；主窗口标签不受影响，可拖到第二块屏幕。
+4. **统一下载中心**：所有在线/本地工具触发的 WebView2 下载都改写到 `downloads`（可在 `ui.json` 的 `downloadDir` 指定），重名自动追加 ` (2)`；下载中心显示文件、状态、进度、大小和来源，支持打开文件、取消下载、清除已完成。
+5. **文件直接拖出**：下载列表条目可直接拖到资源管理器或其他应用，不需要再点「打开目录」找文件；状态栏与托盘会在开始/完成时提示。
+
+下载与拖出走的是 WebView2 `DownloadStarting` 和原生 `DataFormats.FileDrop`，独立窗口目前不接入统一下载列表。
+
 ## 快速开始
 
-**直接用**：双击 `TinyShell.exe`。首次启动用内置的 6 张卡片；需要加自己的工具时，点顶栏「添加工具」即可，不必先准备 `tools.json`。
+**直接用**：双击 `TinyShell.exe`。首次启动用内置的 14 张卡片；需要加自己的工具时，点顶栏「添加工具」即可，不必先准备 `tools.json`。
 
 **从源码构建**：
 
@@ -49,27 +103,31 @@ pwsh -File .\build.ps1
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
 
-## Android 客户端（0.7.0）
+## Android 客户端（0.9.0）
 
-Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.61 MB 左右。
+Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.88 MB 左右。
 
-- **安装**：从 [0.7.0 发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-android) 下载 `TinyShell-0.7.0.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [0.9.0 发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.9.0-android) 下载 `TinyShell-0.9.0.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
+- **扫码添加**：首页顶部「扫」或命令面板「扫码添加」启动 ZXing 扫码页；读取电脑生成的 `tinyshell.tool` 二维码，地址已存在时更新卡片，否则新建。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
 
 <img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
 
-Android 15 模拟器实际界面：首页页脚显示 `v0.7.0`，打开 3 个工具后顶部出现 3 个标签，可点标签切换。
+Android 15 模拟器实际界面：首页页脚显示 `v0.9.0`，4 个在线工具状态点为绿色；TinyPNG 页点 `Aa` 进入深色阅读视图。
 
-<img src="docs/android-0.7.0-home.png" width="180" alt="Android 0.7.0 应用首页"> <img src="docs/android-0.7.0-tabs-3.png" width="180" alt="Android 0.7.0 三个工具标签">
+<img src="docs/android-0.9.0-home.png" width="180" alt="Android 0.9.0 应用首页"> <img src="docs/android-0.9.0-reader.png" width="180" alt="Android 0.9.0 阅读模式">
 
 Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher，其余三种用 Lawnchair 15 的 Icon shape 设置。
 
 ![小壳图标在圆形、圆角方形、方形和 Squircle 遮罩下的实际截图](docs/android-icon-masks-actual.png)
 
-四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与三标签截图来自 0.7.0。
+四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与阅读模式截图来自 0.9.0。
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
+- **命令面板**：点首页「⌕」，5 个动作（扫码添加、添加工具、检查更新、配置同步、刷新工具状态）和全部卡片一屏列出；输入实时过滤，点行执行。
+- **在线状态点**：卡片右侧 8dp 圆点，灰=检查中、绿=可访问、黄=需登录、红=连接失败；启动与每 5 分钟检查，底部「刷新状态」可手动触发，长按显示 HTTP 码与耗时。
+- **阅读模式**：工具页右上角 `Aa`，在线页用 Mozilla Readability 抽正文并换成深色阅读视图；再点一次恢复原网页。
 - **三个独立进程槽**：工具页运行在 `:tool0` / `:tool1` / `:tool2`，每个槽初始化自己的 WebView 数据目录，Cookie、缓存和登录态互不串号。
 - **多工具页**：首页和工具页都有横向标签栏，最多同时开 3 个工具；空槽优先，满 3 个按最久未用替换并 Toast 提示；标签写入 `open-tabs.json`，强停重启后恢复，返回首页不杀进程。
 - **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
@@ -77,7 +135,7 @@ Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher�
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
 
-安装包签名、模拟器 3 标签 / 淘汰 / 重启恢复结果见 [Android 0.7.0 校验](docs/android-0.7.0-verification.md)。
+安装包签名、模拟器命令面板 / 状态点 / 阅读模式结果见 [Android 0.9.0 校验](docs/android-0.9.0-verification.md)。
 
 源码在 `android/`，构建需要 JDK 17、Android SDK 35 和 Gradle 8.9：
 
@@ -88,14 +146,16 @@ cd android
 
 本地发布签名配置放在 `android/keystore.properties` 和 `android/keystore/`，两者都已加入 `.gitignore`，不会进入公开仓库。首次构建如果提示缺少签名配置，请先按 `android/README.md` 生成自己的 keystore。
 
-## macOS / Linux 客户端（0.7.3，桌面预览）
+## macOS / Linux 客户端（0.7.4，桌面预览）
 
-0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.3 源码已补单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复工具窗口和 macOS/Linux 桌面快捷方式；已发布安装包仍是 [`v0.7.2-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop)，0.7.3 的 NSIS / DMG / deb / AppImage 由 `desktop.yml` 构建。
+0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.4 源码已补 `Ctrl+K` 命令面板、`Ctrl+Alt+R` 阅读模式和在线工具状态点，并保留单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复与桌面快捷方式；已发布安装包仍是 [`v0.7.2-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop)，0.7.4 的 NSIS / DMG / deb / AppImage 由 `desktop.yml` 构建。
 
 - **工具窗口**：每张卡打开一个独立窗口；在线网页用 `WebviewUrl::External`，本地页用 `WebviewUrl::App`；再次点同一张卡会聚焦原窗口。
 - **工具库**：写入系统应用数据目录的 `tools.json`，临时文件 + `.bak` 后替换；仍兼容 Windows / Android 的 `url`、`path`、`color`、`partition` 字段。
 - **WebDAV 同步**：继续用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码进系统密钥库（Windows Credential Manager / macOS Keychain / Linux Secret Service）。
-- **平台边界**：0.7.3 仍是跨平台预览，**没有**每工具独立 Cookie 仓、顶部标签栏和单页 EXE；已有单实例、托盘、全局热键、退出恢复和桌面快捷方式。Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG 手动安装；macOS/Linux 的 0.7.3 包尚未在真机验证。详细说明与构建命令见 [`desktop/README.md`](desktop/README.md)。
+- **命令面板与阅读模式**：`Ctrl+K` 打开命令面板，支持搜索与键盘执行；在线工具页 `Ctrl+Alt+R` 用 Readability 进入阅读视图，再按一次恢复。
+- **在线状态点**：首页启动时检查一次在线工具，之后每 5 分钟复检；绿=可访问，黄=需要登录或拒绝访问，红=无法连接；提示框显示 HTTP 码与耗时。
+- **平台边界**：0.7.4 仍是跨平台预览，**没有**每工具独立 Cookie 仓、顶部标签栏和单页 EXE；已有单实例、托盘、全局热键、退出恢复、命令面板、阅读模式和状态点。Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG 手动安装；macOS/Linux 的 0.7.4 包尚未在真机验证。详细说明与构建命令见 [`desktop/README.md`](desktop/README.md)。
 
 源码构建：
 
@@ -106,7 +166,7 @@ cargo build --release
 
 macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在三个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG，macOS runner 使用 `macos-15-intel`）。
 
-## iOS 客户端（0.8，源码阶段）
+## iOS 客户端（0.9，源码阶段）
 
 iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过去。源码在 [`ios/`](ios/README.md)，由 XcodeGen 生成工程；GitHub Actions 已在 iPhone 模拟器里完成构建、安装、启动和截图。
 
@@ -114,10 +174,11 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 
 0.8.0 模拟器包（`v0.8.0-ios` Release）已替换为带 6 张内置图标的新构建；包内 `tools.json`、6 张 PNG 哈希与截图见 [iOS 0.8.0 构建校验](docs/ios-0.8.0-verification.md)。
 
-- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；种子卡片与 Android / Windows 共用同一套 6 张内置图标。
+- **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；iOS / Android 的 6 张种子卡片与 Windows 前 6 张共用同一套彩色图标。
 - **网站图标**：优先 `icon`；`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
 - **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。
-- **边界**：在线工具只接受 `https`；0.8 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
+- **扫码添加**：0.9.0 源码新增 VisionKit 扫码页，读取同一套 `tinyshell.tool` 二维码；按地址更新或新建卡片。本机没有 macOS / Xcode，这一版尚未重新出包。
+- **边界**：在线工具只接受 `https`；iOS 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
 - **签名**：仓库没有 Apple Developer 证书，因此目前没有 `.ipa` / TestFlight 包。需要真机或 TestFlight 时，用自己的 Team 在 Xcode 里重签名，步骤见 [`ios/README.md`](ios/README.md)。
 
 ## 在界面里管理工具
@@ -130,7 +191,7 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 - **图标 / 颜色**：图标可填图片地址，留空自动生成；颜色可自动，也可以选一个主题色。
 - **保存**：宿主先校验、再写入 `%LOCALAPPDATA%\TinyShell\apps\<appId>\tools.json`，首页立即重绘。
 - **编辑 / 删除**：卡片右键选择「编辑卡片」或「删除卡片」；删除只移除卡片，不清除该网站的登录数据。
-- **恢复内置列表**：把卡片全部删完后，空状态会出现「恢复内置列表」，确认后回到内置的 6 张卡片。
+- **恢复内置列表**：把卡片全部删完后，空状态会出现「恢复内置列表」，确认后回到内置的 14 张卡片。
 
 自己的工具库优先于 exe 旁边的 `tools.json`；如果本机工具库损坏，启动时会记日志并回退到内置列表，避免应用直接打不开。
 
@@ -255,10 +316,10 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "1.4.8",
-  "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
+  "version": "1.9.0",
+  "url": "https://example.com/tinyshell/TinyShell-1.9.0.exe",
   "sha256": "64 位小写十六进制",
-  "size": 1302016,
+  "size": 5390336,
   "notes": "本次更新说明"
 }
 ```
@@ -268,19 +329,19 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.4.8",
+  "version": "1.9.0",
   "platforms": {
     "windows-x64": {
-      "version": "1.4.8",
-      "url": "https://example.com/tinyshell/TinyShell-1.4.8.exe",
+      "version": "1.9.0",
+      "url": "https://example.com/tinyshell/TinyShell-1.9.0.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-1.4.8.bin",
-        "https://example.org/tinyshell/TinyShell-1.4.8.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-1.9.0.bin",
+        "https://example.org/tinyshell/TinyShell-1.9.0.exe"
       ],
       "sha256": "64 位小写十六进制",
-      "size": 1302016
+      "size": 5390336
     },
-    "android-arm64": { "version": "0.7.0", "url": "https://…apk", "sha256": "…", "size": 2739292 }
+    "android-arm64": { "version": "0.9.0", "url": "https://…apk", "sha256": "…", "size": 2787760 }
   }
 }
 ```
@@ -304,12 +365,22 @@ TinyShell.exe --open notes
 | `setTitle(title)` | 修改当前标签标题 |
 | `getVersion()` | 当前外壳版本，如 `0.5.0` |
 | `getConfig()` | 应用名、网页目录、数据目录、工具列表来源/保存路径、自动更新状态等 |
-| `listTools()` | 工具数组：`id`、`name`、`description`、`kind`、`badge`、`color`、`colorValue`、`icon`、`iconRaw`、`location` |
+| `listTools()` | 工具数组：`id`、`name`、`description`、`kind`、`badge`、`color`、`colorValue`、`icon`、`iconRaw`、`location`、`group`、`pinned` |
 | `saveTool(tool)` | 新增或更新卡片，返回 `{ id, created, tools }` |
+| `probeUrl(url)` | 读取网页标题、说明、图标和主题色，返回 `{ ok, name, description, icon, color, error }` |
+| `setPinned(id, pinned)` | 收藏或取消收藏，返回 `{ tools }` |
+| `setToolGroup(id, group)` | 设置卡片分组，空字符串表示移出分组，返回 `{ tools }` |
+| `reorderTools(ids)` | 按给定 id 顺序重排卡片，返回 `{ tools }` |
 | `deleteTool(id)` | 删除卡片，返回 `{ tools }` |
 | `resetTools()` | 恢复内置列表（仅未使用 `--tools` 时），返回 `{ tools }` |
 | `checkUpdate()` | 触发一次更新检查，由宿主用原生提示展示结果 |
-| `openTool(id)` | 打开某个工具，已打开则切过去 |
+| `openTool(id, profile?, split?)` | 打开某个工具，已打开则切过去；`split=true` 时并排到右侧 |
+| `openDetached(id)` | 把工具放进独立顶层窗口 |
+| `openDownloadCenter()` | 打开统一下载中心 |
+| `getFeatureState()` | `{ recent, downloads, downloadDir, clipboardCapture, portable, dataDir, workspaces }` |
+| `toolQr(id)` | 为在线卡片生成手机扫码用的二维码，返回 `{ name, payload, dataUri }` |
+| `getPermissions()` | 网页权限策略：`camera`、`microphone`、`clipboard`、`notifications`、`geolocation`、`sensors`、`other`，值为 `ask` / `allow` / `deny` |
+| `setPermissions(policy)` | 保存权限策略，返回更新后的策略对象 |
 | `createShortcut(id)` | 给该工具创建桌面快捷方式，返回 `{ path }` |
 | `getSyncConfig()` | 读取 WebDAV 同步设置，返回 `{ url, userName, hasPassword, lastSyncAt }` |
 | `saveSyncConfig(url, userName, password)` | 保存同步设置；`password` 留空表示保留本机已加密的旧密码 |
@@ -389,8 +460,10 @@ await window.tiny.openUrl('https://example.com', '示例');
 - 同步只覆盖工具卡片，不同步 Cookie、登录态、本地 HTML 文件和窗口位置；本地路径跨机器需要自己拷贝对应文件。
 - 单页 exe 支持在线外壳与本地目录整包；未做图标替换，生成物未签名，SmartScreen 可能拦截。
 - Android 0.7 最多同时开 3 个工具页，固定 3 个进程槽；第 4 个按最久未用替换，APK 需要手动覆盖安装。
-- macOS / Linux 0.7.3 是跨平台预览：多窗口共享应用级 WebView 会话，不做每工具独立 Cookie 仓；已有单实例、托盘、全局热键、退出恢复和桌面快捷方式，但没有顶部标签栏和单页 EXE；安装包未在真机验证。
-- 卡片可以在界面里增删改，但还不能拖拽排序。
+- macOS / Linux 0.7.4 是跨平台预览：多窗口共享应用级 WebView 会话，不做每工具独立 Cookie 仓；已有单实例、托盘、全局热键、退出恢复、命令面板、阅读模式和状态点，但没有顶部标签栏和单页 EXE；安装包未在真机验证。
+- 卡片可以在界面里增删改、右键管理并拖拽排序；首页拖放目前只接受网址，文件拖放仍需打开具体工具页。
+- 独立窗口共用工具的 WebView2 profile，因此不会得到第二套登录态；从独立窗口触发的下载暂不进入统一下载中心。
+- 分屏固定为左右两页，暂不支持上下分屏或三页；重启不会自动恢复分屏状态。
 - 托盘菜单文字目前是中文，尚未做多语言。
 
 ## 路线图
@@ -401,14 +474,16 @@ await window.tiny.openUrl('https://example.com', '示例');
 - [x] 0.7.1：桌面端接入统一更新清单
 - [x] 0.7.2：桌面端下载校验与 Windows/Linux 自动替换
 - [x] 0.7.3：桌面单实例、托盘、全局热键、退出恢复与桌面快捷方式
-- [ ] 0.7.3：macOS / Linux 每工具独立会话与标签栏
+- [x] 0.7.4：桌面命令面板、阅读模式与在线工具状态点
+- [ ] 0.7.4：macOS / Linux 安装包构建与真机验证
 - [x] 0.8：iOS 客户端（SwiftUI + WKWebView，模拟器构建）
-- [x] 1.0：Windows 稳定版 1.4.8 + 多平台统一更新清单
+- [x] 1.0：Windows 稳定版 1.6.0 + 多平台统一更新清单
 - [x] 1.1：工具快捷键、退出恢复标签
 - [x] 1.2：卡片拖动排序与置顶
 - [x] 1.3：`TinyShell.exe pack` 命令行单页 EXE
 - [x] 1.4：本地 HTML 目录整包离线单页 EXE
 - [x] 1.0 收尾：桌面自动替换、全平台发布流水线与 Windows 端到端升级
+- [x] 1.8：工具分组/收藏/最近使用、双工具并排、独立窗口、统一下载中心与文件拖出
 - [x] Android 应用内更新
 - [ ] Android 多工具页
 - [x] 界面内拖拽排序、置顶常用工具
@@ -465,6 +540,13 @@ build.ps1               打包脚本
 ## 许可
 
 [MIT](LICENSE)
+
+
+
+
+
+
+
 
 
 

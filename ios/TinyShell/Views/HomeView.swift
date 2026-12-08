@@ -1,4 +1,5 @@
 import SwiftUI
+import VisionKit
 
 private enum HomeRoute: Identifiable {
     case add
@@ -24,6 +25,7 @@ struct HomeView: View {
     @State private var query = ""
     @State private var pendingDelete: Tool?
     @State private var alert: String?
+    @State private var scanning = false
 
     private var visibleTools: [Tool] {
         store.tools
@@ -86,7 +88,18 @@ struct HomeView: View {
                     }
                     .accessibilityLabel("配置同步")
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        guard DataScannerViewController.isSupported else {
+                            alert = "这台设备不支持相机扫码，请改用添加工具手动填写。"
+                            return
+                        }
+                        scanning = true
+                    } label: {
+                        Image(systemName: "qrcode.viewfinder")
+                    }
+                    .accessibilityLabel("扫码添加工具")
+
                     Button {
                         route = .add
                     } label: {
@@ -104,7 +117,7 @@ struct HomeView: View {
                         .font(.footnote)
                         .foregroundStyle(Color(hex: "#8B98A5"))
                     Spacer()
-                    Text("v0.8.0")
+                    Text("v0.9.0")
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(Color(hex: "#6D7A87"))
                 }
@@ -123,6 +136,13 @@ struct HomeView: View {
                 case .sync:
                     SyncSettingsView(sync: sync, store: store)
                 }
+            }
+            .sheet(isPresented: $scanning) {
+                ToolScannerSheet { payload in
+                    scanning = false
+                    importQr(payload)
+                }
+                .ignoresSafeArea()
             }
             .alert("提示", isPresented: Binding(
                 get: { alert != nil },
@@ -150,6 +170,55 @@ struct HomeView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private func importQr(_ payload: String) {
+        guard let data = payload.data(using: .utf8),
+              let parsed = try? JSONSerialization.jsonObject(with: data),
+              let object = parsed as? [String: Any],
+              object["type"] as? String == "tinyshell.tool",
+              let rawUrl = object["url"] as? String,
+              let url = URL(string: rawUrl),
+              let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            alert = "这不是小壳的工具二维码，或二维码里没有可用的网页地址。"
+            return
+        }
+
+        let rawName = (object["name"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = String((rawName.isEmpty ? (url.host ?? "扫码工具") : rawName).prefix(40))
+        let description = String((object["description"] as? String ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))
+        let icon = (object["icon"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawColor = (object["color"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let color = rawColor.range(of: "^#[0-9A-Fa-f]{6}$", options: .regularExpression) != nil
+            ? rawColor.uppercased()
+            : "#4F9BFF"
+
+        if let existing = store.tools.first(where: {
+            $0.kind == Tool.online && $0.location.caseInsensitiveCompare(rawUrl) == .orderedSame && !$0.deleted
+        }) {
+            var tool = existing
+            tool.name = name
+            tool.description = description
+            tool.icon = icon
+            tool.color = color
+            tool.updatedAt = Tool.isoNow()
+            store.upsert(tool)
+            alert = "已用二维码里的信息更新「\(name)」。"
+            return
+        }
+
+        let tool = Tool(
+            name: name,
+            description: description,
+            location: rawUrl,
+            color: color,
+            icon: icon,
+            order: store.nextOrder()
+        )
+        store.upsert(tool)
+        alert = "已添加「\(name)」。"
     }
 
     private var emptyState: some View {

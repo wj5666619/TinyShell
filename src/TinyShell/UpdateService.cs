@@ -277,6 +277,10 @@ internal static class UpdateService
         script.AppendLine("        Start-Sleep -Milliseconds 500");
         script.AppendLine("    }");
         script.AppendLine();
+        // 旧进程退出后，WebView2 的子进程可能还会短暂占用 webview 目录。
+        // 留 5 秒再启动，避免新版一开就报 0x800700AA（资源在使用中）。
+        script.AppendLine("    Start-Sleep -Seconds 5");
+        script.AppendLine();
         script.AppendLine("    for ($i = 0; $i -lt 20; $i++) {");
         script.AppendLine("        try {");
         script.AppendLine("            Copy-Item -LiteralPath $target -Destination $backup -Force");

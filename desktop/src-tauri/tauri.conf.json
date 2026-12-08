@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "TinyShell",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "identifier": "com.wj5666619.tinyshell",
   "build": {
     "frontendDist": "../../app"
@@ -40,4 +40,5 @@
     "longDescription": "小壳 TinyShell 是跨平台网页工具容器：卡片式工具库、独立工具窗口、WebDAV 配置同步，Windows / macOS / Linux 共用同一套界面。"
   }
 }
+
 

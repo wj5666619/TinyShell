@@ -11,7 +11,7 @@ internal sealed class UrlPrompt : Form
 
     public string Url { get; private set; } = "";
 
-    public UrlPrompt()
+    public UrlPrompt(string? initialUrl = null)
     {
         Text = "新建网页标签";
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -39,7 +39,7 @@ internal sealed class UrlPrompt : Form
             BorderStyle = BorderStyle.FixedSingle,
             BackColor = Color.FromArgb(12, 15, 20),
             ForeColor = Color.FromArgb(233, 237, 245),
-            Text = "https://"
+            Text = string.IsNullOrWhiteSpace(initialUrl) ? "https://" : initialUrl!.Trim()
         };
         _input.SelectAll();
 

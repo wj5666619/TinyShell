@@ -53,6 +53,9 @@ public sealed class ToolDefinition
     /// <summary>置顶常用工具；置顶项排在列表前面。</summary>
     public bool Pinned { get; set; }
 
+    /// <summary>首页自定义分组名称；留空表示未分组。</summary>
+    public string? Group { get; set; }
+
     /// <summary>可选：给这个工具注入 CSS / JS。</summary>
     public ToolInjection? Inject { get; set; }
 
@@ -157,6 +160,51 @@ public sealed class ToolCatalog
         }
     }
 
+    /// <summary>
+    /// 1.6.0 升级：把实验室卡片补进旧用户工具库，只补缺失的 id。
+    /// 调用方用一次性标记控制，避免用户删掉后每次启动又被加回来。
+    /// </summary>
+    public bool AppendEmbeddedTools(IEnumerable<string> ids, string? savePath)
+    {
+        if (SourcePath == "(内置)" || string.IsNullOrWhiteSpace(savePath)) return false;
+
+        try
+        {
+            using var stream = typeof(ToolCatalog).Assembly.GetManifestResourceStream(EmbeddedResource);
+            if (stream == null) return false;
+            using var reader = new StreamReader(stream);
+            var embedded = JsonConvert.DeserializeObject<ToolCatalog>(reader.ReadToEnd(), AppConfig.JsonSettings);
+            if (embedded == null) return false;
+            embedded.Validate();
+
+            var wanted = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+            var existing = new HashSet<string>(Tools.Select(t => t.Id), StringComparer.OrdinalIgnoreCase);
+            var changed = false;
+            foreach (var tool in embedded.Tools.Where(t => wanted.Contains(t.Id)))
+            {
+                if (existing.Contains(tool.Id)) continue;
+                var copy = JsonConvert.DeserializeObject<ToolDefinition>(
+                    JsonConvert.SerializeObject(tool, AppConfig.JsonSettings), AppConfig.JsonSettings);
+                if (copy == null) continue;
+                Tools.Add(copy);
+                existing.Add(copy.Id);
+                changed = true;
+            }
+
+            if (changed)
+            {
+                Save(savePath!);
+                Log.Write("embedded lab tools appended: " + string.Join(",", ids));
+            }
+            return changed;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("append embedded tools failed: " + ex.Message);
+            return false;
+        }
+    }
+
     /// <summary>深拷贝一份，用于“先保存成功、再替换内存”的编辑流程。</summary>
     public ToolCatalog Clone()
     {
@@ -223,6 +271,11 @@ public sealed class ToolCatalog
                 tool.Description = tool.Description.Substring(0, 160).Trim();
 
             tool.Icon = string.IsNullOrWhiteSpace(tool.Icon) ? null : tool.Icon!.Trim();
+            tool.Group = string.IsNullOrWhiteSpace(tool.Group)
+                ? null
+                : Regex.Replace(tool.Group!.Trim(), @"\s+", " ");
+            if (tool.Group != null && tool.Group.Length > 20)
+                tool.Group = tool.Group.Substring(0, 20).Trim();
             if (!string.IsNullOrWhiteSpace(tool.Color)
                 && !Regex.IsMatch(tool.Color!, "^#[0-9A-Fa-f]{6}$"))
             {
@@ -307,7 +360,8 @@ public sealed class ToolCatalog
                 ["icon"] = iconProvider(tool),
                 ["iconRaw"] = tool.Icon ?? "",
                 ["location"] = tool.Url ?? tool.Path ?? "",
-                ["pinned"] = tool.Pinned
+                ["pinned"] = tool.Pinned,
+                ["group"] = tool.Group ?? ""
             });
         }
         return array;

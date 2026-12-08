@@ -1,16 +1,22 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小壳 TinyShell · 把网页工具收进一个壳</title>
-<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 多标签、Android 0.7 三工具标签 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.3 桌面壳，支持 WebDAV 同步。Windows 1.4.8 单文件 1.24 MB，APK 2.61 MB。">
+<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台：Windows 1.9.0 一键建卡、权限与隐私中心、手机扫码添加，Android 0.9.0 扫码导入、三工具标签 WebView、iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.4 桌面壳，支持 WebDAV 同步。Windows 5.16 MB，APK 2.88 MB。">
 <meta name="theme-color" content="#090b0e">
 <meta property="og:title" content="小壳 TinyShell · 把网页工具收进一个壳">
-<meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 1.30 MB，Android APK 2.61 MB，iOS 0.8 源码。">
+<meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 5.16 MB，Android APK 2.88 MB，iOS 0.9 源码。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://wj5666619.github.io/TinyShell/">
-<meta property="og:image" content="https://wj5666619.github.io/TinyShell/home-0.4.0.png">
+<meta property="og:image" content="https://wj5666619.github.io/TinyShell/windows-1.9.0.png">
+<meta property="og:image:width" content="1409">
+<meta property="og:image:height" content="831">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="小壳 TinyShell · 把网页工具收进一个壳">
+<meta name="twitter:description" content="Windows 1.9.0：14 张工具卡、分组/收藏/最近使用、双工具并排、独立窗口、统一下载中心与文件拖出。">
+<meta name="twitter:image" content="https://wj5666619.github.io/TinyShell/windows-1.9.0.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e12'/%3E%3Cpath d='M14 22l18-8 18 8v20l-18 8-18-8z' fill='none' stroke='%2365e6d6' stroke-width='3'/%3E%3Cpath d='M14 22l18 8 18-8M32 30v20' stroke='%2365e6d6' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -78,8 +84,8 @@ button{font:inherit}
 .brand-text{display:flex;flex-direction:column;line-height:1.05}
 .brand-text strong{font-size:16px;letter-spacing:.08em}
 .brand-text small{font-size:9px;color:var(--soft);letter-spacing:.22em;margin-top:5px}
-.links{display:flex;align-items:center;gap:26px;font-size:13px;color:var(--muted)}
-.links a{position:relative;transition:color .2s}
+.links{display:flex;align-items:center;gap:26px;font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.links a{position:relative;transition:color .2s;white-space:nowrap}
 .links a:hover{color:var(--text)}
 .links a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--accent);transition:right .25s}
 .links a:hover::after{right:0}
@@ -88,7 +94,7 @@ button{font:inherit}
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
   height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--line);
   background:rgba(255,255,255,.035);color:var(--text);
-  font-size:13px;font-weight:600;letter-spacing:.01em;
+  font-size:13px;font-weight:600;letter-spacing:.01em;white-space:nowrap;
   transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
 }
 .btn:hover{transform:translateY(-1px);border-color:var(--line-strong);background:rgba(255,255,255,.06)}
@@ -337,9 +343,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#why">为什么</a>
       <a href="#compare">对比</a>
       <a href="#features">能力</a>
+      <a href="#lab">实验室</a>
       <a href="#android">Android</a>
-      <a href="#ios">iOS 0.8</a>
-      <a href="#desktop">桌面 0.7.3</a>
+      <a href="#ios">iOS 0.9</a>
+      <a href="#desktop">桌面 0.7.4</a>
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
       <a href="#update">更新</a>
@@ -349,7 +356,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <svg viewBox="0 0 24 24" fill="none"><path d="M14 5h5v5M19 5l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>GitHub</span>
       </a>
-      <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
+      <a class="btn primary" href="downloads/TinyShell-1.9.0.exe" target="_blank" rel="noreferrer">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>下载 Windows</span>
       </a>
@@ -363,31 +370,31 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <main id="top">
   <section class="hero">
     <div class="hero-copy reveal">
-      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.4.8 · ANDROID 0.7.0 · IOS 0.8 · MACOS / LINUX 0.7.3</span></span>
+      <span class="eyebrow"><span class="dot"></span><span>WINDOWS 1.9.0 · ANDROID 0.9.0 · IOS 0.9 · MACOS / LINUX 0.7.4</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.4.8 多标签，6 张内置卡片有自己的图标，Android 0.7 多工具页最多同开 3 个工具，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>Windows 1.4.8 支持 WebDAV 同步、单页 exe 与自动更新；检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.7 起 Android 支持 3 个工具标签，0.7.3 起桌面壳补齐单实例、托盘、热键与窗口恢复，0.8 起有了 iOS 客户端。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 1.9.0 把添加和权限也收进壳里：网页地址一键识别标题、说明、图标与主题色；七类权限可统一设为询问/允许/拒绝；右键卡片即可生成手机二维码，Android 0.9.0 扫码就能导入或更新同一张卡。1.8.0 的分组、收藏、最近使用、双工具并排、独立窗口和统一下载中心全部保留；1.7.0 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获也都在。14 张内置卡片都有自己的图标，Android 0.9.0 同样有命令面板、状态点与阅读模式，并保留 3 个工具标签，macOS / Linux 用 Tauri 2 接入；每个工具独立登录态。</strong>检查更新会让 Pages / jsDelivr / raw 并行竞速，更新包下载逐源回退并显示进度；0.7 起 Android 支持 3 个工具标签，0.7.4 起桌面壳补齐命令面板、阅读模式、状态点与窗口恢复，0.8 起有了 iOS 客户端。</p>
       <div class="cta">
-        <a class="btn primary" href="https://github.com/wj5666619/TinyShell/releases/latest" target="_blank" rel="noreferrer">
+        <a class="btn primary" href="downloads/TinyShell-1.9.0.exe" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>下载 Windows 版</span>
         </a>
-        <a class="btn" href="https://github.com/wj5666619/TinyShell/releases/tag/v0.7.0-android" target="_blank" rel="noreferrer">
+        <a class="btn" href="downloads/TinyShell-0.9.0.apk" target="_blank" rel="noreferrer">
           <span>下载 Android APK</span>
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
         <a class="btn" href="https://github.com/wj5666619/TinyShell/blob/main/ios/README.md" target="_blank" rel="noreferrer">
-          <span>iOS 0.8 源码</span>
+          <span>iOS 0.9 源码</span>
           <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </a>
       </div>
       <a class="demo-link" href="demo-0.4.0.gif" target="_blank" rel="noreferrer">
         <span class="play" aria-hidden="true">▶</span>
-        <span>30 秒完整演示：添加卡片、右键菜单、筛选与更新</span>
+        <span>0.4 交互演示（历史）：添加卡片、右键菜单、筛选与更新</span>
       </a>
       <div class="hero-meta">
         <span><i></i>无需安装依赖</span>
-        <span><i></i>Windows 1.24 MB</span>
-        <span><i></i>APK 2.61 MB</span>
+        <span><i></i>Windows 5.16 MB</span>
+        <span><i></i>APK 2.88 MB</span>
       </div>
     </div>
 
@@ -397,7 +404,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
           <span class="window-title">小壳工作台 / 全部工具</span>
         </div>
-        <img src="home-1.4.8.png" alt="小壳 1.4.8 工作台首页，6 张工具卡片均带彩色图标" width="1936" height="1048">
+        <img src="windows-1.9.0.png" alt="小壳工作台 1.9.0 首页，14 张工具卡片与分组导航" width="1056" height="759">
       </div>
       <div class="float-card">
         <div class="float-top"><span>QUICK ADD</span><b>30 秒</b></div>
@@ -433,6 +440,26 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <h3>更新有据可查</h3>
         <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，1.4.5 起支持备用清单源，1.4.6 起更新包按 downloadUrls 逐源回退，1.4.7 起所有清单源并行请求，1.4.8 起低于当前版本的过期清单会被忽略，并在手动更新时显示下载进度、来源与字节数。实测见 <a href="windows-1.4.8-verification.md" style="color:#6ee7d8">Windows 1.4.8 校验</a>。</p>
       </article>
+    </div>
+  </section>
+
+  <section class="section" id="lab">
+    <div class="section-head">
+      <div>
+        <span class="kicker">TINYSHELL LAB 1.6</span>
+        <h2>八个本机实验，<br>都收在同一个壳里。</h2>
+      </div>
+      <p>能在 Windows 本机完成的走宿主 C#；必须依赖外部程序的只做检测、启动和调用，不把二进制或模型塞进 exe。旧的 1.5.x 工具库会在首次启动时自动补齐这 8 张卡。</p>
+    </div>
+    <div class="bento">
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">⇄</div><span class="bcard-tag">LAN</span></div><h3>局域网快传</h3><p>选文件夹，起一个带 token 的轻量 HTTP 页；同一 Wi-Fi 下手机浏览器浏览、下载、上传。端口被占用时自动换空闲端口。</p><div class="mini-code"><b>实现</b> TcpListener 自有服务<br><b>边界</b> 未做 LocalSend 协议互通</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">◉</div><span class="bcard-tag">WHISPER</span></div><h3>语音转文字</h3><p>检测 whisper.cpp CLI 与 ggml 模型，调用本地转写并输出 txt；未安装时给安装路径提示。</p><div class="mini-code"><b>依赖</b> whisper.cpp（MIT）<br><b>数据</b> 不出本机</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">▦</div><span class="bcard-tag">HARDWARE</span></div><h3>硬件监控</h3><p>CPU 名称与占用、内存、显卡、开机时长和固定磁盘；WMI + DriveInfo，无第三方驱动。</p><div class="mini-code"><b>实测</b> i5-14600KF / RTX 5060 Ti<br><b>刷新</b> 手动</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">▣</div><span class="bcard-tag">ZXING</span></div><h3>扫码识别</h3><p>选一张图片，解码 QR、Data Matrix、Code128/39、EAN/UPC；结果可复制。</p><div class="mini-code"><b>实现</b> ZXing.Net（Apache-2.0）<br><b>边界</b> 不含摄像头实时扫描</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">{ }</div><span class="bcard-tag">HTTP</span></div><h3>API 调试</h3><p>宿主 HttpClient 代理请求，绕过网页 CORS；方法、URL、请求头、请求体、状态码、耗时和响应体一页完成。</p><div class="mini-code"><b>截断</b> 响应体 2 MB<br><b>协议</b> http / https</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">↻</div><span class="bcard-tag">SYNCTHING</span></div><h3>Syncthing</h3><p>检测本机 Syncthing，启动本地 GUI 服务，可停止并打开 Web UI；不内置二进制。</p><div class="mini-code"><b>地址</b> 127.0.0.1:8384<br><b>依赖</b> Syncthing（MPL-2.0）</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">♪</div><span class="bcard-tag">TTS</span></div><h3>朗读</h3><p>列出 Windows SAPI 声音，选声音、语速和音量朗读长文，可随时停止。</p><div class="mini-code"><b>实现</b> System.Speech<br><b>可选</b> Piper 替换方向</div></article>
+      <article class="bcard"><div class="bcard-top"><div class="bcard-icon">✦</div><span class="bcard-tag">OLLAMA</span></div><h3>本地 AI</h3><p>连接本机 Ollama，读模型列表并做非流式对话；模型和数据都不离开电脑。</p><div class="mini-code"><b>接口</b> /api/tags + /api/chat<br><b>依赖</b> Ollama（MIT）</div></article>
     </div>
   </section>
 
@@ -474,8 +501,8 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">TINYSHELL</span></div>
             <h3>一个工作台，不是一堆单站点应用</h3>
-            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，Windows / Android / iOS 都有自己的原生壳。Windows exe 约 1.24 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
-            <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 最多 3 个工具标签，不能无限开；macOS/Linux 仍无每工具独立会话与单页 EXE；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
+            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，1.8 增加分组/收藏/最近使用、双工具并排、独立窗口与统一下载中心；Windows / Android / iOS 都有自己的原生壳。Windows exe 约 5.16 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
+            <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 最多 3 个工具标签，不能无限开；实验室 8 项目前只在 Windows 宿主实现，Android / Tauri 仍无对应桥接；macOS/Linux 仍无每工具独立会话与单页 EXE；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
           </div>
           <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名/TestFlight 流水线已就绪，等证书；更新已有三源回退<br><b>许可证</b> MIT</div>
         </div>
@@ -504,6 +531,21 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         </div>
       </article>
       <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="8" height="14" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="13" y="5" width="8" height="14" rx="1.5" stroke="currentColor" stroke-width="1.4"/></div><span class="bcard-tag">SPLIT</span></div>
+        <h3>两个工具，并排对照</h3>
+        <p>右键「并排打开（右侧）」，便签和参考网页各占一半；点击右侧标签会交换主次，关掉一侧回到单页。</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 11h16M4 16h16" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="6" r="1.4" fill="currentColor"/><circle cx="7" cy="11" r="1.4" fill="currentColor"/><circle cx="7" cy="16" r="1.4" fill="currentColor"/></svg></div><span class="bcard-tag">GROUPS</span></div>
+        <h3>分组、收藏、最近使用</h3>
+        <p>按「设计 / 写作 / 开发」把卡片分组；收藏常驻左侧，最近使用保留 12 条，重启后还在。</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div><span class="bcard-tag">DOWNLOADS</span></div>
+        <h3>下载归仓，文件拖出</h3>
+        <p>网页触发的下载统一落在小壳的下载中心，显示进度和来源；条目可直接拖到资源管理器，不用再翻文件夹。</p>
+      </article>
+      <article class="bcard">
         <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h10M4 18h13" stroke="currentColor" stroke-width="1.6"/></svg></div><span class="bcard-tag">LIBRARY</span></div>
         <h3>工具库可迁移</h3>
         <p>用户工具库是一份 JSON，换机器复制过去就能继续用；也能用 <code>--tools</code> 加载不同工具包。</p>
@@ -520,7 +562,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       </article>
       <article class="bcard">
         <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v14H5z" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/><path d="M9 5V3m6 2V3M9 21v-2m6 2v-2M5 9H3m2 6H3m18-6h-2m2 6h-2" stroke="currentColor" stroke-width="1.3"/></svg></div><span class="bcard-tag">SIZE</span></div>
-        <h3>1.23 MB 的壳</h3>
+        <h3>5.16 MB 的单文件壳</h3>
         <p>exe 只带外壳和内置网页；工具网页仍由 WebView2 在线加载，不重复打包浏览器。</p>
       </article>
       <article class="bcard">
@@ -558,8 +600,8 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>1</span></span>
         <h3>下载一键包</h3>
-        <p>Windows 在 1.4.8 Release 下载 <code>TinyShell-1.4.8.zip</code>；Android 在 0.7.0 Release 下载 <code>TinyShell-0.7.0.apk</code>。</p>
-        <p style="color:#8b98a5;font-size:12px">如果你还在 Windows 1.4.3，请手动下载 1.4.4 覆盖一次；1.4.3 在部分系统上缺少 TLS 1.2，无法自动检查到新版。1.4.7 起清单源并行检查，1.4.8 起会忽略过期清单；更新包仍会逐源回退。</p>
+        <p>Windows 下载 <a href="downloads/TinyShell-1.9.0.zip" style="color:#6ee7d8">TinyShell-1.9.0.zip</a>；Android 下载 <a href="downloads/TinyShell-0.9.0.apk" style="color:#6ee7d8">TinyShell-0.9.0.apk</a>。</p>
+        <p style="color:#8b98a5;font-size:12px">如果你还在 Windows 1.4.3，请手动下载 1.4.4 覆盖一次；1.4.3 在部分系统上缺少 TLS 1.2，无法自动检查到新版。1.4.7 起清单源并行检查，1.4.8 起会忽略过期清单；1.5.0 新增命令面板、阅读模式与状态点，1.5.1 修复 WebView 目录占用导致的 0x800700AA；1.6.0 加入 8 个实验室功能，1.7.0 补齐工具包、工作区与备份迁移，1.8.0 增加分组、双工具并排、独立窗口与统一下载中心，1.9.0 增加一键建卡、权限与隐私中心、手机扫码；更新包仍会逐源回退。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>2</span></span>
@@ -577,34 +619,39 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="android">
     <div class="section-head">
       <div>
-        <span class="kicker">ANDROID 0.7.0</span>
+        <span class="kicker">ANDROID 0.9.0</span>
         <h2>手机上，<br>也是一张张卡片。</h2>
       </div>
-      <p>Kotlin + 原生 View + WebView，不套 React Native / Flutter。安装包约 2.61 MB，最低 Android 9，目标 Android 15；0.7 起最多同时开 3 个工具页。工具定义与 Windows 共用同一套同步协议，检查更新和更新包下载都支持多源回退。</p>
+      <p>Kotlin + 原生 View + WebView，不套 React Native / Flutter。安装包约 2.88 MB，最低 Android 9，目标 Android 15；0.9.0 新增顶部「扫」与扫码导入，扫描电脑生成的工具二维码即可添加或更新卡片；0.8.1 的命令面板、在线工具状态点、阅读模式和最多 3 个工具页全部保留。工具定义与 Windows 共用同一套同步协议，检查更新和更新包下载都支持多源回退。</p>
     </div>
     <div class="steps">
       <article class="step">
         <span class="step-index"><span>1</span></span>
-        <h3>卡片工作台</h3>
-        <p>首页单列卡片：网站图标、名称、说明和来源。点按打开，长按编辑或删除，右上角「添加工具」。在线填 <code>http(s)://</code>，本地填 <code>tools/…</code>。</p>
+        <h3>卡片与命令面板</h3>
+        <p>首页单列卡片：网站图标、名称、说明和来源。点按打开，长按编辑或删除；点右上角「⌕」打开命令面板，搜索工具或执行添加、检查更新、同步、刷新状态。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>2</span></span>
-        <h3>独立登录态</h3>
-        <p>工具页运行在 <code>:tool0</code> / <code>:tool1</code> / <code>:tool2</code> 三个独立进程，每个槽有自己的 WebView 数据目录；打开新工具优先用空槽，满 3 个按最久未用替换。</p>
+        <h3>状态点与阅读模式</h3>
+        <p>在线卡片右侧状态点：绿=可访问、黄=需登录、红=连接失败，长按看 HTTP 码与耗时。工具页右上角 <code>Aa</code> 一键进入深色阅读视图，再点恢复原网页；三个工具页仍各占 <code>:tool0</code> / <code>:tool1</code> / <code>:tool2</code> 独立进程。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>3</span></span>
         <h3>WebDAV 同步</h3>
         <p>底部「同步」填地址、用户名和密码；密码用 Android Keystore AES/GCM 加密。与 Windows 一样按 id 合并、删除留 30 天墓碑、412 自动重试。</p>
       </article>
+      <article class="step">
+        <span class="step-index"><span>4</span></span>
+        <h3>扫电脑上的二维码</h3>
+        <p>顶部新增「扫」。电脑右键任意在线卡片 →「手机扫码添加」，手机对准二维码即可导入名称、地址、说明和图标；地址已存在时直接更新那张卡，不重复添加。</p>
+      </article>
     </div>
     <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;margin-top:22px">
-      <img src="android-0.7.0-home.png" alt="小壳 Android 0.7.0 应用首页" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
-      <img src="android-0.7.0-tabs-3.png" alt="小壳 Android 0.7.0 三个工具标签" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
+      <img src="android-0.9.0-home.png" alt="小壳 Android 0.9.0 应用首页" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
+      <img src="android-0.9.0-reader.png" alt="小壳 Android 阅读模式" width="540" height="1200" style="width:min(220px,32vw);height:auto;border:1px solid #26303a;border-radius:20px">
       <div style="flex:1;min-width:220px">
-        <p style="margin:0 0 6px"><strong>模拟器实机</strong> Android 15 / API 35，安装 0.7.0 release APK。</p>
-        <p style="margin:0;color:#8b98a5;font-size:12px">打开草料、TinyPNG、Excalidraw 后出现 3 个标签；点标签可切回，第 4 个 Photopea 按最久未用替换草料并提示；强停重启后标签从 <code>open-tabs.json</code> 恢复，返回首页不杀进程。页脚显示 <code>v0.7.0</code>。</p>
+        <p style="margin:0 0 6px"><strong>模拟器实机</strong> Android 15 / API 35，安装 0.9.0 release APK。</p>
+        <p style="margin:0;color:#8b98a5;font-size:12px">首页 4 个在线工具状态点全绿；顶部「扫」打开系统扫码页并提示“对准电脑上的工具二维码”；命令面板输入 <code>tiny</code> 只剩 TinyPNG；TinyPNG 页点 <code>Aa</code> 进入深色阅读视图。页脚显示 <code>v0.9.0</code>。</p>
       </div>
     </div>
     <div class="bento" style="margin-top:18px">
@@ -626,17 +673,17 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="ios">
     <div class="section-head">
       <div>
-        <span class="kicker">IOS 0.8 / SOURCE</span>
+        <span class="kicker">IOS 0.9 / SOURCE</span>
         <h2>同一张卡片，<br>进 iPhone。</h2>
       </div>
       <p>SwiftUI + WKWebView，单独实现的 iOS 客户端。工具库与 WebDAV 协议跟 Windows、Android、macOS 共用；不共享 Cookie，不承诺跨端登录态。</p>
     </div>
     <div style="display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-top:22px">
-      <img src="ios-0.8.png" alt="小壳 iOS 0.8 模拟器截图" style="width:min(360px,100%);border-radius:24px;border:1px solid #26303a;box-shadow:0 24px 60px rgba(0,0,0,.35)">
+      <img src="ios-0.8.png" alt="小壳 iOS 0.8 模拟器截图（历史）" style="width:min(360px,100%);border-radius:24px;border:1px solid #26303a;box-shadow:0 24px 60px rgba(0,0,0,.35)">
       <div style="flex:1;min-width:260px">
         <div class="bcard-inner" style="border:1px solid #26303a;border-radius:18px;padding:22px;background:#11151a">
           <h3 style="margin-top:0">已完成</h3>
-          <p>卡片工作台、添加/编辑/删除、网站图标、WebDAV 合并、Keychain 密码、内置便签与番茄钟。iOS 源码已同步 Windows / Android 的 6 张彩色图标，0.8.0 模拟器构建已确认全部生效；GitHub Actions 已在 iPhone 模拟器里构建、安装、启动并截图。<a href="ios-0.8.0-verification.md" style="color:#6ee7d8">查看构建与包内资源校验</a></p>
+          <p>卡片工作台、添加/编辑/删除、网站图标、WebDAV 合并、Keychain 密码、内置便签与番茄钟。iOS 源码已同步 Windows / Android 的前 6 张彩色图标，0.8.0 模拟器构建已确认全部生效；GitHub Actions 已在 iPhone 模拟器里构建、安装、启动并截图。0.9.0 源码已加入 VisionKit 扫码页与二维码导入/更新逻辑，但本机没有 macOS / Xcode，尚未重新出包。<a href="ios-0.8.0-verification.md" style="color:#6ee7d8">查看构建与包内资源校验</a></p>
           <h3>没有 .ipa</h3>
           <p>仓库没有 Apple Developer 证书，当前只出未签名模拟器包。TestFlight / 真机需要用自己的 Team 重签名，步骤在 <a href="https://github.com/wj5666619/TinyShell/blob/main/ios/README.md">ios/README.md</a>。</p>
           <p style="color:#8b98a5;font-size:12px;margin-bottom:0">边界：在线工具只接受 https；0.8 首版使用应用级 WKWebView 数据存储；不导出 EXE。</p>
@@ -648,10 +695,10 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <section class="section" id="desktop">
     <div class="section-head">
       <div>
-        <span class="kicker">MACOS / LINUX 0.7.3 源码</span>
+        <span class="kicker">MACOS / LINUX 0.7.4 源码</span>
         <h2>不重写界面，<br>换一个跨平台壳。</h2>
       </div>
-      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；0.7.3 补了单实例、托盘、全局热键、退出恢复工具窗口和桌面快捷方式；安装包仍由 GitHub Actions 三路构建，下面下载指向 0.7.2 已发布包。</p>
+      <p>Tauri 2 + Rust 宿主，继续用同一份 <code>app/home.html</code>。工具卡片、搜索、编辑弹层和 WebDAV 协议都不变；0.7.4 补了命令面板、阅读模式与在线工具状态点，并保留单实例、托盘、全局热键、退出恢复和桌面快捷方式；安装包仍由 GitHub Actions 三路构建，下面下载指向 0.7.2 已发布包。</p>
     </div>
     <div class="steps">
       <article class="step">
@@ -662,7 +709,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <article class="step">
         <span class="step-index"><span>2</span></span>
         <h3>一卡一窗口</h3>
-        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.3 仍不做标签栏，但工具窗口 id 会写入 <code>open-windows.json</code>，下次启动自动恢复。</p>
+        <p>在线网页走 <code>WebviewUrl::External</code>，本地页走 <code>WebviewUrl::App</code>；重复点同一张卡会聚焦原窗口。0.7.4 仍不做标签栏，但工具窗口 id 会写入 <code>open-windows.json</code>，下次启动自动恢复。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>3</span></span>
@@ -675,7 +722,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <div class="bcard-inner">
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">EARLY DESKTOP</span></div>
-            <h3>0.7.3 能力与边界</h3>
+            <h3>0.7.4 能力与边界</h3>
             <p>多窗口仍共享应用级 WebView 会话，不做 Windows 那种每工具独立 Cookie 仓；已有单实例、托盘、<code>Ctrl+Shift+Alt+T</code> 全局热键和 macOS/Linux 桌面快捷方式。Windows 便携版与 Linux AppImage 可自动替换，Windows 安装版无写权限、Linux deb 与 macOS 仍走下载页或 DMG；仍没有单页 EXE。</p>
           </div>
           <div class="mini-code"><b>Windows</b> NSIS<br><b>Linux</b> deb / AppImage<br><b>macOS</b> Intel DMG（Apple Silicon 可源码构建）<br><b>源码</b> desktop/</div>
@@ -746,13 +793,13 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <div class="manifest">
         <div class="manifest-head"><span>LATEST.JSON</span><button class="copy-btn" id="copyManifest" type="button">复制地址</button></div>
         <pre>{
-  <b>"version"</b>: "1.4.8",
-  <b>"url"</b>: "https://github.com/.../TinyShell-1.4.8.exe",
-  <b>"sha256"</b>: "cd91f4d5…43ef6fe2",
-  <b>"size"</b>: 1302016,
-  <b>"notes"</b>: "小壳工作台 1.4.8：并行检查忽略过期清单，手动更新显示下载进度"
+  <b>"version"</b>: "1.9.0",
+  <b>"url"</b>: "https://github.com/.../TinyShell-1.9.0.exe",
+  <b>"sha256"</b>: "593fef49…2145ce",
+  <b>"size"</b>: 5405696,
+  <b>"notes"</b>: "小壳工作台 1.9.0：一键建卡自动识别、权限与隐私中心、手机扫码添加"
 }</pre>
-        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json</div>
+        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json · <a href="https://github.com/wj5666619/TinyShell/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">完整更新日志</a></div>
       </div>
     </div>
   </section>
@@ -770,7 +817,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="https://github.com/wj5666619/TinyShell/blob/main/LICENSE" target="_blank" rel="noreferrer">许可</a>
     </div>
   </div>
-  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 1.23 MB · Android 9+ · APK 2.61 MB · iOS 0.8 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。</div>
+  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 5.16 MB · Android 9+ · APK 2.88 MB · iOS 0.9 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。</div>
 </footer>
 
 <script>
@@ -801,6 +848,13 @@ if(copy){
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 

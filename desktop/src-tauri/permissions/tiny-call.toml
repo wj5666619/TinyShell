@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-tiny-call"
+description = "允许工具窗口调用受限的 tiny_call 桥接命令"
+commands.allow = ["tiny_call"]

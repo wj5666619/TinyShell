@@ -4088,7 +4088,7 @@ dependencies = [
 
 [[package]]
 name = "tinyshell-desktop"
-version = "0.7.3"
+version = "0.7.4"
 dependencies = [
  "chrono",
  "keyring",

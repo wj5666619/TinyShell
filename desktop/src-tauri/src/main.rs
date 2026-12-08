@@ -4,24 +4,48 @@ use reqwest::header::{HeaderMap, HeaderValue, CONTENT_TYPE, ETAG, IF_MATCH};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
+use std::collections::HashSet;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Instant;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const SEED_TOOLS: &str = include_str!("../../../tools.json");
-const APP_VERSION: &str = "0.7.3";
+const APP_VERSION: &str = "0.7.4";
 const SCHEMA_VERSION: u32 = 2;
 const UPDATE_URL: &str = "https://wj5666619.github.io/TinyShell/latest.json";
 const KEYRING_SERVICE: &str = "tinyshell-sync";
 const KEYRING_USER: &str = "webdav";
 const SHOW_SHORTCUT: &str = "Ctrl+Shift+Alt+T";
+const READABILITY_JS: &str = include_str!("../../../app/assets/Readability.js");
+const READER_TOGGLE_JS: &str = include_str!("reader.js");
+const TOOL_KEYS_SCRIPT: &str = r#"
+(function () {
+  if (window.__tinyToolKeys) return;
+  window.__tinyToolKeys = true;
+  document.addEventListener('keydown', function (event) {
+    if (event.ctrlKey && event.altKey && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+      if (window.__TAURI__ && window.__TAURI__.core) {
+        window.__TAURI__.core.invoke('tiny_call', { method: 'toggleReader', args: [] }).catch(function () {});
+      }
+    }
+    if (event.ctrlKey && !event.altKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (window.__TAURI__ && window.__TAURI__.core) {
+        window.__TAURI__.core.invoke('tiny_call', { method: 'commandPalette', args: [] }).catch(function () {});
+      }
+    }
+  }, true);
+})();
+"#;
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -61,6 +85,7 @@ struct AppState {
     data_dir: PathBuf,
     tools: Mutex<Vec<Tool>>,
     sync: Mutex<SyncConfig>,
+    readers: Mutex<HashSet<String>>,
     next_window: AtomicU64,
 }
 
@@ -263,6 +288,7 @@ fn build_window(app: &AppHandle, label: String, url: WebviewUrl, title: String) 
         .title(title)
         .inner_size(1100.0, 760.0)
         .min_inner_size(720.0, 480.0)
+        .initialization_script(TOOL_KEYS_SCRIPT)
         .build()
         .map_err(|e| format!("打开工具窗口失败：{e}"))?;
     Ok(json!({ "existing": false }))
@@ -802,6 +828,115 @@ fn is_local_window(webview: &WebviewWindow) -> bool {
         || (cfg!(debug_assertions) && url.host_str() == Some("localhost"))
 }
 
+fn trim_error(message: &str) -> String {
+    let text = message.trim();
+    if text.chars().count() <= 120 {
+        text.to_string()
+    } else {
+        format!("{}…", text.chars().take(120).collect::<String>())
+    }
+}
+
+fn probe_tool(client: &Client, id: &str, url: &str) -> Value {
+    let started = Instant::now();
+    let mut response = client.head(url).send();
+    if let Ok(ref r) = response {
+        if matches!(
+            r.status().as_u16(),
+            403 | 405 | 501
+        ) {
+            response = client.get(url).send();
+        }
+    }
+
+    match response {
+        Ok(r) => {
+            let code = r.status().as_u16();
+            let state = if (200..400).contains(&code) {
+                "ok"
+            } else if code == 401 || code == 403 {
+                "auth"
+            } else {
+                "down"
+            };
+            json!({
+                "id": id,
+                "status": state,
+                "code": code,
+                "ms": started.elapsed().as_millis() as i64,
+                "error": if state == "down" { r.status().canonical_reason().unwrap_or("") } else { "" }
+            })
+        }
+        Err(error) => json!({
+            "id": id,
+            "status": "down",
+            "code": 0,
+            "ms": started.elapsed().as_millis() as i64,
+            "error": trim_error(&error.to_string())
+        }),
+    }
+}
+
+fn check_tool_statuses(tools: Vec<(String, String)>) -> Vec<Value> {
+    let Ok(client) = Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        .user_agent(format!("TinyShell-Desktop/{APP_VERSION}"))
+        .build()
+    else {
+        return tools
+            .into_iter()
+            .map(|(id, _)| json!({ "id": id, "status": "down", "code": 0, "ms": 0, "error": "无法创建网络客户端" }))
+            .collect();
+    };
+
+    let mut rows = Vec::new();
+    std::thread::scope(|scope| {
+        let mut handles = Vec::new();
+        for (id, url) in tools {
+            let client = client.clone();
+            handles.push(scope.spawn(move || probe_tool(&client, &id, &url)));
+        }
+        for handle in handles {
+            match handle.join() {
+                Ok(row) => rows.push(row),
+                Err(_) => rows.push(json!({ "id": "", "status": "down", "code": 0, "ms": 0, "error": "状态检查线程失败" })),
+            }
+        }
+    });
+    rows
+}
+
+fn toggle_reader(webview: &WebviewWindow, state: &AppState) -> Result<Value, String> {
+    let label = webview.label().to_string();
+    if !label.starts_with("tool-") {
+        return Err("阅读模式只适用于在线工具窗口".to_string());
+    }
+    let Ok(url) = webview.url() else {
+        return Err("当前工具窗口还没有准备好".to_string());
+    };
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err("阅读模式只适用于在线工具".to_string());
+    }
+
+    let mut readers = state.readers.lock().map_err(|_| "阅读模式状态被占用".to_string())?;
+    if readers.remove(&label) {
+        webview.reload().map_err(|e| format!("退出阅读模式失败：{e}"))?;
+        return Ok(json!({ "on": false }));
+    }
+    let script = format!("{READABILITY_JS}\n{READER_TOGGLE_JS}");
+    webview.eval(script).map_err(|e| format!("进入阅读模式失败：{e}"))?;
+    readers.insert(label);
+    Ok(json!({ "on": true }))
+}
+
+fn command_palette(app: &AppHandle) -> Result<Value, String> {
+    show_main(app);
+    let main = app.get_webview_window("main").ok_or_else(|| "工作台窗口还没有准备好".to_string())?;
+    main.eval("if (window.tinyPalette) window.tinyPalette.open();")
+        .map_err(|e| format!("打开命令面板失败：{e}"))?;
+    Ok(json!(true))
+}
+
 fn create_shortcut(state: &AppState, id: &str) -> Result<Value, String> {
     let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
     let tool = get_tool(&tools, id).ok_or_else(|| "找不到这张工具卡片".to_string())?;
@@ -859,11 +994,32 @@ async fn tiny_call(
     method: String,
     args: Vec<Value>,
 ) -> Result<Value, String> {
-    if !is_local_window(&webview) {
+    let label = webview.label().to_string();
+    let tool_reader_call = label.starts_with("tool-")
+        && matches!(method.as_str(), "toggleReader" | "commandPalette");
+    if !is_local_window(&webview) && !tool_reader_call {
         return Err("外部网页不能调用小壳桌面接口".to_string());
     }
     let state_arc = Arc::clone(&state);
     match method.as_str() {
+        "checkTools" => {
+            let requested: HashSet<String> = args
+                .first()
+                .and_then(Value::as_array)
+                .map(|items| items.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default();
+            let tools = state.tools.lock().map_err(|_| "工具库被占用".to_string())?;
+            let targets: Vec<(String, String)> = tools
+                .iter()
+                .filter(|tool| !tool.deleted && !tool.url.trim().is_empty())
+                .filter(|tool| requested.is_empty() || requested.contains(&tool.id))
+                .map(|tool| (tool.id.clone(), tool.url.clone()))
+                .collect();
+            drop(tools);
+            Ok(Value::Array(check_tool_statuses(targets)))
+        }
+        "toggleReader" => toggle_reader(&webview, &state),
+        "commandPalette" => command_palette(&app),
         "getVersion" => Ok(json!(APP_VERSION)),
         "getConfig" => Ok(json!({
             "version": APP_VERSION,
@@ -1161,6 +1317,7 @@ fn main() {
                 data_dir,
                 tools: Mutex::new(tools),
                 sync: Mutex::new(sync),
+                readers: Mutex::new(HashSet::new()),
                 next_window: AtomicU64::new(1),
             }));
 
@@ -1187,6 +1344,11 @@ fn main() {
             }
             if let Some(id) = label.strip_prefix("tool-") {
                 if matches!(event, tauri::WindowEvent::Destroyed) {
+                    if let Some(state) = window.app_handle().try_state::<Arc<AppState>>() {
+                        if let Ok(mut readers) = state.readers.lock() {
+                            readers.remove(&label);
+                        }
+                    }
                     forget_open_window(window.app_handle(), id);
                 }
             }

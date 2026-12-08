@@ -40,9 +40,10 @@ pwsh -File .\build.ps1
 
 确认：
 
-- 构建无报错，`dist` 里只有 `TinyShell.exe`
+- 构建无报错，`dist` 里是 `TinyShell.exe`、`tools.json`、`app.json` 三个文件
 - 示例页正常加载，右上角显示“外壳已连接”
 - 新增的桌面能力已经手动验证过失败路径（比如热键被占用）
+- 新增实验室能力必须在 PR 里写清外部依赖、安装路径和许可证；不能把 GPL / AGPL 代码或二进制并入 MIT 主程序
 
 ## 提交信息
 

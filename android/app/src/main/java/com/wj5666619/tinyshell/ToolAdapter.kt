@@ -15,10 +15,13 @@ class ToolAdapter(
 ) : RecyclerView.Adapter<ToolAdapter.Holder>() {
 
     private val items = mutableListOf<Tool>()
+    private val statuses = mutableMapOf<String, ToolStatus>()
 
-    fun submit(list: List<Tool>) {
+    fun submit(list: List<Tool>, nextStatuses: Map<String, ToolStatus> = emptyMap()) {
         items.clear()
         items.addAll(list)
+        statuses.clear()
+        statuses.putAll(nextStatuses)
         notifyDataSetChanged()
     }
 
@@ -38,6 +41,7 @@ class ToolAdapter(
         private val name: TextView = itemView.findViewById(R.id.name)
         private val description: TextView = itemView.findViewById(R.id.description)
         private val subtitle: TextView = itemView.findViewById(R.id.subtitle)
+        private val statusDot: View = itemView.findViewById(R.id.statusDot)
 
         fun bind(tool: Tool) {
             name.text = tool.name
@@ -66,10 +70,37 @@ class ToolAdapter(
                 }
             }
 
+            bindStatus(tool)
+
             itemView.setOnClickListener { onClick(tool) }
             itemView.setOnLongClickListener {
                 onLongClick(tool)
                 true
+            }
+        }
+
+        private fun bindStatus(tool: Tool) {
+            if (!tool.isOnline) {
+                statusDot.visibility = View.GONE
+                return
+            }
+            statusDot.visibility = View.VISIBLE
+            val status = statuses[tool.id]
+            val color = when (status?.state) {
+                "ok" -> Color.parseColor("#34D399")
+                "auth" -> Color.parseColor("#F5B942")
+                "down" -> Color.parseColor("#EF6464")
+                else -> Color.parseColor("#5B6775")
+            }
+            statusDot.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+            statusDot.tooltipText = when {
+                status == null -> "正在检查连接"
+                status.state == "ok" -> "可访问 · HTTP ${status.code} · ${status.ms} ms"
+                status.state == "auth" -> "需要登录或拒绝访问 · HTTP ${status.code}"
+                else -> "无法连接${if (status.error.isBlank()) "" else " · ${status.error}"}"
             }
         }
 

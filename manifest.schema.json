@@ -60,7 +60,16 @@
           "type": "integer",
           "minimum": 1
         },
-        "notes": {"type": "string"}
+        "notes": {"type": "string"},
+        "downloadUrls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          }
+        }
       },
       "additionalProperties": false
     }

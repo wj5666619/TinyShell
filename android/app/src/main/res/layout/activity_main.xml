@@ -41,6 +41,28 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/btnScan"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="扫描电脑上的工具二维码"
+            android:gravity="center"
+            android:text="扫"
+            android:textColor="@color/ts_accent"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/btnSearch"
+            android:layout_width="40dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="搜索或执行命令"
+            android:gravity="center"
+            android:text="⌕"
+            android:textColor="@color/ts_accent"
+            android:textSize="24sp" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSync"
             style="@style/Widget.Material3.Button.TextButton"
@@ -127,6 +149,21 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/local_library"
+            android:textColor="@color/ts_muted"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="8dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="6dp"
+            android:text="刷新状态"
             android:textColor="@color/ts_muted"
             android:textSize="11sp" />
 

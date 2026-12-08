@@ -30,6 +30,18 @@ public sealed class SinglePagePayload
     /// <summary>离线包内容的短哈希，用于隔离每个单页 exe 的缓存目录。</summary>
     public string BundleId { get; set; } = "";
 
+    /// <summary>PNG 图标的 Base64，可选。为空时沿用宿主 exe 的图标。</summary>
+    public string Icon { get; set; } = "";
+
+    /// <summary>启动图的 Base64，可选。显示约 1.2 秒后进入网页。</summary>
+    public string Splash { get; set; } = "";
+
+    public bool TopMost { get; set; }
+    public bool AutoStart { get; set; }
+
+    /// <summary>下载目录；为空时使用 WebView2 默认下载目录。</summary>
+    public string DownloadDir { get; set; } = "";
+
     [JsonIgnore]
     public bool IsOffline => !string.IsNullOrWhiteSpace(Bundle);
 
@@ -72,6 +84,12 @@ public sealed class SinglePagePayload
 
         Width = Math.Max(480, Math.Min(Width, 8000));
         Height = Math.Max(320, Math.Min(Height, 6000));
+
+        if (Icon.Length > 2 * 1024 * 1024) throw new InvalidOperationException("图标不能超过 2 MB");
+        if (Splash.Length > 4 * 1024 * 1024) throw new InvalidOperationException("启动图不能超过 4 MB");
+        DownloadDir = (DownloadDir ?? "").Trim();
+        if (DownloadDir.Length > 0 && !Path.IsPathRooted(DownloadDir))
+            DownloadDir = Path.GetFullPath(DownloadDir);
     }
 
     public static string Hash(byte[] bytes) =>
@@ -269,6 +287,7 @@ public sealed class SinglePageWindow : Form
 {
     private readonly SinglePagePayload _payload;
     private readonly WebView2 _view = new();
+    private Form? _splash;
 
     public SinglePageWindow(SinglePagePayload payload)
     {
@@ -279,18 +298,51 @@ public sealed class SinglePageWindow : Form
         MinimumSize = new Size(480, 320);
         BackColor = Color.FromArgb(10, 12, 15);
         DoubleBuffered = true;
-        try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+        TopMost = payload.TopMost;
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(payload.Icon))
+                Icon = DecodeIcon(payload.Icon) ?? System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            else
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        }
+        catch { }
 
         _view.Dock = DockStyle.Fill;
         _view.DefaultBackgroundColor = Color.FromArgb(10, 12, 15);
         Controls.Add(_view);
         Shown += async (_, _) => await StartAsync();
+        FormClosed += (_, _) =>
+        {
+            try { _splash?.Close(); } catch { }
+        };
+
+        if (payload.AutoStart)
+        {
+            try
+            {
+                Startup.Enable("single-" + payload.Key,
+                    "\"" + Application.ExecutablePath + "\"");
+            }
+            catch (Exception ex)
+            {
+                Log.Write("single autostart failed: " + ex.Message);
+            }
+        }
     }
 
     private async System.Threading.Tasks.Task StartAsync()
     {
         try
         {
+            if (!string.IsNullOrWhiteSpace(_payload.Splash))
+            {
+                ShowSplash();
+                await System.Threading.Tasks.Task.Delay(1200);
+                _splash?.Close();
+                _splash = null;
+            }
+
             var userData = Path.Combine(ShellPaths.DataRoot, "single", _payload.Key, "webview");
             Directory.CreateDirectory(userData);
             var environment = await CoreWebView2Environment.CreateAsync(null, userData);
@@ -301,6 +353,25 @@ public sealed class SinglePageWindow : Form
             core.Settings.AreDevToolsEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = true;
+
+            if (!string.IsNullOrWhiteSpace(_payload.DownloadDir))
+            {
+                try { Directory.CreateDirectory(_payload.DownloadDir); } catch { }
+                core.DownloadStarting += (_, e) =>
+                {
+                    try
+                    {
+                        if (!Directory.Exists(_payload.DownloadDir)) return;
+                        var name = Path.GetFileName(e.ResultFilePath);
+                        if (string.IsNullOrWhiteSpace(name)) name = "download";
+                        e.ResultFilePath = Path.Combine(_payload.DownloadDir, name);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Write("download path failed: " + ex.Message);
+                    }
+                };
+            }
 
             if (_payload.IsOffline)
             {
@@ -343,6 +414,55 @@ public sealed class SinglePageWindow : Form
             Log.Write("single page webview failed: " + ex);
             MessageBox.Show(this, "网页内核启动失败：\n" + ex.Message + "\n\n日志：" + Log.FilePath,
                 Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void ShowSplash()
+    {
+        try
+        {
+            var bytes = Convert.FromBase64String(_payload.Splash);
+            using var ms = new MemoryStream(bytes);
+            using var source = Image.FromStream(ms);
+            var form = new Form
+            {
+                FormBorderStyle = FormBorderStyle.None,
+                StartPosition = FormStartPosition.CenterScreen,
+                ShowInTaskbar = false,
+                TopMost = true,
+                BackColor = Color.FromArgb(10, 12, 15),
+                ClientSize = new Size(_payload.Width, _payload.Height)
+            };
+            var picture = new PictureBox
+            {
+                Dock = DockStyle.Fill,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Image = new Bitmap(source)
+            };
+            form.Controls.Add(picture);
+            form.Show();
+            _splash = form;
+        }
+        catch (Exception ex)
+        {
+            Log.Write("splash failed: " + ex.Message);
+        }
+    }
+
+    private static Icon? DecodeIcon(string base64)
+    {
+        try
+        {
+            var bytes = Convert.FromBase64String(base64);
+            using var ms = new MemoryStream(bytes);
+            using var bitmap = new Bitmap(ms);
+            var handle = bitmap.GetHicon();
+            using var temp = Icon.FromHandle(handle);
+            return new Icon(temp, 32, 32);
+        }
+        catch
+        {
+            return null;
         }
     }
 }

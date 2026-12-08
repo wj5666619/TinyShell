@@ -43,8 +43,14 @@
     listTools: function () { return call('listTools'); },
     /** 新增或更新一张卡片，返回 { id, created, tools } */
     saveTool: function (tool) { return call('saveTool', [tool]); },
+    /** 读取网页标题、说明、图标和主题色；返回 { ok, name, description, icon, color, error } */
+    probeUrl: function (url) { return call('probeUrl', [url]); },
+    /** 生成手机扫码用的工具二维码，返回 { name, payload, dataUri } */
+    toolQr: function (id) { return call('toolQr', [id]); },
     /** 置顶或取消置顶一张卡片，返回 { tools } */
     setPinned: function (id, pinned) { return call('setPinned', [id, !!pinned]); },
+    /** 设置卡片分组，group 为空表示取消分组，返回 { tools } */
+    setToolGroup: function (id, group) { return call('setToolGroup', [id, group || '']); },
     /** 按给定 id 顺序重排卡片，返回 { tools } */
     reorderTools: function (ids) { return call('reorderTools', [ids || []]); },
     /** 删除一张卡片，返回 { tools } */
@@ -53,12 +59,49 @@
     resetTools: function () { return call('resetTools'); },
     /** 检查更新；宿主会用原生提示展示结果 */
     checkUpdate: function () { return call('checkUpdate'); },
-    /** 打开某个工具（已经打开就直接切过去） */
-    openTool: function (id) { return call('openTool', [id]); },
+    /** 打开某个工具（已经打开就直接切过去），可选会话 profile；split=true 时并排到右侧 */
+    openTool: function (id, profile, split) { return call('openTool', [id, profile || null, !!split]); },
+    /** 把工具放进独立窗口 */
+    openDetached: function (id) { return call('openDetached', [id]); },
+    /** 打开统一下载中心 */
+    openDownloadCenter: function () { return call('openDownloadCenter'); },
+    /** 给同一张卡片开一个独立登录态会话，返回 { profile, tool } */
+    newToolSession: function (id) { return call('newToolSession', [id]); },
+    /** 功能状态：{ clipboardCapture, portable, dataDir, workspaces, packageSources } */
+    getFeatureState: function () { return call('getFeatureState'); },
+    /** 网页权限策略：{ camera, microphone, clipboard, notifications, geolocation, sensors, other } */
+    getPermissions: function () { return call('getPermissions'); },
+    setPermissions: function (policy) { return call('setPermissions', [policy || {}]); },
+    setClipboardCapture: function (enabled) { return call('setClipboardCapture', [!!enabled]); },
+    listWorkspaces: function () { return call('listWorkspaces'); },
+    saveWorkspace: function (name) { return call('saveWorkspace', [name]); },
+    openWorkspace: function (id) { return call('openWorkspace', [id]); },
+    deleteWorkspace: function (id) { return call('deleteWorkspace', [id]); },
+    importToolPackage: function () { return call('importToolPackage'); },
+    importToolPackageUrl: function (url) { return call('importToolPackageUrl', [url]); },
+    exportToolPackage: function (id) { return call('exportToolPackage', [id || null]); },
+    listToolPackageSources: function () { return call('listToolPackageSources'); },
+    syncToolPackages: function () { return call('syncToolPackages'); },
+    saveOffline: function () { return call('saveOffline'); },
+    backupData: function () { return call('backupData'); },
+    restoreBackup: function () { return call('restoreBackup'); },
+    enablePortable: function () { return call('enablePortable'); },
+    registerOpenWith: function (id, extensions) { return call('registerOpenWith', [id, extensions]); },
+    /** 原生输入框；取消返回 null */
+    prompt: function (title, initial, note) { return call('prompt', [title || '', initial || '', note || '']); },
+    pickFileForTool: function (id) { return call('pickFileForTool', [id]); },
     /** 给某个工具创建桌面快捷方式，返回 { path } */
     createShortcut: function (id) { return call('createShortcut', [id]); },
     /** 读取配置同步设置：{ url, userName, hasPassword, lastSyncAt } */
     getSyncConfig: function () { return call('getSyncConfig'); },
+    /** 开启动画设置：{ mode, muted, lastShownDate, shownOnce, quality } */
+    getIntroSettings: function () { return call('getIntroSettings'); },
+    /** 保存开启动画设置，mode: always | daily | once | off */
+    saveIntroSettings: function (mode, muted) {
+      return call('saveIntroSettings', [mode, !!muted]);
+    },
+    /** 立即预览一次开启动画，不消耗“每天一次 / 仅首次”的播放次数 */
+    previewIntro: function () { return call('previewIntro'); },
     /** 保存同步设置；密码留空表示保留本机已加密的旧密码 */
     saveSyncConfig: function (url, userName, password) {
       return call('saveSyncConfig', [url, userName, password]);
@@ -81,15 +124,67 @@
     toggleMaximize: function () { return call('toggleMaximize'); },
     /** 置顶开关 */
     setAlwaysOnTop: function (value) { return call('setAlwaysOnTop', [value]); },
+    /** 检查在线工具连通性，返回 [{ id, status, code, ms, error }] */
+    checkTools: function (ids) { return call('checkTools', [ids || []]); },
+    /** 切换当前在线工具的阅读模式；再次调用恢复原页面 */
+    toggleReader: function () { return call('toggleReader'); },
+    /** 回到首页并打开命令面板 */
+    commandPalette: function () { return call('commandPalette'); },
+    /** 1.6 实验室：状态、局域网、转写、硬件、HTTP、Syncthing、TTS、Ollama */
+    labInfo: function () { return call('labInfo'); },
+    labPickFolder: function (initial) { return call('labPickFolder', [initial || '']); },
+    labPickFile: function (filter) { return call('labPickFile', [filter || '']); },
+    labLanStart: function (folder, port) { return call('labLanStart', [folder, port || 0]); },
+    labLanStop: function () { return call('labLanStop'); },
+    labWhisper: function (path) { return call('labWhisper', [path]); },
+    labHardware: function () { return call('labHardware'); },
+    labScan: function (path) { return call('labScan', [path]); },
+    labHttp: function (method, url, headers, body) { return call('labHttp', [method, url, headers || {}, body || '']); },
+    labSyncthingStatus: function () { return call('labSyncthingStatus'); },
+    labSyncthingStart: function () { return call('labSyncthingStart'); },
+    labSyncthingStop: function () { return call('labSyncthingStop'); },
+    labVoices: function () { return call('labVoices'); },
+    labSpeak: function (text, voice, rate, volume) { return call('labSpeak', [text, voice || '', rate || 0, volume || 80]); },
+    labStopSpeak: function () { return call('labStopSpeak'); },
+    labOllamaModels: function (baseUrl) { return call('labOllamaModels', [baseUrl || '']); },
+    labOllamaChat: function (baseUrl, model, prompt, system) { return call('labOllamaChat', [baseUrl || '', model || '', prompt, system || '']); },
     /** 重新加载当前标签 */
     reload: function () { return call('reload'); },
     /** 退出整个应用（托盘里也会消失） */
     quit: function () { return call('quit'); }
   };
 
-  // Ctrl+1…9 直达卡片；Ctrl+0 回首页。捕获阶段先于网页自身快捷键处理。
+  // Ctrl+K 命令面板；Ctrl+Alt+R 阅读模式；Ctrl+1…9 直达卡片；Ctrl+0 回首页。
+  // 捕获阶段先于网页自身快捷键处理。
   window.addEventListener('keydown', function (event) {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+    if (event.metaKey) return;
+
+    if (event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('commandPalette');
+      return;
+    }
+
+    if (event.ctrlKey && event.altKey && !event.shiftKey && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('toggleReader').catch(function (err) {
+        try { alert('阅读模式：' + err.message); } catch (e) { /* 忽略弹窗失败 */ }
+      });
+      return;
+    }
+
+    if (event.ctrlKey && event.shiftKey && !event.altKey && event.key.toLowerCase() === 's') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('saveOffline').catch(function (err) {
+        try { alert('离线收藏：' + err.message); } catch (e) { /* 忽略弹窗失败 */ }
+      });
+      return;
+    }
+
+    if (!event.ctrlKey || event.shiftKey || event.altKey) return;
     if (event.key === '0') {
       event.preventDefault();
       event.stopPropagation();

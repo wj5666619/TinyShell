@@ -158,6 +158,8 @@ $sha = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 - [ ] 关窗、托盘、热键、窗口记忆逐项过一遍
 - [ ] `--dev` 下改页面能热重载，开发者工具能打开
 - [ ] `README.md` 的体积、截图与版本号同步更新
+- [ ] Windows：全新安装首页 14 张卡（4 在线 / 10 本地），旧 6 卡工具库升级后自动补齐并写 `lab-tools-1.6` 标记
+- [ ] Windows：8 个实验室入口逐项点开；未安装 Whisper / Syncthing / Ollama 时只显示安装提示，不崩溃
 - [ ] Android：`.\gradlew.bat assembleRelease` 无报错，`apksigner verify` 通过，APK 体积与预期一致
 - [ ] Android：全新安装后首页 6 张卡，点开草料二维码能加载；长按编辑、添加、删除后重启仍保留
 - [ ] Android：打开 A 卡后返回，再开 B 卡；确认 `:tool` 进程重建，B 卡登录态不继承 A 卡

@@ -1,24 +1,24 @@
 {
   "schema": 3,
-  "version": "1.4.8",
-  "updatedAt": "2026-12-07T11:05:00Z",
-  "notes": "Windows 1.4.8：并行更新检查会忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
-  "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
-  "size": 1302016,
+  "version": "1.9.0",
+  "updatedAt": "2026-12-08T13:19:02Z",
+  "notes": "Windows 1.9.0：一键建卡自动识别标题/图标/说明/主题色、权限与隐私中心、手机扫码添加；Android 0.9.0 支持扫码导入与更新卡片。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.9.0.exe",
+  "sha256": "593fef494646991bdd25ddf059cf5ed9486b387d9cf95351b3c79518082145ce",
+  "size": 5405696,
   "platforms": {
     "android-arm64": {
-      "version": "0.7.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.7.0.apk",
+      "version": "0.9.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.9.0.apk",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.7.0.apk",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.7.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-android/TinyShell-0.7.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v0.7.0-android/TinyShell-0.7.0.apk"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-0.9.0.apk",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-0.9.0.apk",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v0.9.0-android/TinyShell-0.9.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v0.9.0-android/TinyShell-0.9.0.apk"
       ],
-      "sha256": "11db4b48012169321cae017a7803682dd928d12a069433ced504fbaa7daae1f5",
-      "size": 2739292,
-      "notes": "Android 0.7.0：首页与工具页都支持多标签，最多同时开 3 个工具，每个工具独立进程与 WebView 数据目录；第 4 个按最久未用替换并提示；重启恢复标签，返回首页不丢会话。"
+      "sha256": "b61f5cdb4b411376c64c48505a4803b72e89ce4c846ee286c1916bb951429f3e",
+      "size": 3015528,
+      "notes": "Android 0.9.0：新增扫码添加，扫描电脑生成的工具二维码即可导入或更新卡片；顶部“扫”入口与命令面板均可调用，保留三工具标签、独立进程与状态点。"
     },
     "macos-x64": {
       "version": "0.7.2",
@@ -42,16 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "1.4.8",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
+      "version": "1.9.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.9.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.4.8.exe",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.4.8.bin",
-        "https://github.com/wj5666619/TinyShell/releases/download/v1.4.8/TinyShell-1.4.8.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.9.0.exe",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.9.0.bin",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v1.9.0/TinyShell-1.9.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v1.9.0/TinyShell-1.9.0.exe"
       ],
-      "sha256": "cd91f4d588713e429d7219e351fe14d7871eea2e277612927b12b69843ef6fe2",
-      "size": 1302016,
-      "notes": "Windows 1.4.8：并行清单检查会忽略低于当前版本的过期清单；下载仍逐源回退，手动更新显示进度与来源。"
+      "sha256": "593fef494646991bdd25ddf059cf5ed9486b387d9cf95351b3c79518082145ce",
+      "size": 5405696,
+      "notes": "Windows 1.9.0：一键建卡自动识别标题/图标/说明/主题色、权限与隐私中心、手机扫码添加；Android 0.9.0 支持扫码导入与更新卡片。"
     }
   }
 }

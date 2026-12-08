@@ -46,9 +46,11 @@ open class ToolActivity : AppCompatActivity() {
     private lateinit var errorMessage: TextView
     private lateinit var toolTitle: TextView
     private lateinit var tabStrip: LinearLayout
+    private lateinit var btnReader: TextView
     private lateinit var target: String
     private lateinit var toolName: String
     private var toolId: String = ""
+    private var readerOn = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -91,10 +93,13 @@ open class ToolActivity : AppCompatActivity() {
         errorMessage = findViewById(R.id.errorMessage)
         toolTitle = findViewById(R.id.toolTitle)
         tabStrip = findViewById(R.id.toolTabs)
+        btnReader = findViewById(R.id.btnReader)
         toolTitle.text = toolName
+        updateReaderButton()
 
         findViewById<View>(R.id.btnBack).setOnClickListener { goHome() }
         findViewById<View>(R.id.btnReload).setOnClickListener { load() }
+        btnReader.setOnClickListener { toggleReader() }
         findViewById<View>(R.id.btnExternal).setOnClickListener { openExternal(webView.url ?: target) }
         findViewById<View>(R.id.btnRetry).setOnClickListener {
             errorPanel.visibility = View.GONE
@@ -126,6 +131,8 @@ open class ToolActivity : AppCompatActivity() {
         target = nextTarget
         toolName = intent.getStringExtra("tool_name").orEmpty().ifBlank { toolName }
         toolTitle.text = toolName
+        readerOn = false
+        updateReaderButton()
         rememberThisTab()
         renderTabs()
         load()
@@ -243,7 +250,7 @@ open class ToolActivity : AppCompatActivity() {
         settings.javaScriptCanOpenWindowsAutomatically = false
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
-        settings.userAgentString = settings.userAgentString + " TinyShellAndroid/0.7"
+        settings.userAgentString = settings.userAgentString + " TinyShellAndroid/0.9.0"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -267,6 +274,8 @@ open class ToolActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 progress.visibility = View.GONE
+                readerOn = false
+                updateReaderButton()
             }
 
             override fun onReceivedError(
@@ -296,6 +305,40 @@ open class ToolActivity : AppCompatActivity() {
                 Toast.makeText(this, "这个下载链接不能直接打开", Toast.LENGTH_SHORT).show()
             }
         })
+    }
+
+    private fun updateReaderButton() {
+        if (!this::btnReader.isInitialized) return
+        val online = target.startsWith("http://") || target.startsWith("https://")
+        btnReader.visibility = if (online) View.VISIBLE else View.GONE
+        btnReader.setTextColor(getColor(if (readerOn) R.color.ts_accent else R.color.ts_muted))
+        btnReader.contentDescription = if (readerOn) "退出阅读模式" else "阅读模式"
+    }
+
+    private fun toggleReader() {
+        if (!target.startsWith("http://") && !target.startsWith("https://")) {
+            Toast.makeText(this, "本地页面不支持阅读模式", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (readerOn) {
+            readerOn = false
+            updateReaderButton()
+            webView.reload()
+            return
+        }
+        try {
+            val readability = assets.open("readability.js").bufferedReader().use { it.readText() }
+            val reader = assets.open("reader.js").bufferedReader().use { it.readText() }
+            webView.evaluateJavascript(readability + "\n;\n" + reader) {
+                webView.evaluateJavascript("window.__tinyReaderOn === true") { value ->
+                    readerOn = value == "true"
+                    updateReaderButton()
+                    if (!readerOn) Toast.makeText(this, "这个页面没有找到可读正文", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "阅读模式没有加载起来", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun load() {

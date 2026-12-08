@@ -33,6 +33,9 @@ internal sealed class SingleInstance : IDisposable
     /// <summary>第二个实例带了 --open：请首个实例把对应工具打开。</summary>
     public event Action<string>? OpenRequested;
 
+    /// <summary>第二个实例带了 --open-file：工具 id（可为空）和文件路径。</summary>
+    public event Action<string, string>? OpenFileRequested;
+
     [DllImport("user32.dll")]
     private static extern bool AllowSetForegroundWindow(int processId);
 
@@ -53,7 +56,7 @@ internal sealed class SingleInstance : IDisposable
     }
 
     /// <summary>第二个实例调用：请求首个实例把窗口拿出来，然后自己退出。</summary>
-    public void NotifyRunning(string? openToolId = null)
+    public void NotifyRunning(string? openToolId = null, string? openFile = null)
     {
         // 刚被用户启动的进程持有前台权限，把它让给已经在运行的那个实例，
         // 否则 SetForegroundWindow 会被系统拦下，窗口只会闪一下任务栏。
@@ -65,9 +68,14 @@ internal sealed class SingleInstance : IDisposable
             using var client = new NamedPipeClientStream(".", _pipeName, PipeDirection.Out);
             client.Connect(1500);
             using var writer = new StreamWriter(client);
-            writer.WriteLine(string.IsNullOrWhiteSpace(openToolId) ? "show" : "open " + openToolId!.Trim());
+            var message = "show";
+            if (!string.IsNullOrWhiteSpace(openFile))
+                message = "openfile " + (openToolId ?? "") + "\t" + openFile;
+            else if (!string.IsNullOrWhiteSpace(openToolId))
+                message = "open " + openToolId!.Trim();
+            writer.WriteLine(message);
             writer.Flush();
-            Log.Write("notified running instance: " + (openToolId ?? "show"));
+            Log.Write("notified running instance: " + message);
         }
         catch (Exception ex)
         {
@@ -99,6 +107,15 @@ internal sealed class SingleInstance : IDisposable
                 else if (message.StartsWith("open ", StringComparison.Ordinal) && message.Length > 5)
                 {
                     OpenRequested?.Invoke(message.Substring(5).Trim());
+                }
+                else if (message.StartsWith("openfile ", StringComparison.Ordinal)
+                         && message.Length > 9)
+                {
+                    var payload = message.Substring(9);
+                    var split = payload.IndexOf('\t');
+                    var toolId = split >= 0 ? payload.Substring(0, split) : payload;
+                    var file = split >= 0 ? payload.Substring(split + 1) : "";
+                    if (file.Length > 0) OpenFileRequested?.Invoke(toolId, file);
                 }
             }
             catch (Exception ex)

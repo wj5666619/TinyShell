@@ -4,16 +4,26 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -29,14 +39,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var openTabs: LinearLayout
     private lateinit var btnAdd: View
     private lateinit var btnSync: View
+    private lateinit var btnScan: View
     private lateinit var btnUpdate: TextView
     private lateinit var adapter: ToolAdapter
     private val executor = Executors.newSingleThreadExecutor()
     private val tools = mutableListOf<Tool>()
     private var syncRunning = false
     private var updateBusy = false
+    private var statusBusy = false
+    private var lastStatusAt = 0L
+    private val statuses = mutableMapOf<String, ToolStatus>()
+    private val statusHandler = Handler(Looper.getMainLooper())
     private val updateManager by lazy { UpdateManager(this) }
     private val updatePrefs by lazy { getSharedPreferences("update", MODE_PRIVATE) }
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val contents = result.contents
+        if (!contents.isNullOrBlank()) importToolFromQr(contents)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,30 +70,40 @@ class MainActivity : AppCompatActivity() {
         openTabs = findViewById(R.id.openTabs)
         btnAdd = findViewById(R.id.btnAdd)
         btnSync = findViewById(R.id.btnSync)
+        btnScan = findViewById(R.id.btnScan)
         btnUpdate = findViewById(R.id.btnUpdate)
         adapter = ToolAdapter(::openTool, ::showToolActions)
         toolList.layoutManager = LinearLayoutManager(this)
         toolList.adapter = adapter
 
         btnAdd.setOnClickListener { showEditor(null) }
+        btnScan.setOnClickListener { startScanner() }
         btnSync.setOnClickListener {
             SyncDialog(this, syncManager) { startSync ->
                 if (startSync) startSync() else render()
             }.show()
         }
         btnUpdate.setOnClickListener { checkForUpdates(manual = true) }
+        findViewById<View>(R.id.btnSearch).setOnClickListener { showCommandPalette() }
+        findViewById<View>(R.id.btnStatus).setOnClickListener { refreshStatuses(force = true) }
         reload()
+        refreshStatuses()
+        statusHandler.postDelayed(statusTicker, 5 * 60 * 1000L)
         if (savedInstanceState == null) checkForUpdates(manual = false)
     }
 
     override fun onResume() {
         super.onResume()
         if (::repo.isInitialized) {
-            if (!syncRunning) reload() else renderOpenTabs()
+            if (!syncRunning) {
+                reload()
+                refreshStatuses()
+            } else renderOpenTabs()
         }
     }
 
     override fun onDestroy() {
+        statusHandler.removeCallbacksAndMessages(null)
         super.onDestroy()
         if (isFinishing) {
             executor.shutdownNow()
@@ -90,10 +119,38 @@ class MainActivity : AppCompatActivity() {
 
     private fun render() {
         val active = repo.active(tools)
-        adapter.submit(active)
+        adapter.submit(active, statuses)
         emptyView.visibility = if (active.isEmpty()) View.VISIBLE else View.GONE
         syncStatus.text = statusText()
         renderOpenTabs()
+    }
+
+    private val statusTicker = object : Runnable {
+        override fun run() {
+            refreshStatuses(force = true)
+            statusHandler.postDelayed(this, 5 * 60 * 1000L)
+        }
+    }
+
+    private fun refreshStatuses(force: Boolean = false) {
+        if (statusBusy) return
+        if (!force && lastStatusAt > 0 && System.currentTimeMillis() - lastStatusAt < 5 * 60 * 1000L) return
+        val online = repo.active(tools).filter { it.isOnline }
+        if (online.isEmpty()) return
+        statusBusy = true
+        var remaining = online.size
+        for (tool in online) statuses.remove(tool.id)
+        render()
+        ToolStatusChecker.check(online) { id, status ->
+            if (isFinishing) return@check
+            statuses[id] = status
+            remaining -= 1
+            if (remaining <= 0) {
+                statusBusy = false
+                lastStatusAt = System.currentTimeMillis()
+            }
+            render()
+        }
     }
 
     private fun renderOpenTabs() {
@@ -165,6 +222,74 @@ class MainActivity : AppCompatActivity() {
         return "已配置 WebDAV · 上次 ${formatTime(config.lastSyncAt)}"
     }
 
+    private fun startScanner() {
+        val options = ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt("对准电脑上的工具二维码")
+            setBeepEnabled(false)
+            setOrientationLocked(false)
+        }
+        scanLauncher.launch(options)
+    }
+
+    private fun importToolFromQr(raw: String) {
+        val json = runCatching { JSONObject(raw) }.getOrNull()
+        if (json == null || json.optString("type") != "tinyshell.tool") {
+            Toast.makeText(this, "这不是小壳的工具二维码", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val url = json.optString("url").trim()
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            Toast.makeText(this, "二维码里没有可用的网页地址", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val host = runCatching { java.net.URI(url).host }.getOrNull().orEmpty()
+        val name = json.optString("name").trim().ifBlank { host.ifBlank { "扫码工具" } }
+        val description = json.optString("description").trim()
+        val icon = json.optString("icon").trim()
+        val color = Tool.normalizeColor(json.optString("color").trim())
+
+        val existing = tools.firstOrNull { it.url.equals(url, ignoreCase = true) && !it.deleted }
+        if (existing != null) {
+            AlertDialog.Builder(this)
+                .setTitle("更新已有卡片")
+                .setMessage("$name\n$url\n\n手机里已经有这个地址，用二维码里的信息更新它？")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("更新") { _, _ ->
+                    repo.update(tools, existing.copy(
+                        name = name,
+                        description = description,
+                        icon = icon,
+                        color = color
+                    ))
+                    render()
+                    Toast.makeText(this, "已更新「$name」", Toast.LENGTH_SHORT).show()
+                }
+                .show()
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("添加到手机")
+            .setMessage("$name\n$url")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("添加") { _, _ ->
+                val tool = Tool(
+                    id = "",
+                    name = name,
+                    description = description,
+                    icon = icon,
+                    url = url,
+                    color = color
+                )
+                repo.add(tools, tool)
+                render()
+                toolList.scrollToPosition(0)
+                Toast.makeText(this, "已添加「$name」", Toast.LENGTH_SHORT).show()
+            }
+            .show()
+    }
+
     private fun showEditor(tool: Tool?) {
         ToolEditorDialog(this, tool) { updated ->
             if (tool == null) repo.add(tools, updated) else repo.update(tools, updated)
@@ -195,6 +320,141 @@ class MainActivity : AppCompatActivity() {
                 render()
             }
             .show()
+    }
+
+    private data class PaletteRow(
+        val title: String,
+        val subtitle: String,
+        val action: () -> Unit
+    )
+
+    private fun showCommandPalette() {
+        val active = repo.active(tools)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+        }
+        val input = EditText(this).apply {
+            hint = "搜索工具或执行命令"
+            setSingleLine(true)
+            textSize = 15f
+            setTextColor(getColor(R.color.ts_text))
+            setHintTextColor(getColor(R.color.ts_muted))
+        }
+        root.addView(input, LinearLayout.LayoutParams.MATCH_PARENT, dp(52))
+
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(list)
+        }
+        root.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(420)))
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("命令面板")
+            .setView(root)
+            .setNegativeButton("关闭", null)
+            .create()
+
+        val actions = listOf(
+            PaletteRow("扫码添加", "扫描电脑上生成的工具二维码") {
+                dialog.dismiss()
+                startScanner()
+            },
+            PaletteRow("添加工具", "新建一张在线或本地工具卡片") {
+                dialog.dismiss()
+                showEditor(null)
+            },
+            PaletteRow("检查更新", "检查并安装小壳新版本") {
+                dialog.dismiss()
+                checkForUpdates(manual = true)
+            },
+            PaletteRow("配置同步", "用 WebDAV 同步工具卡片") {
+                dialog.dismiss()
+                btnSync.performClick()
+            },
+            PaletteRow("刷新工具状态", "重新检查全部在线工具") {
+                dialog.dismiss()
+                refreshStatuses(force = true)
+            }
+        )
+
+        fun rowView(row: PaletteRow): View {
+            val box = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(10), dp(10), dp(10))
+                setBackgroundColor(Color.TRANSPARENT)
+                isClickable = true
+            }
+            box.addView(TextView(this).apply {
+                text = row.title
+                setTextColor(getColor(R.color.ts_text))
+                textSize = 14f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+            box.addView(TextView(this).apply {
+                text = row.subtitle
+                setTextColor(getColor(R.color.ts_muted))
+                textSize = 11f
+                setPadding(0, dp(2), 0, 0)
+            })
+            box.setOnClickListener { row.action() }
+            return box
+        }
+
+        fun rebuild(query: String) {
+            val q = query.trim().lowercase()
+            list.removeAllViews()
+            val matchedActions = actions.filter {
+                q.isBlank() || it.title.lowercase().contains(q) || it.subtitle.lowercase().contains(q)
+            }
+            val matchedTools = active.filter {
+                q.isBlank() || it.name.lowercase().contains(q) ||
+                    it.description.lowercase().contains(q) || it.url.lowercase().contains(q)
+            }
+            for (row in matchedActions) list.addView(rowView(row))
+            if (matchedActions.isNotEmpty() && matchedTools.isNotEmpty()) {
+                list.addView(TextView(this).apply {
+                    text = "工具"
+                    setTextColor(getColor(R.color.ts_muted))
+                    textSize = 10f
+                    setPadding(dp(10), dp(10), dp(10), dp(4))
+                })
+            }
+            for (tool in matchedTools) {
+                list.addView(rowView(PaletteRow(tool.name, if (tool.isOnline) tool.url else tool.subtitle) {
+                    dialog.dismiss()
+                    openTool(tool)
+                }))
+            }
+            if (matchedActions.isEmpty() && matchedTools.isEmpty()) {
+                list.addView(TextView(this).apply {
+                    text = "没有匹配项"
+                    gravity = Gravity.CENTER
+                    setTextColor(getColor(R.color.ts_muted))
+                    textSize = 12f
+                    setPadding(0, dp(28), 0, dp(28))
+                })
+            }
+        }
+
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                rebuild(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        dialog.setOnShowListener {
+            dialog.window?.setBackgroundDrawable(GradientDrawable().apply {
+                setColor(Color.parseColor("#0C0F13"))
+                cornerRadius = dp(18).toFloat()
+            })
+            rebuild("")
+            input.requestFocus()
+            dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        }
+        dialog.show()
     }
 
     private fun openTool(tool: Tool) {

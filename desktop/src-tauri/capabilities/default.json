@@ -1,6 +1,8 @@
 {
+  "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "小壳主窗口与工具窗口的最小权限",
+  "description": "小壳主窗口的最小权限",
+  "local": true,
   "windows": ["main"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "allow-tiny-call"]
 }

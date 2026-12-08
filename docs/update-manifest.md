@@ -111,7 +111,7 @@ Invoke-RestMethod 'https://purge.jsdelivr.net/gh/wj5666619/TinyShell@main/latest
 
 1. Windows：1.4.7 起并行请求所有清单源，1.4.8 起忽略低于当前版本的过期清单；优先读 `platforms.windows-x64`，并回退旧字段。
 2. Android：0.6.6 起接入 `platforms.android-arm64`，0.7.0 起清单指向 Pages 优先的 `TinyShell-0.7.0.apk`；下载仍按 `downloadUrls` 逐源回退，每个源校验大小与 SHA-256 后交给系统安装器。
-3. macOS / Linux：0.7.2 起桌面壳读取同一清单；0.7.3 补了单实例、托盘、全局热键与窗口恢复，但安装包仍由 CI 构建，清单暂保持 0.7.2，等 0.7.3 包上传后再切。
+3. macOS / Linux：0.7.2 起桌面壳读取同一清单；0.7.4 补了命令面板、阅读模式与状态点，但安装包仍由 CI 构建，清单暂保持 0.7.2，等 0.7.4 包上传后再切。
 4. iOS：只显示 App Store / TestFlight 提示，不做自更新。
 
 ## 验收
