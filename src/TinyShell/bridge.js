@@ -41,12 +41,18 @@
     getConfig: function () { return call('getConfig'); },
     /** 工具列表：[{ id, name, description, kind, badge, color, icon, colorValue, iconRaw, location }] */
     listTools: function () { return call('listTools'); },
+    listStore: function () { return call('listStore'); },
+    installStoreItem: function (id) { return call('installStoreItem', [id]); },
+    listScenes: function () { return call('listScenes'); },
+    openScene: function (id) { return call('openScene', [id]); },
     /** 新增或更新一张卡片，返回 { id, created, tools } */
     saveTool: function (tool) { return call('saveTool', [tool]); },
     /** 读取网页标题、说明、图标和主题色；返回 { ok, name, description, icon, color, error } */
     probeUrl: function (url) { return call('probeUrl', [url]); },
     /** 生成手机扫码用的工具二维码，返回 { name, payload, dataUri } */
     toolQr: function (id) { return call('toolQr', [id]); },
+    /** 只分享链接和名称的二维码，手机扫码后按普通网址处理 */
+    shareQr: function (id) { return call('shareQr', [id]); },
     /** 置顶或取消置顶一张卡片，返回 { tools } */
     setPinned: function (id, pinned) { return call('setPinned', [id, !!pinned]); },
     /** 设置卡片分组，group 为空表示取消分组，返回 { tools } */
@@ -82,6 +88,10 @@
     exportToolPackage: function (id) { return call('exportToolPackage', [id || null]); },
     listToolPackageSources: function () { return call('listToolPackageSources'); },
     syncToolPackages: function () { return call('syncToolPackages'); },
+    /** 列出自动生成的离线副本：[{ id, name, title, url, at, bytes }] */
+    listOfflineCache: function () { return call('listOfflineCache'); },
+    /** 打开某个工具的离线副本 */
+    openOfflineCache: function (id) { return call('openOfflineCache', [id]); },
     saveOffline: function () { return call('saveOffline'); },
     backupData: function () { return call('backupData'); },
     restoreBackup: function () { return call('restoreBackup'); },
@@ -108,6 +118,10 @@
     },
     /** 立即执行 WebDAV 同步，返回 { added, updated, deleted, total, lastSyncAt } */
     syncNow: function () { return call('syncNow'); },
+    /** 列出最近的同步快照：[{ id, at, kind, count }] */
+    listSyncHistory: function () { return call('listSyncHistory'); },
+    /** 恢复某个同步快照，返回 { restored, tools } */
+    restoreSyncHistory: function (id) { return call('restoreSyncHistory', [id]); },
     /** 把在线工具导出为单页 exe，返回 { canceled, path, sha256 } */
     exportExe: function (id) { return call('exportExe', [id]); },
     /** 用新标签打开任意 http/https 网址，第二个参数是标题（可选） */

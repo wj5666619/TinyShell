@@ -20,8 +20,8 @@ android {
         applicationId = "com.wj5666619.tinyshell"
         minSdk = 28
         targetSdk = 35
-        versionCode = 900
-        versionName = "0.9.0"
+        versionCode = 1000
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField(
             "String",
@@ -86,3 +86,4 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
 }
+

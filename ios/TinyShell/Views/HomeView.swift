@@ -169,7 +169,42 @@ struct HomeView: View {
                 Text("会在同步包里保留 30 天墓碑，其他设备不会把它复活。")
             }
         }
+        .onOpenURL { url in
+            handleOpenURL(url)
+        }
         .preferredColorScheme(.dark)
+    }
+
+    private func handleOpenURL(_ url: URL) {
+        guard url.scheme?.lowercased() == "tinyshell",
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let raw = components.queryItems?.first(where: { $0.name == "url" })?.value,
+              let target = URL(string: raw),
+              let scheme = target.scheme?.lowercased(),
+              scheme == "http" || scheme == "https" else {
+            alert = "这个链接里没有可用的网页地址。"
+            return
+        }
+        let rawName = (components.queryItems?.first(where: { $0.name == "name" })?.value ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = String((rawName.isEmpty ? (target.host ?? "手机分享") : rawName).prefix(40))
+        let existing = store.tools.first(where: {
+            $0.kind == Tool.online && $0.location.caseInsensitiveCompare(raw) == .orderedSame && !$0.deleted
+        })
+        if existing != nil {
+            alert = "「\(name)」已经在卡片里了。"
+            return
+        }
+        let tool = Tool(
+            name: name,
+            description: "从手机分享打开",
+            location: raw,
+            color: "#2DD4BF",
+            icon: "",
+            order: store.nextOrder()
+        )
+        store.upsert(tool)
+        alert = "已添加「\(name)」。"
     }
 
     private func importQr(_ payload: String) {

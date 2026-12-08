@@ -1,6 +1,6 @@
-# 小壳 Android 0.9.0
+# 小壳 Android 1.0.0
 
-Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。0.9.0 起首页有命令面板、扫码添加和在线工具状态点，工具页可切换阅读模式；最多同时保留 3 个工具页，每个工具仍有独立 Cookie 仓。
+Kotlin + 原生 View + WebView 的 Android 客户端。首页是卡片工作台，点开是工具网页，配置通过 WebDAV 与 Windows 版同步。1.0.0 起接受系统分享文本与 `tinyshell://` 链接，把其他应用里的网址直接变成卡片；地址已在卡片里时提示「已经在卡片里」并可打开。保留命令面板、扫码添加、在线状态点、阅读模式与最多 3 个工具页。
 
 ## 环境
 
@@ -109,7 +109,7 @@ WebView.setDataDirectorySuffix("ts_" + Integer.toHexString(partition.hashCode())
 - **在线状态点**：每张在线卡片右侧一个 8dp 圆点。启动检查一次，之后每 5 分钟复检；底部「刷新状态」可手动触发。绿色可访问、黄色需要登录、红色连接失败、灰色检查中；长按状态点显示 HTTP 码与耗时。本地页面不检查，也不显示点。
 - **阅读模式**：工具页右上角 `Aa`，只对 http/https 在线页生效。首次点按注入 `assets/readability.js` + `assets/reader.js`，把正文抽成深色阅读视图；再次点按 `webView.reload()` 回到原页。`Readability.js` 来自 Mozilla，Apache-2.0，许可证与 NOTICE 在 `assets/`。
 
-验证记录见 [`../docs/android-0.9.0-verification.md`](../docs/android-0.9.0-verification.md)。
+验证记录见 [`../docs/android-1.0-verification.md`](../docs/android-1.0-verification.md)。
 
 ## 扫码添加
 

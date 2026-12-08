@@ -42,7 +42,19 @@ public sealed class SyncOutcome
     public int Updated { get; set; }
     public int Deleted { get; set; }
     public int Total { get; set; }
+    public int Conflicts { get; set; }
+    public List<string> ConflictIds { get; set; } = new();
+    public string? HistoryId { get; set; }
     public string LastSyncAt { get; set; } = "";
+}
+
+public sealed class SyncHistoryEntry
+{
+    public string Id { get; set; } = "";
+    public string At { get; set; } = "";
+    public string Kind { get; set; } = "merged";
+    public int Count { get; set; }
+    public string DeviceId { get; set; } = "";
 }
 
 /// <summary>
@@ -132,7 +144,7 @@ public sealed class SyncService
             var remote = await GetRemoteAsync(http, config.Url!);
             var local = BuildLocalPackage(catalog, state, stamp);
 
-            var merged = Merge(local, remote?.Package, firstSync, catalog);
+            var merged = Merge(local, remote?.Package, firstSync, catalog, state.LastSyncAt);
             var put = await PutRemoteAsync(http, config.Url!, merged.Package, remote?.ETag);
             if (put == HttpStatusCode.PreconditionFailed)
             {
@@ -151,12 +163,18 @@ public sealed class SyncService
             state.LastSyncAt = stamp;
             SaveState(state);
 
+            var historyId = SaveHistory(merged.Package, "merged");
+            if (remote?.Package != null) SaveHistory(remote.Package, "remote");
+
             var outcome = new SyncOutcome
             {
                 Added = merged.Added,
                 Updated = merged.Updated,
                 Deleted = merged.Deleted,
                 Total = catalog.Tools.Count,
+                Conflicts = merged.Conflicts,
+                ConflictIds = merged.ConflictIds,
+                HistoryId = historyId,
                 LastSyncAt = stamp
             };
             Log.Write($"sync done: +{outcome.Added} ~{outcome.Updated} -{outcome.Deleted} total={outcome.Total}");
@@ -164,6 +182,103 @@ public sealed class SyncService
         }
 
         throw new InvalidOperationException("同步冲突重试 3 次仍失败，请稍后再试");
+    }
+
+    // ───────────────────────── 同步历史 ─────────────────────────
+
+    private string HistoryDir => Path.Combine(_dataDir, "sync-history");
+    private string HistoryIndexPath => Path.Combine(_dataDir, "sync-history.json");
+
+    public List<SyncHistoryEntry> History()
+    {
+        try
+        {
+            if (!File.Exists(HistoryIndexPath)) return new List<SyncHistoryEntry>();
+            return JsonConvert.DeserializeObject<List<SyncHistoryEntry>>(
+                File.ReadAllText(HistoryIndexPath), AppConfig.JsonSettings) ?? new List<SyncHistoryEntry>();
+        }
+        catch (Exception ex)
+        {
+            Log.Write("sync history load failed: " + ex.Message);
+            return new List<SyncHistoryEntry>();
+        }
+    }
+
+    private string SaveHistory(SyncPackage package, string kind)
+    {
+        var dir = HistoryDir;
+        Directory.CreateDirectory(dir);
+        var id = "sh-" + DateTime.Now.ToString("yyMMddHHmmss") + "-" + Guid.NewGuid().ToString("N").Substring(0, 4);
+        File.WriteAllText(Path.Combine(dir, id + ".json"),
+            JsonConvert.SerializeObject(package, AppConfig.JsonSettings));
+
+        var list = History();
+        list.Insert(0, new SyncHistoryEntry
+        {
+            Id = id,
+            At = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            Kind = kind,
+            Count = package.Tools.Count(t => t["deleted"]?.ToObject<bool>() != true),
+            DeviceId = package.DeviceId
+        });
+        if (list.Count > 20)
+        {
+            foreach (var old in list.Skip(20))
+            {
+                try { File.Delete(Path.Combine(dir, old.Id + ".json")); } catch { }
+            }
+            list = list.Take(20).ToList();
+        }
+        SaveHistoryIndex(list);
+        return id;
+    }
+
+    private void SaveHistoryIndex(List<SyncHistoryEntry> list)
+    {
+        var temp = HistoryIndexPath + ".tmp";
+        File.WriteAllText(temp, JsonConvert.SerializeObject(list, AppConfig.JsonSettings));
+        if (File.Exists(HistoryIndexPath)) File.Delete(HistoryIndexPath);
+        File.Move(temp, HistoryIndexPath);
+    }
+
+    public JObject HistoryView()
+    {
+        var list = History();
+        return new JObject
+        {
+            ["items"] = JArray.FromObject(list.Select(item => new Dictionary<string, object?>
+            {
+                ["id"] = item.Id,
+                ["at"] = item.At,
+                ["kind"] = item.Kind,
+                ["count"] = item.Count
+            }).ToList())
+        };
+    }
+
+    public JObject RestoreHistory(string id, ToolCatalog catalog, string toolsPath)
+    {
+        if (string.IsNullOrWhiteSpace(id)) throw new InvalidOperationException("缺少历史快照 id");
+        var path = Path.Combine(HistoryDir, id + ".json");
+        if (!File.Exists(path)) throw new InvalidOperationException("这条同步快照已经被清理");
+        var package = JsonConvert.DeserializeObject<SyncPackage>(
+            File.ReadAllText(path), AppConfig.JsonSettings);
+        if (package == null) throw new InvalidOperationException("同步快照读取失败");
+
+        var restored = package.Tools
+            .Where(entry => !IsDeleted(entry))
+            .Select(ToTool)
+            .Where(tool => tool != null)
+            .Cast<ToolDefinition>()
+            .ToList();
+        catalog.Tools = restored;
+        catalog.Validate();
+        catalog.Save(toolsPath);
+        return new JObject
+        {
+            ["restored"] = restored.Count,
+            ["id"] = id
+        };
     }
 
     // ───────────────────────── WebDAV ─────────────────────────
@@ -246,6 +361,8 @@ public sealed class SyncService
         public int Added;
         public int Updated;
         public int Deleted;
+        public int Conflicts;
+        public List<string> ConflictIds = new();
     }
 
     private SyncPackage BuildLocalPackage(ToolCatalog catalog, SyncState state, string stamp)
@@ -307,7 +424,7 @@ public sealed class SyncService
         };
     }
 
-    private MergeResult Merge(SyncPackage local, SyncPackage? remote, bool firstSync, ToolCatalog original)
+    private MergeResult Merge(SyncPackage local, SyncPackage? remote, bool firstSync, ToolCatalog original, string? lastSyncAt)
     {
         var localMap = ToMap(local.Tools);
         var remoteMap = remote == null ? new Dictionary<string, JObject>() : ToMap(remote.Tools);
@@ -317,10 +434,20 @@ public sealed class SyncService
 
         var mergedEntries = new List<JObject>();
         var selected = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+        var conflictIds = new List<string>();
+        var lastSync = string.IsNullOrWhiteSpace(lastSyncAt) ? (DateTime?)null : ParseTime(lastSyncAt!);
         foreach (var id in allIds)
         {
             localMap.TryGetValue(id, out var localEntry);
             remoteMap.TryGetValue(id, out var remoteEntry);
+
+            if (!firstSync && lastSync != null && localEntry != null && remoteEntry != null &&
+                ParseTime(EntryTime(localEntry)) > lastSync.Value &&
+                ParseTime(EntryTime(remoteEntry)) > lastSync.Value &&
+                !string.Equals(Hash(localEntry), Hash(remoteEntry), StringComparison.Ordinal))
+            {
+                conflictIds.Add(id);
+            }
 
             JObject? chosen;
             if (remoteEntry == null) chosen = localEntry;
@@ -437,7 +564,9 @@ public sealed class SyncService
             State = state,
             Added = added,
             Updated = updated,
-            Deleted = deleted
+            Deleted = deleted,
+            Conflicts = conflictIds.Count,
+            ConflictIds = conflictIds
         };
     }
 

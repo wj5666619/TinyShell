@@ -17,7 +17,7 @@
 
 | 项目 | 产品形态 | 运行时 | 平台 | 典型体积 | 多工具工作台 | 本地 HTML | 配置同步 | 移动端 | 维护状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 5.16 MB；Android APK 2.88 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
+| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 5.18 MB；Android APK 2.88 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
 | **Pake** | 单站点打包 CLI | 系统 WebView（Tauri） | macOS、Windows、Linux | 通常小于 10 MB | 否 | 支持本地静态构建 | 无 | 无 | 活跃，社区大 |
 | **PakePlus** | 单站点打包 GUI | Tauri 2 + 原生移动壳 | 桌面三平台 + Android/iOS | 声称小于 5 MB | 否 | 支持静态 dist | 无 | Android、iOS | 活跃 |
 | **Nativefier** | 单站点打包 CLI | Electron / Chromium | macOS、Windows、Linux | 常见 100 MB 以上 | 否 | 非主要场景 | 无 | 无 | 2023-09 归档 |
@@ -35,7 +35,7 @@
 | **WebApp Manager** | 几乎零安装体积，直接复用系统浏览器；每个应用独立 profile，登录态隔离；自动抓图标、生成菜单入口；Linux Mint 维护 | 仅 Linux；依赖用户浏览器，浏览器升级或配置损坏会直接影响应用；无工作台、同步、自动更新、单文件导出；只适合 URL，不是本地 HTML 工作台 | Linux 桌面上的轻量网页应用 |
 | **Ferdium** | 一个窗口聚合消息、邮箱、待办；工作区、多账号、未读角标、勿扰、服务休眠齐全；可匿名或自托管同步；Apache-2.0，社区活跃 | Electron 体积和内存开销大；定位偏消息/邮箱，不是通用网页工具工作台；无原生移动端；服务兼容性依赖 recipe/UA，个别站点异常 | 多消息服务、多账号聚合 |
 | **Rambox CE** | 早期最完整的开源多服务 workspace 之一；工作区、多账号、扩展、Focus Mode 概念齐全；GPL-3.0，文档有历史价值 | 2022-04 归档；Electron 体积大且不再跟进浏览器安全更新；商业版转闭源，社区版停更；无本地 HTML、单页 EXE、跨端统一更新 | 研究早期工作台产品结构 |
-| **TinyShell** | 多工具卡片 + 在线/本地页面混排；每个工具独立会话；Windows exe 5.16 MB；Windows/Android/iOS 原生壳；WebDAV 同步、单工具快捷方式、单页 EXE；1.8 增加工具分组/收藏/最近使用、双工具左右并排、独立窗口、统一下载中心与文件拖出；1.9 增加一键建卡自动识别、权限与隐私中心、手机扫码；SHA-256 校验 + 多源更新 + 过期清单过滤 | 社区小、单维护者；Windows 未做 Authenticode 签名；iOS 只有模拟器包；Android 最多 3 个工具页；8 个实验室功能目前只在 Windows 宿主实现；macOS/Linux 能力弱于 Windows；镜像仍依赖 GitHub 生态 | 个人或小团队的常用网页工具工作台 |
+| **TinyShell** | 多工具卡片 + 在线/本地页面混排；每个工具独立会话；Windows exe 5.18 MB；Windows/Android/iOS 原生壳；WebDAV 同步、单工具快捷方式、单页 EXE；1.8 增加工具分组/收藏/最近使用、双工具左右并排、独立窗口、统一下载中心与文件拖出；1.9 增加一键建卡自动识别、权限与隐私中心、手机扫码；2.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台；SHA-256 校验 + 多源更新 + 过期清单过滤 | 社区小、单维护者；Windows 未做 Authenticode 签名；iOS 只有模拟器包；Android 最多 3 个工具页；8 个实验室功能目前只在 Windows 宿主实现；macOS/Linux 能力弱于 Windows；镜像仍依赖 GitHub 生态 | 个人或小团队的常用网页工具工作台 |
 
 ## Pake
 
@@ -171,7 +171,7 @@
 - 社区规模小，基本是单维护者项目，bus factor 明显低于 Pake、Ferdium。
 - Windows 发布 exe 目前没有 Authenticode 签名，SmartScreen 可能提示未知发布者；`scripts/sign-windows.ps1` 与 Release CI 的签名步骤已就绪，等证书。
 - iOS 只有 Simulator 构建，没有 `.ipa`、TestFlight 或 App Store 包；`.github/workflows/ios-release.yml` 已写好，等 Apple 证书与描述文件。
-- Android 0.9.0 起支持扫码导入，仍有 3 个工具标签和 3 个独立进程槽，上限固定为 3，不能像桌面版一样无限开；第 4 个会按最久未用替换。
+- Android 1.0.0 起支持系统分享、`tinyshell://` 与扫码导入，仍有 3 个工具标签和 3 个独立进程槽，上限固定为 3，不能像桌面版一样无限开；第 4 个会按最久未用替换。
 - macOS/Linux 的 Tauri 0.7.4 已补命令面板、阅读模式、状态点、单实例、托盘、全局热键、退出恢复，但仍共享应用级 WebView 会话，没有每工具独立 Cookie 仓，也没有单页 EXE；包由 CI 构建，未在真机验证。
 - 更新仍依赖 GitHub Pages / raw / jsDelivr / Release 这一套生态；jsDelivr 分支缓存可能长期返回旧清单，1.4.8 只能忽略它，不能强制刷新。
 - 已安装的 1.4.7 客户端没有过期清单过滤；如果 jsDelivr 先返回 1.4.5，可能误判为「已是最新」。1.4.8 起才稳定。
@@ -210,7 +210,7 @@ TinyShell 不适合「只想要一个网站、一个独立窗口」的极简需�
 - [WebApp Manager GitHub](https://github.com/linuxmint/webapp-manager)
 - [Ferdium GitHub](https://github.com/ferdium/ferdium-app) · [Ferdium 官网](https://ferdium.org/)
 - [Rambox Community Edition（已归档）](https://github.com/ramboxapp/community-edition)
-- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 1.9.0 校验](windows-1.9.0-verification.md) · [Android 0.9.0 校验](android-0.9.0-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
+- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 2.0.0 校验](windows-2.0.0-verification.md) · [Android 1.0.0 校验](android-1.0-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
 
 
 

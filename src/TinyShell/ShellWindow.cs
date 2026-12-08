@@ -80,6 +80,7 @@ internal sealed class ShellWindow : Form
     private readonly IntroStore _introStore;
     private readonly WorkspaceStore _workspaces;
     private readonly ToolPackageService _packages;
+    private readonly DiscoveryCatalog _discovery;
     private readonly UiSettingsStore _uiStore;
     private UiSettings _ui;
     private readonly Panel _host;
@@ -140,6 +141,7 @@ internal sealed class ShellWindow : Form
         _introStore = new IntroStore(_dataDir);
         _workspaces = new WorkspaceStore(_dataDir);
         _packages = new ToolPackageService(_dataDir);
+        _discovery = DiscoveryCatalog.Load(_webRoot);
         _uiStore = new UiSettingsStore(_dataDir);
         _ui = _uiStore.Load();
 
@@ -1202,6 +1204,8 @@ internal sealed class ShellWindow : Form
                 tab.PendingFile = null;
                 await AttachFileToTabAsync(tab, file!);
             }
+            if (tab.Kind == TabKind.Online && tab.Tool != null)
+                _ = CacheOnlineToolAsync(tab);
         };
         core.NewWindowRequested += (_, e) => OnNewWindowRequested(tab, e);
         core.DownloadStarting += (_, e) => OnDownloadStarting(tab, e);
@@ -1283,11 +1287,15 @@ internal sealed class ShellWindow : Form
     private void OnPermissionRequested(Tab tab, CoreWebView2PermissionRequestedEventArgs e)
     {
         var key = PermissionKey(e.PermissionKind);
-        var policy = _ui.Permissions.TryGetValue(key, out var saved) ? saved : "ask";
+        var host = PermissionHost(e.Uri);
+        var site = SitePermissionPolicy(host, key);
+        var policy = site ?? (_ui.Permissions.TryGetValue(key, out var saved) ? saved : "ask");
+        var source = site == null ? "global" : "site:" + host;
         if (string.Equals(policy, "allow", StringComparison.OrdinalIgnoreCase))
         {
             e.State = CoreWebView2PermissionState.Allow;
             e.Handled = true;
+            RecordPermissionAudit(host, key, policy, "allow", source);
             return;
         }
 
@@ -1295,6 +1303,7 @@ internal sealed class ShellWindow : Form
         {
             e.State = CoreWebView2PermissionState.Deny;
             e.Handled = true;
+            RecordPermissionAudit(host, key, policy, "deny", source);
             return;
         }
 
@@ -1309,10 +1318,74 @@ internal sealed class ShellWindow : Form
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2);
-        e.State = answer == DialogResult.Yes
+        var granted = answer == DialogResult.Yes;
+        e.State = granted
             ? CoreWebView2PermissionState.Allow
             : CoreWebView2PermissionState.Deny;
         e.Handled = true;
+        RecordPermissionAudit(host, key, "ask", granted ? "allow" : "deny", source);
+    }
+
+    private static string PermissionHost(string? uri)
+    {
+        if (string.IsNullOrWhiteSpace(uri)) return "";
+        try { return new Uri(uri).Host.ToLowerInvariant(); }
+        catch { return ""; }
+    }
+
+    private string? SitePermissionPolicy(string host, string key)
+    {
+        if (string.IsNullOrWhiteSpace(host)) return null;
+        foreach (var pair in _ui.SitePermissions)
+        {
+            if (!HostMatches(host, pair.Key)) continue;
+            if (pair.Value != null && pair.Value.TryGetValue(key, out var policy))
+            {
+                policy = policy.Trim().ToLowerInvariant();
+                if (policy == "allow" || policy == "deny" || policy == "ask") return policy;
+            }
+        }
+        return null;
+    }
+
+    private static bool HostMatches(string host, string pattern)
+    {
+        pattern = NormalizePermissionHost(pattern);
+        if (pattern.Length == 0) return false;
+        if (pattern.StartsWith("*.", StringComparison.Ordinal))
+            return host.EndsWith(pattern.Substring(1), StringComparison.OrdinalIgnoreCase);
+        return string.Equals(host, pattern, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizePermissionHost(string? value)
+    {
+        var text = (value ?? "").Trim().ToLowerInvariant();
+        if (text.Length == 0) return "";
+        if (text.Contains("://"))
+        {
+            try { return new Uri(text).Host.ToLowerInvariant(); }
+            catch { }
+        }
+        var slash = text.IndexOf('/');
+        if (slash >= 0) text = text.Substring(0, slash);
+        return text.Trim().TrimEnd('.');
+    }
+
+    private void RecordPermissionAudit(string host, string key, string policy, string result, string source)
+    {
+        _ui.PermissionAudit ??= new List<PermissionAuditEntry>();
+        _ui.PermissionAudit.Insert(0, new PermissionAuditEntry
+        {
+            At = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+            Host = host,
+            Key = key,
+            Policy = policy,
+            Result = result,
+            Source = source
+        });
+        if (_ui.PermissionAudit.Count > 60)
+            _ui.PermissionAudit.RemoveRange(60, _ui.PermissionAudit.Count - 60);
+        _uiStore.Save(_ui);
     }
 
     private static string PermissionKey(CoreWebView2PermissionKind kind)
@@ -1726,9 +1799,30 @@ internal sealed class ShellWindow : Form
                         ["updated"] = outcome.Updated,
                         ["deleted"] = outcome.Deleted,
                         ["total"] = outcome.Total,
+                        ["conflicts"] = outcome.Conflicts,
+                        ["conflictIds"] = JArray.FromObject(outcome.ConflictIds),
+                        ["historyId"] = outcome.HistoryId,
                         ["lastSyncAt"] = outcome.LastSyncAt,
                         ["tools"] = _catalog.ToClientArray(IconDataUri)
                     };
+                    break;
+                }
+                case "listSyncHistory":
+                    result = _sync.HistoryView();
+                    break;
+                case "restoreSyncHistory":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页恢复同步快照");
+                    if (!_canResetTools)
+                        throw new InvalidOperationException("当前使用 --tools 指定的外部工具列表，不能恢复同步快照");
+                    var historyId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(historyId))
+                        throw new InvalidOperationException("restoreSyncHistory 需要一个快照 id");
+                    result = _sync.RestoreHistory(historyId!, _catalog, _toolsSavePath);
+                    _catalog = ToolCatalog.Load(_toolsSavePath);
+                    RefreshHomeAfterSync();
+                    ((JObject)result)["tools"] = _catalog.ToClientArray(IconDataUri);
                     break;
                 }
                 case "exportExe":
@@ -1748,6 +1842,26 @@ internal sealed class ShellWindow : Form
                 case "listTools":
                     result = _catalog.ToClientArray(IconDataUri);
                     break;
+                case "listStore":
+                    result = StoreView();
+                    break;
+                case "installStoreItem":
+                {
+                    var storeId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(storeId)) throw new InvalidOperationException("installStoreItem 需要一个 id");
+                    result = InstallStoreItem(storeId!);
+                    break;
+                }
+                case "listScenes":
+                    result = SceneView();
+                    break;
+                case "openScene":
+                {
+                    var sceneId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(sceneId)) throw new InvalidOperationException("openScene 需要一个 id");
+                    result = OpenScene(sceneId!);
+                    break;
+                }
                 case "checkTools":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -1914,6 +2028,16 @@ internal sealed class ShellWindow : Form
                     if (string.IsNullOrWhiteSpace(toolId))
                         throw new InvalidOperationException("toolQr 需要一个工具 id");
                     result = ToolQr(toolId!);
+                    break;
+                }
+                case "shareQr":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页生成分享二维码");
+                    var toolId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(toolId))
+                        throw new InvalidOperationException("shareQr 需要一个工具 id");
+                    result = ShareQr(toolId!);
                     break;
                 }
                 case "deleteTool":
@@ -2101,6 +2225,19 @@ internal sealed class ShellWindow : Form
                 case "syncToolPackages":
                     result = await SyncToolPackagesAsync();
                     break;
+                case "listOfflineCache":
+                    result = ListOfflineCache();
+                    break;
+                case "openOfflineCache":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页打开离线副本");
+                    var cacheId = ArgString(args, 0);
+                    if (string.IsNullOrWhiteSpace(cacheId))
+                        throw new InvalidOperationException("openOfflineCache 需要一个工具 id");
+                    result = OpenOfflineCache(cacheId!);
+                    break;
+                }
                 case "saveOffline":
                     result = await SaveOfflineAsync(tab);
                     break;
@@ -2795,6 +2932,43 @@ internal sealed class ShellWindow : Form
                     : ""
         };
         var json = payload.ToString(Formatting.None);
+        return QrPayload(tool.Name, json);
+    }
+
+    private JObject ShareQr(string toolId)
+    {
+        var tool = _catalog.Tools.FirstOrDefault(t =>
+            string.Equals(t.Id, toolId, StringComparison.OrdinalIgnoreCase))
+            ?? throw new InvalidOperationException("找不到这张工具卡");
+        if (string.IsNullOrWhiteSpace(tool.Url))
+            throw new InvalidOperationException("本地页面不能生成分享二维码");
+        var payload = new JObject
+        {
+            ["type"] = "tinyshell.link",
+            ["version"] = 1,
+            ["name"] = tool.Name,
+            ["url"] = tool.Url
+        };
+        return QrPayload(tool.Name, payload.ToString(Formatting.None));
+    }
+
+    private JObject PageQr(Tab tab)
+    {
+        var url = tab.View?.CoreWebView2?.Source ?? "";
+        if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("当前页面不是可分享的在线网址");
+        var payload = new JObject
+        {
+            ["type"] = "tinyshell.link",
+            ["version"] = 1,
+            ["name"] = tab.Title ?? url,
+            ["url"] = url
+        };
+        return QrPayload(tab.Title ?? "当前页面", payload.ToString(Formatting.None));
+    }
+
+    private static JObject QrPayload(string name, string json)
+    {
         var hints = new Dictionary<EncodeHintType, object>
         {
             [EncodeHintType.MARGIN] = 4,
@@ -2814,7 +2988,7 @@ internal sealed class ShellWindow : Form
         bitmap.Save(stream, ImageFormat.Png);
         return new JObject
         {
-            ["name"] = tool.Name,
+            ["name"] = name,
             ["payload"] = json,
             ["dataUri"] = "data:image/png;base64," + Convert.ToBase64String(stream.ToArray())
         };
@@ -3249,6 +3423,35 @@ internal sealed class ShellWindow : Form
             if (value != "allow" && value != "deny") value = "ask";
             view[key] = value;
         }
+        var sites = new List<Dictionary<string, object?>>();
+        foreach (var host in _ui.SitePermissions.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase))
+        {
+            var rules = _ui.SitePermissions[host];
+            if (rules == null) continue;
+            foreach (var key in KnownPermissions)
+            {
+                if (!rules.TryGetValue(key, out var policy)) continue;
+                if (policy != "allow" && policy != "deny" && policy != "ask") continue;
+                sites.Add(new Dictionary<string, object?>
+                {
+                    ["host"] = host,
+                    ["key"] = key,
+                    ["policy"] = policy
+                });
+            }
+        }
+        view["sites"] = JArray.FromObject(sites);
+        view["audit"] = JArray.FromObject((_ui.PermissionAudit ?? new List<PermissionAuditEntry>())
+            .Take(12)
+            .Select(a => new Dictionary<string, object?>
+            {
+                ["at"] = a.At,
+                ["host"] = a.Host,
+                ["key"] = a.Key,
+                ["policy"] = a.Policy,
+                ["result"] = a.Result,
+                ["source"] = a.Source
+            }).ToList());
         return view;
     }
 
@@ -3262,6 +3465,30 @@ internal sealed class ShellWindow : Form
             if (value != "ask" && value != "allow" && value != "deny")
                 throw new InvalidOperationException("权限策略只能是 ask、allow 或 deny");
             _ui.Permissions[key] = value;
+        }
+
+        if (input["clearAudit"]?.ToObject<bool>() == true)
+            _ui.PermissionAudit.Clear();
+
+        if (input["sites"] is JArray sites)
+        {
+            var rebuilt = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var token in sites)
+            {
+                if (token is not JObject row) continue;
+                var host = NormalizePermissionHost(row["host"]?.ToString());
+                var key = (row["key"]?.ToString() ?? "").Trim().ToLowerInvariant();
+                var policy = (row["policy"]?.ToString() ?? "").Trim().ToLowerInvariant();
+                if (host.Length == 0 || !KnownPermissions.Contains(key)) continue;
+                if (policy != "ask" && policy != "allow" && policy != "deny") continue;
+                if (!rebuilt.TryGetValue(host, out var rules))
+                {
+                    rules = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    rebuilt[host] = rules;
+                }
+                rules[key] = policy;
+            }
+            _ui.SitePermissions = rebuilt;
         }
 
         _uiStore.Save(_ui);
@@ -3282,8 +3509,145 @@ internal sealed class ShellWindow : Form
         ["downloadDir"] = DownloadDir()
     };
 
-    private static List<Dictionary<string, object?>> WorkspaceList(IEnumerable<WorkspaceSnapshot> items) =>
-        items.Select(item => new Dictionary<string, object?>
+    private JObject StoreView()
+    {
+        var installed = _catalog.Tools.ToDictionary(t => t.Id, StringComparer.OrdinalIgnoreCase);
+        var items = new List<Dictionary<string, object?>>();
+        foreach (var item in _discovery.Items)
+        {
+            items.Add(new Dictionary<string, object?>
+            {
+                ["id"] = item.Id,
+                ["name"] = item.Name,
+                ["description"] = item.Description ?? "",
+                ["url"] = item.Url ?? "",
+                ["category"] = item.Category ?? "其他",
+                ["color"] = item.Color ?? "#4F9BFF",
+                ["tags"] = item.Tags,
+                ["installed"] = installed.ContainsKey(item.Id)
+            });
+        }
+        return new JObject
+        {
+            ["items"] = JArray.FromObject(items),
+            ["categories"] = JArray.FromObject(_discovery.Items
+                .Select(i => i.Category ?? "其他")
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(i => i, StringComparer.OrdinalIgnoreCase)
+                .ToList())
+        };
+    }
+
+    private JObject InstallStoreItem(string storeId)
+    {
+        var item = _discovery.Items.FirstOrDefault(i =>
+            string.Equals(i.Id, storeId, StringComparison.OrdinalIgnoreCase));
+        if (item == null) throw new InvalidOperationException("商店里没有这个工具");
+        if (string.IsNullOrWhiteSpace(item.Url))
+            throw new InvalidOperationException("这个商店条目还没有地址");
+
+        var existing = _catalog.Tools.FirstOrDefault(t =>
+            string.Equals(t.Id, item.Id, StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(t.Url, item.Url, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            return new JObject
+            {
+                ["installed"] = true,
+                ["already"] = true,
+                ["tool"] = JObject.FromObject(existing),
+                ["tools"] = _catalog.ToClientArray(IconDataUri)
+            };
+        }
+
+        if (!Uri.TryCreate(item.Url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            throw new InvalidOperationException("商店工具地址必须是 http 或 https");
+
+        var tool = new ToolDefinition
+        {
+            Id = item.Id,
+            Name = item.Name,
+            Description = item.Description,
+            Url = item.Url,
+            Color = item.Color,
+            Badge = "商店",
+            Group = item.Category
+        };
+        var candidate = _catalog.Clone();
+        candidate.Tools.Add(tool);
+        candidate.Validate();
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write("store install: " + tool.Id);
+        return new JObject
+        {
+            ["installed"] = true,
+            ["already"] = false,
+            ["id"] = tool.Id,
+            ["name"] = tool.Name,
+            ["tools"] = _catalog.ToClientArray(IconDataUri)
+        };
+    }
+
+    private JObject SceneView()
+    {
+        var installedIds = _catalog.Tools.Select(t => t.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var items = new List<Dictionary<string, object?>>();
+        foreach (var scene in _discovery.Scenes)
+        {
+            var resolved = scene.ToolIds
+                .Select(id => id.StartsWith("store:", StringComparison.OrdinalIgnoreCase) ? id.Substring(6) : id)
+                .ToList();
+            var ready = resolved.Count(id => installedIds.Contains(id));
+            items.Add(new Dictionary<string, object?>
+            {
+                ["id"] = scene.Id,
+                ["name"] = scene.Name,
+                ["description"] = scene.Description ?? "",
+                ["color"] = scene.Color ?? "#2DD4BF",
+                ["total"] = resolved.Count,
+                ["ready"] = ready,
+                ["toolIds"] = resolved
+            });
+        }
+        return new JObject { ["items"] = JArray.FromObject(items) };
+    }
+
+    private JObject OpenScene(string sceneId)
+    {
+        var scene = _discovery.Scenes.FirstOrDefault(s =>
+            string.Equals(s.Id, sceneId, StringComparison.OrdinalIgnoreCase));
+        if (scene == null) throw new InvalidOperationException("没有这个场景");
+
+        var opened = new List<string>();
+        var missing = new List<string>();
+        foreach (var rawId in scene.ToolIds)
+        {
+            var id = rawId.StartsWith("store:", StringComparison.OrdinalIgnoreCase)
+                ? rawId.Substring(6)
+                : rawId;
+            var tool = _catalog.Tools.FirstOrDefault(t =>
+                string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (tool == null)
+            {
+                missing.Add(id);
+                continue;
+            }
+            OpenTool(tool);
+            opened.Add(tool.Id);
+        }
+        return new JObject
+        {
+            ["id"] = scene.Id,
+            ["opened"] = opened.Count,
+            ["missing"] = JArray.FromObject(missing)
+        };
+    }
+
+
+    private static List<Dictionary<string, object?>> WorkspaceList(List<WorkspaceSnapshot> list) =>
+        list.Select(item => new Dictionary<string, object?>
         {
             ["id"] = item.Id,
             ["name"] = item.Name,
@@ -3294,8 +3658,7 @@ internal sealed class ShellWindow : Form
     private JObject WorkspaceView()
     {
         var list = _workspaces.Load();
-        return new JObject
-        {
+        return new JObject        {
             ["items"] = JArray.FromObject(WorkspaceList(list))
         };
     }
@@ -3548,6 +3911,103 @@ internal sealed class ShellWindow : Form
             ["sources"] = JArray.FromObject(_packages.Sources()),
             ["tools"] = _catalog.ToClientArray(IconDataUri)
         };
+    }
+
+    private async Task CacheOnlineToolAsync(Tab tab)
+    {
+        try
+        {
+            var tool = tab.Tool;
+            if (tool == null || tab.View?.CoreWebView2 == null) return;
+            var source = tab.View.CoreWebView2.Source ?? "";
+            if (!source.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return;
+            await Task.Delay(900);
+            if (tab.View?.CoreWebView2 == null) return;
+            if (!string.Equals(tab.View.CoreWebView2.Source, source, StringComparison.OrdinalIgnoreCase)) return;
+
+            var core = tab.View.CoreWebView2;
+            var raw = await core.ExecuteScriptAsync(LoadReadabilityScript() + "\n" + OfflineCaptureScript);
+            var result = ParseScriptObject(raw);
+            if (result?["ok"]?.ToObject<bool>() != true) return;
+            var content = result["content"]?.ToString() ?? "";
+            if (content.Length < 20) return;
+
+            var folder = Path.Combine(OfflineCacheRoot, SafeFileName(tool.Id));
+            Directory.CreateDirectory(folder);
+            var title = (result["title"]?.ToString() ?? tab.Title).Trim();
+            var url = result["url"]?.ToString() ?? source;
+            var html = BuildOfflineHtml(title, url, result["byline"]?.ToString() ?? "", content);
+            File.WriteAllText(Path.Combine(folder, "index.html"), html, new System.Text.UTF8Encoding(false));
+            var meta = new JObject
+            {
+                ["id"] = tool.Id,
+                ["name"] = tool.Name,
+                ["title"] = title,
+                ["url"] = url,
+                ["at"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
+                ["bytes"] = new FileInfo(Path.Combine(folder, "index.html")).Length
+            };
+            File.WriteAllText(Path.Combine(folder, "meta.json"),
+                meta.ToString(Formatting.None), new System.Text.UTF8Encoding(false));
+            Log.Write("offline cache: " + tool.Id);
+        }
+        catch (Exception ex)
+        {
+            Log.Write("offline cache failed: " + ex.Message);
+        }
+    }
+
+    private string OfflineCacheRoot => Path.Combine(_webRoot, "offline", "cache");
+
+    private JObject ListOfflineCache()
+    {
+        var items = new List<Dictionary<string, object?>>();
+        var root = OfflineCacheRoot;
+        if (Directory.Exists(root))
+        {
+            foreach (var dir in Directory.GetDirectories(root))
+            {
+                var metaPath = Path.Combine(dir, "meta.json");
+                var htmlPath = Path.Combine(dir, "index.html");
+                if (!File.Exists(metaPath) || !File.Exists(htmlPath)) continue;
+                try
+                {
+                    var meta = JObject.Parse(File.ReadAllText(metaPath));
+                    items.Add(new Dictionary<string, object?>
+                    {
+                        ["id"] = meta["id"]?.ToString() ?? Path.GetFileName(dir),
+                        ["name"] = meta["name"]?.ToString() ?? "离线副本",
+                        ["title"] = meta["title"]?.ToString() ?? "",
+                        ["url"] = meta["url"]?.ToString() ?? "",
+                        ["at"] = meta["at"]?.ToString() ?? "",
+                        ["bytes"] = meta["bytes"]?.ToObject<long>() ?? new FileInfo(htmlPath).Length
+                    });
+                }
+                catch { }
+            }
+        }
+        return new JObject { ["items"] = JArray.FromObject(items.OrderByDescending(i => (string?)i["at"] ?? "").ToList()) };
+    }
+
+    private JObject OpenOfflineCache(string toolId)
+    {
+        var folder = Path.Combine(OfflineCacheRoot, SafeFileName(toolId));
+        var html = Path.Combine(folder, "index.html");
+        if (!File.Exists(html)) throw new InvalidOperationException("这个工具还没有离线副本，先联网打开一次");
+        var meta = File.Exists(Path.Combine(folder, "meta.json"))
+            ? JObject.Parse(File.ReadAllText(Path.Combine(folder, "meta.json")))
+            : new JObject();
+        var tool = new ToolDefinition
+        {
+            Id = "cache-" + toolId,
+            Name = meta["name"]?.ToString() ?? "离线副本",
+            Description = "离线副本 · " + (meta["at"]?.ToString() ?? ""),
+            Path = "offline/cache/" + SafeFileName(toolId) + "/index.html",
+            Partition = "cache-" + toolId,
+            Color = "#F5CF87"
+        };
+        OpenTool(tool);
+        return new JObject { ["id"] = tool.Id, ["name"] = tool.Name };
     }
 
     private async Task<JObject> SaveOfflineAsync(Tab caller)

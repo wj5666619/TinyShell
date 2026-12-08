@@ -89,7 +89,80 @@ class MainActivity : AppCompatActivity() {
         reload()
         refreshStatuses()
         statusHandler.postDelayed(statusTicker, 5 * 60 * 1000L)
+        handleIncomingIntent(intent)
         if (savedInstanceState == null) checkForUpdates(manual = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        if (intent == null) return
+        val raw = when (intent.action) {
+            Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty().trim()
+            Intent.ACTION_VIEW -> intent.dataString.orEmpty().trim()
+            else -> ""
+        }
+        if (raw.isBlank()) return
+
+        val json = runCatching { JSONObject(raw) }.getOrNull()
+        if (json?.optString("type") == "tinyshell.tool") {
+            importToolFromQr(raw)
+            return
+        }
+
+        var url = json?.optString("url").orEmpty().trim()
+        var name = json?.optString("name").orEmpty().trim()
+        if (url.isBlank() && raw.startsWith("tinyshell://")) {
+            val parsed = android.net.Uri.parse(raw)
+            url = parsed.getQueryParameter("url").orEmpty().trim()
+            if (name.isBlank()) name = parsed.getQueryParameter("name").orEmpty().trim()
+        }
+        if (url.isBlank()) {
+            url = Regex("https?://\\S+").find(raw)?.value.orEmpty()
+        }
+        if (url.isBlank()) return
+        promptShareLink(url, name)
+    }
+
+    private fun promptShareLink(rawUrl: String, rawName: String) {
+        if (!rawUrl.startsWith("http://") && !rawUrl.startsWith("https://")) {
+            Toast.makeText(this, "分享内容里没有网页地址", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val host = runCatching { java.net.URI(rawUrl).host }.getOrNull().orEmpty()
+        val name = rawName.trim().ifBlank { host.ifBlank { "手机分享" } }
+        val existing = tools.firstOrNull { it.url.equals(rawUrl, ignoreCase = true) && !it.deleted }
+        if (existing != null) {
+            AlertDialog.Builder(this)
+                .setTitle("已经在卡片里")
+                .setMessage("$name\n$rawUrl")
+                .setPositiveButton("打开") { _, _ -> openTool(existing) }
+                .setNegativeButton("取消", null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("从手机分享添加")
+            .setMessage("$name\n$rawUrl")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("添加") { _, _ ->
+                repo.add(tools, Tool(
+                    id = "",
+                    name = name,
+                    description = "从手机分享添加",
+                    icon = "",
+                    url = rawUrl,
+                    color = "#2DD4BF"
+                ))
+                render()
+                toolList.scrollToPosition(0)
+                Toast.makeText(this, "已添加「$name」", Toast.LENGTH_SHORT).show()
+            }
+            .show()
     }
 
     override fun onResume() {

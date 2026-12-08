@@ -39,3 +39,9 @@ ios/dist/
 ios/Resources/Info.plist
 ios/DerivedData/
 
+
+# 本地验证临时文件
+tmp-*/
+tmp_*.js
+tmp-*.png
+

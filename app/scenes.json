@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": "scene-design",
+      "name": "设计草图",
+      "description": "白板做草图，Photopea 修图，适合从想法到成稿。",
+      "color": "#FB7185",
+      "toolIds": ["excalidraw", "photopea"]
+    },
+    {
+      "id": "scene-focus",
+      "name": "专注写作",
+      "description": "便签记要点，番茄钟计时，减少切页。",
+      "color": "#FBBF24",
+      "toolIds": ["notes", "timer"]
+    },
+    {
+      "id": "scene-image",
+      "name": "图片快修",
+      "description": "TinyPNG 压缩，草料二维码生成，适合交付前处理。",
+      "color": "#2DD4BF",
+      "toolIds": ["tinypng", "caoliao"]
+    },
+    {
+      "id": "scene-dev",
+      "name": "开发调试",
+      "description": "接口、正则和 JSON 结构排查放在一个场景里。",
+      "color": "#38BDF8",
+      "toolIds": ["lab-api", "store:regex101", "store:jsoncrack"]
+    }
+  ]
+}

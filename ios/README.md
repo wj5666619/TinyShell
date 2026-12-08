@@ -1,4 +1,4 @@
-# 小壳 iOS 0.9
+# 小壳 iOS 1.0
 
 SwiftUI + WKWebView 的 iOS 客户端。它复用 `tools.json` 与 WebDAV 同步协议，工具卡片和 Android / 桌面保持一致；不共享 Cookie 和登录态。
 
@@ -6,7 +6,7 @@ SwiftUI + WKWebView 的 iOS 客户端。它复用 `tools.json` 与 WebDAV 同步
 
 - 源码、XcodeGen 工程描述、GitHub Actions 模拟器构建已落地。
 - 6 张内置工具图标已打进 `WebApp/assets/tool-icons/`；`v0.8.0-ios` 模拟器资产已更新为带图标的新构建，校验见 [`docs/ios-0.8.0-verification.md`](../docs/ios-0.8.0-verification.md)。
-- 0.9.0 源码新增 VisionKit 扫码页（`Views/ToolScannerSheet.swift`）与 `tinyshell.tool` 二维码导入/更新；本机没有 macOS / Xcode，未重新出包。
+- 1.0 源码保留 VisionKit 扫码页（`Views/ToolScannerSheet.swift`）与 `tinyshell.tool` 二维码导入/更新，并新增 `tinyshell` URL Scheme 与 `HomeView.handleOpenURL`；本机没有 macOS / Xcode，未重新出包。
 - CI 会构建 `TinyShell.app`、在 iPhone 模拟器安装并启动，输出截图。
 - 未申请 Apple Developer 签名，因此还没有 `.ipa`、TestFlight 或 App Store 包；`.github/workflows/ios-release.yml` 已写好，补齐证书与描述文件后可出 IPA 并上传 TestFlight。
 - 真机安装必须用你自己的 Apple Developer Team 重新签名。
@@ -50,7 +50,7 @@ xcodebuild \
 - WebDAV 同步：`GET` / `PUT`、`If-Match`、412 重试、按 id + `updatedAt` 合并、30 天墓碑。
 - 密码写入 iOS Keychain，不进入 `tools.json` 或 UserDefaults。
 - 不导出 EXE，不执行任意脚本，不同步 Cookie、缓存、窗口状态。
-- 0.9 仍使用应用级 WKWebView 数据存储，不承诺每张卡独立 Cookie 仓；后续再评估 `WKWebsiteDataStore` 隔离。
+- 1.0 仍使用应用级 WKWebView 数据存储，不承诺每张卡独立 Cookie 仓；后续再评估 `WKWebsiteDataStore` 隔离。
 - 应用本身不收集数据；访问的第三方网页工具由各站点处理自己的数据。
 
 ## 目录

@@ -814,6 +814,30 @@
     font: 10.5px/1.7 var(--font-mono);
   }
   .sync-note.on { border-color: rgba(45, 212, 191, .28); color: #9fded6; }
+  .sync-history {
+    margin-top: 12px; border: 1px solid #26313d; border-radius: 8px;
+    background: #0b1117; padding: 9px 10px;
+  }
+  .sync-history-head { display: flex; align-items: center; justify-content: space-between; }
+  .sync-history-head strong { color: #8c99a6; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
+  .sync-history-refresh {
+    border: 0; background: transparent; color: #6f7d8a; font: inherit;
+    font-size: 9.5px; cursor: pointer; padding: 0;
+  }
+  .sync-history-refresh:hover { color: var(--text); }
+  .sync-history-list { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; max-height: 120px; overflow: auto; }
+  .sync-history-item {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+    gap: 8px; padding: 5px 6px; border-radius: 5px; background: #0e161e;
+  }
+  .sync-history-item span { color: #7b8895; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sync-history-item em { font-style: normal; color: #9fc8ff; font-size: 9px; }
+  .sync-history-item button {
+    border: 1px solid #2b3946; border-radius: 4px; background: transparent;
+    color: #95a2ae; font: inherit; font-size: 9px; padding: 3px 6px; cursor: pointer;
+  }
+  .sync-history-item button:hover { color: var(--text); border-color: #3b4d5d; }
+  .sync-history-empty { color: #5f6d7a; font-size: 9.5px; }
   .version-btn {
     margin-left: auto;
     display: inline-flex;
@@ -1213,8 +1237,87 @@
   .perm-choices button.is-active[data-value="allow"] { background: rgba(61,190,139,.14); color: #86e8c0; }
   .perm-choices button.is-active[data-value="deny"] { background: rgba(228,106,106,.14); color: #ffaaa4; }
   .perm-hint { margin-top: 10px; }
+  .site-perm {
+    margin-top: 14px; border: 1px solid #27323f; border-radius: 10px;
+    background: #0d1319; padding: 12px;
+  }
+  .site-perm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .site-perm-head strong { color: var(--text); font-size: 12px; font-weight: 600; }
+  .site-perm-head span { color: #687684; font-size: 10px; }
+  .site-perm-add { display: grid; grid-template-columns: minmax(0, 1fr) 92px 78px auto; gap: 6px; margin-top: 10px; }
+  .perm-input, .perm-select {
+    height: 28px; border: 1px solid #26313d; border-radius: 6px;
+    background: #090e13; color: var(--text); font: inherit; font-size: 10.5px; padding: 0 7px;
+  }
+  .perm-input::placeholder { color: #52606d; }
+  .site-add {
+    height: 28px; border: 1px solid rgba(45,212,191,.35); border-radius: 6px;
+    background: rgba(45,212,191,.08); color: #9fded6; font: inherit; font-size: 10px; padding: 0 9px; cursor: pointer;
+  }
+  .site-rules { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .site-rule {
+    display: grid; grid-template-columns: minmax(0, 1fr) 70px 60px auto;
+    align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #1d2731;
+    border-radius: 6px; background: #0a1015;
+  }
+  .site-rule code { color: #9fc8ff; font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
+  .site-rule span { color: #7d8b99; font-size: 9.5px; }
+  .site-rule em { font-style: normal; font-size: 9.5px; color: #9fded6; }
+  .site-rule em.deny { color: #ffaaa4; }
+  .site-rule em.ask { color: #f5cf87; }
+  .site-rule button { border: 0; background: transparent; color: #6d7b89; font: inherit; font-size: 9.5px; cursor: pointer; }
+  .perm-audit { margin-top: 9px; color: #5f6d7a; font-size: 9.5px; line-height: 1.5; }
 
   .qr-modal { width: min(420px, 100%); }
+  .store-modal { width: min(780px, 100%); }
+  .store-filters {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px;
+  }
+  .store-filter {
+    border: 1px solid var(--line); background: #0e1319; color: #91a0af;
+    border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 10.5px;
+    cursor: pointer;
+  }
+  .store-filter.is-on { border-color: rgba(45,212,191,.5); color: #9fded6; background: rgba(45,212,191,.08); }
+  .store-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px; max-height: 52vh; overflow: auto; padding-right: 4px;
+  }
+  .store-card {
+    border: 1px solid var(--line); border-radius: 10px; background: #0d1218;
+    padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .store-card-top { display: flex; align-items: center; gap: 8px; }
+  .store-mark {
+    width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    color: #061015; font-weight: 700; font-size: 11px; flex: none;
+  }
+  .store-card strong { color: var(--text); font-size: 12.5px; font-weight: 600; }
+  .store-card p { margin: 0; color: #7e8c9b; font-size: 10.5px; line-height: 1.55; }
+  .store-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .store-tags span { color: #647382; border: 1px solid #1d2732; border-radius: 4px; padding: 1px 5px; font-size: 9px; }
+  .store-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+  .store-cat { color: #607080; font-size: 9.5px; }
+  .store-install {
+    border: 1px solid rgba(45,212,191,.35); border-radius: 6px; background: rgba(45,212,191,.08);
+    color: #9fded6; padding: 4px 9px; font: inherit; font-size: 10px; cursor: pointer;
+  }
+  .store-install:disabled { border-color: #26313c; background: #11161c; color: #5e6b77; cursor: default; }
+  .scene-row {
+    display: flex; align-items: stretch; gap: 8px; overflow-x: auto;
+    margin: 0 0 16px; padding-bottom: 2px;
+  }
+  .scene-chip {
+    flex: none; display: flex; align-items: center; gap: 9px;
+    border: 1px solid var(--line); border-radius: 9px; background: #0c1117;
+    color: inherit; padding: 8px 12px; font: inherit; text-align: left; cursor: pointer;
+  }
+  .scene-chip:hover { border-color: rgba(45,212,191,.35); background: #101820; }
+  .scene-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .scene-chip strong { display: block; color: var(--text); font-size: 11px; font-weight: 600; }
+  .scene-chip span { display: block; color: #6e7b88; font-size: 9.5px; margin-top: 2px; }
+  .scene-chip em { color: #8fa0ae; font-style: normal; font-size: 9.5px; }
+
   .qr-box {
     display: grid;
     place-items: center;
@@ -1442,6 +1545,10 @@
           <input id="q" type="search" placeholder="搜索工具或功能" aria-label="搜索工具" autocomplete="off" spellcheck="false">
           <kbd>Ctrl K</kbd>
         </div>
+        <button class="ghost-btn" id="store-open" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.2 12H5.2z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
+          <span>商店</span>
+        </button>
         <button class="ghost-btn" id="new-tool" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
           <span>添加工具</span>
@@ -1466,6 +1573,8 @@
           <div class="stat-split"><em id="hero-online">0 在线</em><em id="hero-local">0 本地</em></div>
         </div>
       </section>
+
+      <section class="scene-row" id="scene-row" hidden aria-label="场景"></section>
 
       <section class="group" data-group="online">
         <div class="section-head">
@@ -1518,7 +1627,7 @@
         <span>更多</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v1.9.0</span>
+        <span id="version">v2.0.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1650,6 +1759,14 @@
     </div>
     <p class="hint" id="sync-pass-hint">密码用 Windows DPAPI 加密后只保存在本机；留空表示不修改已保存的密码。</p>
 
+    <div class="sync-history">
+      <div class="sync-history-head">
+        <strong>历史快照</strong>
+        <button class="sync-history-refresh" id="sync-history-refresh" type="button">刷新</button>
+      </div>
+      <div class="sync-history-list" id="sync-history-list"></div>
+    </div>
+
     <div class="sync-note" id="sync-note">尚未同步。</div>
     <div class="modal-error" id="sync-error" hidden></div>
 
@@ -1686,6 +1803,29 @@
       <button class="modal-btn" id="qr-copy" type="button">复制二维码内容</button>
       <span class="spacer"></span>
       <button class="modal-btn modal-primary" id="qr-done" type="button">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="store-modal" hidden>
+  <div class="modal store-modal" role="dialog" aria-modal="true" aria-labelledby="store-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">TOOL STORE</div>
+        <h2 id="store-title">工具商店</h2>
+        <p class="modal-sub">精选网页工具，一键加入工作台；只写卡片，不预装登录态。</p>
+      </div>
+      <button class="modal-close" id="store-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+    <div class="store-filters" id="store-filters"></div>
+    <div class="store-grid" id="store-grid"></div>
+    <div class="modal-error" id="store-error" hidden></div>
+    <div class="modal-foot">
+      <span class="hint" style="margin:0;color:#697786">装好后可在卡片右键继续编辑</span>
+      <span class="spacer"></span>
+      <button class="modal-btn" id="store-done" type="button">完成</button>
     </div>
   </div>
 </div>
@@ -1748,7 +1888,34 @@
       </div>
     </div>
 
-    <p class="hint perm-hint">策略只影响网页工具，不会读取或上传工具里的内容；登录态仍按工具单独保存。</p>
+    <div class="site-perm">
+      <div class="site-perm-head">
+        <strong>按站点覆盖</strong>
+        <span>支持 example.com 或 *.example.com</span>
+      </div>
+      <div class="site-perm-add">
+        <input class="perm-input" id="perm-host" placeholder="example.com" autocomplete="off" spellcheck="false">
+        <select class="perm-select" id="perm-key" aria-label="权限类型">
+          <option value="camera">摄像头</option>
+          <option value="microphone">麦克风</option>
+          <option value="clipboard">剪贴板</option>
+          <option value="notifications">通知</option>
+          <option value="geolocation">定位</option>
+          <option value="sensors">传感器</option>
+          <option value="other">其他</option>
+        </select>
+        <select class="perm-select" id="perm-policy" aria-label="站点策略">
+          <option value="allow">允许</option>
+          <option value="ask">询问</option>
+          <option value="deny">拒绝</option>
+        </select>
+        <button class="site-add" id="perm-add-site" type="button">添加</button>
+      </div>
+      <div class="site-rules" id="perm-site-rules"></div>
+      <div class="perm-audit" id="perm-audit"></div>
+    </div>
+
+    <p class="hint perm-hint">策略只影响网页工具，不会读取或上传工具里的内容；站点规则优先于全局策略。</p>
     <div class="modal-error" id="perm-error" hidden></div>
     <div class="modal-foot">
       <span class="spacer"></span>
@@ -1825,6 +1992,14 @@
   var recentIds = [];
   var workspaceItems = [];
   var toolById = Object.create(null);
+  var storeState = { items: [], categories: [], filter: '全部' };
+  var sceneItems = [];
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
 
   function pad2(n) {
     n = Number(n) || 0;
@@ -1951,6 +2126,119 @@
     return Promise.resolve(window.prompt(title, initial || ''));
   }
 
+  function openStore() {
+    if (!api || !api.listStore) { toast('当前版本还没有工具商店。'); return; }
+    api.listStore().then(function (res) {
+      storeState.items = (res && res.items) || [];
+      storeState.categories = (res && res.categories) || [];
+      storeState.filter = '全部';
+      byId('store-error').hidden = true;
+      byId('store-modal').hidden = false;
+      document.body.classList.add('modal-open');
+      renderStore();
+    }).catch(function (err) { toast('读取商店失败：' + err.message); });
+  }
+
+  function closeStore() {
+    byId('store-modal').hidden = true;
+    if (byId('tool-modal').hidden && byId('sync-modal').hidden && byId('perm-modal').hidden &&
+        byId('intro-modal').hidden && byId('qr-modal').hidden) {
+      document.body.classList.remove('modal-open');
+    }
+  }
+
+  function renderStore() {
+    var filters = byId('store-filters');
+    var grid = byId('store-grid');
+    var categories = ['全部'].concat(storeState.categories || []);
+    filters.innerHTML = '';
+    categories.forEach(function (cat) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'store-filter' + (storeState.filter === cat ? ' is-on' : '');
+      btn.textContent = cat;
+      btn.addEventListener('click', function () { storeState.filter = cat; renderStore(); });
+      filters.appendChild(btn);
+    });
+
+    var items = storeState.items.filter(function (item) {
+      return storeState.filter === '全部' || item.category === storeState.filter;
+    });
+    grid.innerHTML = '';
+    if (!items.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;min-height:120px">这个分类还没有条目</div>';
+      return;
+    }
+    items.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'store-card';
+      var initial = (item.name || '?').trim().charAt(0).toUpperCase();
+      var tags = (item.tags || []).slice(0, 4).map(function (tag) { return '<span>' + esc(tag) + '</span>'; }).join('');
+      card.innerHTML =
+        '<div class="store-card-top">' +
+          '<div class="store-mark" style="background:' + esc(item.color || '#4F9BFF') + '">' + esc(initial) + '</div>' +
+          '<div><strong>' + esc(item.name) + '</strong><p>' + esc(item.description) + '</p></div>' +
+        '</div>' +
+        '<div class="store-tags">' + tags + '</div>' +
+        '<div class="store-card-foot"><span class="store-cat">' + esc(item.category) + '</span>' +
+          '<button class="store-install" type="button" data-store-id="' + esc(item.id) + '"' +
+          (item.installed ? ' disabled' : '') + '>' + (item.installed ? '已在工作台' : '添加到工作台') + '</button></div>';
+      card.querySelector('.store-install').addEventListener('click', function () {
+        if (item.installed) return;
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = '正在添加…';
+        api.installStoreItem(item.id).then(function (res) {
+          if (res && res.tools) render(res.tools);
+          refreshStatuses(true);
+          item.installed = true;
+          renderStore();
+          toast('已添加「' + item.name + '」');
+        }).catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = '添加到工作台';
+          byId('store-error').hidden = false;
+          byId('store-error').textContent = String(err.message || err).replace(/^Error:\s*/i, '');
+        });
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function loadScenes() {
+    if (!api || !api.listScenes) return;
+    api.listScenes().then(function (res) {
+      sceneItems = (res && res.items) || [];
+      renderScenes();
+    }).catch(function () { /* 场景是可选功能 */ });
+  }
+
+  function renderScenes() {
+    var row = byId('scene-row');
+    row.innerHTML = '';
+    row.hidden = !sceneItems.length;
+    sceneItems.forEach(function (scene) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'scene-chip';
+      chip.innerHTML =
+        '<span class="scene-dot" style="background:' + esc(scene.color || '#2DD4BF') + '"></span>' +
+        '<span><strong>' + esc(scene.name) + '</strong><span>' + esc(scene.description) + '</span></span>' +
+        '<em>' + (scene.ready || 0) + '/' + (scene.total || 0) + '</em>';
+      chip.addEventListener('click', function () {
+        if (!api || !api.openScene) return;
+        api.openScene(scene.id).then(function (res) {
+          if (res && res.opened) {
+            toast('已打开 ' + res.opened + ' 个工具' + (res.missing && res.missing.length ? '，缺少 ' + res.missing.length + ' 个' : ''));
+          } else {
+            toast('这个场景还没有可用的工具，先去商店安装');
+          }
+        }).catch(function (err) { toast('打开场景失败：' + err.message); });
+      });
+      row.appendChild(chip);
+    });
+  }
+
   function saveWorkspacePrompt() {
     if (!api) return;
     askText('保存工作区', '工作区 ' + new Date().toLocaleDateString(),
@@ -2058,6 +2346,7 @@
   function commandActions() {
     return [
       { type: 'action', title: '添加工具', sub: '新建一张在线或本地工具卡片', icon: 'edit', run: function () { openEditor(null); } },
+      { type: 'action', title: '工具商店', sub: '精选网页工具，一键加入工作台', icon: 'open', run: openStore },
       { type: 'action', title: '检查更新', sub: '检查并安装小壳新版本', icon: 'exe', run: checkForUpdate },
       { type: 'action', title: '权限与隐私', sub: '摄像头、麦克风、剪贴板、通知等网页权限', icon: 'edit', run: openPermissions },
       { type: 'action', title: '配置同步', sub: '用 WebDAV 同步工具卡片', icon: 'shortcut', run: openSync },
@@ -2275,14 +2564,21 @@
 
   var qrPayload = '';
 
-  function showToolQr(tool) {
+  function showToolQr(tool, mode) {
     if (!api || !api.toolQr) return;
-    api.toolQr(tool.id).then(function (res) {
+    var share = mode === 'share';
+    if (share && !api.shareQr) { toast('当前版本还没有分享二维码。'); return; }
+    (share ? api.shareQr(tool.id) : api.toolQr(tool.id)).then(function (res) {
       if (!res || !res.dataUri) throw new Error('没有生成二维码');
       qrPayload = res.payload || '';
       byId('qr-img').src = res.dataUri;
       byId('qr-name').textContent = res.name || tool.name;
       byId('qr-link').textContent = tool.location || '';
+      byId('qr-title').textContent = share ? '手机打开这个工具' : '手机扫码添加';
+      var sub = byId('qr-title').nextElementSibling;
+      if (sub) sub.textContent = share
+        ? '用手机相机或小壳扫码，识别出网址后可直接打开。'
+        : '用手机小壳的“扫码添加工具”读取这张卡，名称、地址和说明会一起过去。';
       byId('qr-modal').hidden = false;
       document.body.classList.add('modal-open');
     }).catch(function (err) {
@@ -2394,6 +2690,26 @@
     qrBtn.setAttribute('role', 'menuitem');
     qrBtn.innerHTML = svgIcon('open') + '<span>手机扫码添加</span>';
     qrBtn.addEventListener('click', function () { closeCtx(); showToolQr(tool); });
+
+    if (tool.kind === 'online' || (tool.location || '').indexOf('http') === 0) {
+      var shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.innerHTML = icon('open') + '<span>手机打开链接</span>';
+      shareBtn.addEventListener('click', function () { closeCtx(); showToolQr(tool, 'share'); });
+      menu.insertBefore(shareBtn, qrBtn.nextSibling);
+
+      var cacheBtn = document.createElement('button');
+      cacheBtn.type = 'button';
+      cacheBtn.innerHTML = icon('exe') + '<span>离线副本</span>';
+      cacheBtn.addEventListener('click', function () {
+        closeCtx();
+        if (!api || !api.openOfflineCache) { toast('当前版本还没有离线副本。'); return; }
+        api.openOfflineCache(tool.id).catch(function (err) {
+          toast(err && err.message ? err.message : String(err));
+        });
+      });
+      menu.insertBefore(cacheBtn, shareBtn.nextSibling);
+    }
 
     var fileOpen = document.createElement('button');
     fileOpen.type = 'button';
@@ -2718,6 +3034,57 @@
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     });
+    renderPermissionSites();
+  }
+
+  var permLabels = {
+    camera: '摄像头', microphone: '麦克风', clipboard: '剪贴板',
+    notifications: '通知', geolocation: '定位', sensors: '传感器', other: '其他'
+  };
+
+  function renderPermissionSites() {
+    var list = byId('perm-site-rules');
+    var sites = permState.sites || [];
+    list.innerHTML = '';
+    if (!sites.length) {
+      list.innerHTML = '<span style="color:#5f6d7a;font-size:9.5px">还没有站点规则，全部按上面的全局策略处理。</span>';
+    }
+    sites.forEach(function (rule, index) {
+      var row = document.createElement('div');
+      row.className = 'site-rule';
+      row.innerHTML =
+        '<code>' + esc(rule.host) + '</code>' +
+        '<span>' + esc(permLabels[rule.key] || rule.key) + '</span>' +
+        '<em class="' + esc(rule.policy) + '">' + (rule.policy === 'allow' ? '允许' : rule.policy === 'deny' ? '拒绝' : '询问') + '</em>' +
+        '<button type="button" data-site-index="' + index + '">移除</button>';
+      row.querySelector('button').addEventListener('click', function () {
+        permState.sites.splice(index, 1);
+        renderPermissionSites();
+      });
+      list.appendChild(row);
+    });
+    var audit = byId('perm-audit');
+    var entries = permState.audit || [];
+    audit.textContent = entries.length
+      ? '最近：' + entries.slice(0, 4).map(function (a) {
+          return (a.host || '未知站点') + ' ' + (permLabels[a.key] || a.key) + ' → ' + (a.result === 'allow' ? '允许' : '拒绝');
+        }).join(' · ')
+      : '还没有权限请求记录。';
+  }
+
+  function addPermissionSite() {
+    var host = (byId('perm-host').value || '').trim().toLowerCase();
+    if (!host) { byId('perm-host').focus(); return; }
+    host = host.replace(/^https?:\/\//, '').split('/')[0].replace(/\.$/, '');
+    if (!host || /\s/.test(host)) { toast('域名格式不对'); return; }
+    var key = byId('perm-key').value;
+    var policy = byId('perm-policy').value;
+    permState.sites = permState.sites || [];
+    var existing = permState.sites.find(function (r) { return r.host === host && r.key === key; });
+    if (existing) existing.policy = policy;
+    else permState.sites.push({ host: host, key: key, policy: policy });
+    byId('perm-host').value = '';
+    renderPermissionSites();
   }
 
   function openPermissions() {
@@ -2766,6 +3133,47 @@
     });
   }
 
+  function loadSyncHistory() {
+    if (!api || !api.listSyncHistory) {
+      byId('sync-history-list').innerHTML = '<span class="sync-history-empty">当前版本还没有同步历史。</span>';
+      return;
+    }
+    api.listSyncHistory().then(function (res) {
+      var items = (res && res.items) || [];
+      var list = byId('sync-history-list');
+      list.innerHTML = '';
+      if (!items.length) {
+        list.innerHTML = '<span class="sync-history-empty">同步后会自动保留最近 20 个快照。</span>';
+        return;
+      }
+      items.forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'sync-history-item';
+        row.innerHTML =
+          '<span>' + esc(item.at) + ' · ' + (item.kind === 'remote' ? '远端' : '合并后') + '</span>' +
+          '<em>' + (item.count || 0) + ' 张</em>' +
+          '<button type="button">恢复</button>';
+        row.querySelector('button').addEventListener('click', function () {
+          if (!window.confirm('恢复这个快照会替换当前工具卡片，确定继续？')) return;
+          row.querySelector('button').disabled = true;
+          api.restoreSyncHistory(item.id).then(function (res) {
+            render((res && res.tools) || []);
+            applyFilter();
+            toast('已恢复 ' + ((res && res.restored) || 0) + ' 张卡片');
+            loadSyncHistory();
+          }).catch(function (err) {
+            toast(err && err.message ? err.message : String(err));
+            row.querySelector('button').disabled = false;
+          });
+        });
+        list.appendChild(row);
+      });
+    }).catch(function (err) {
+      byId('sync-history-list').innerHTML = '<span class="sync-history-empty">' +
+        esc(err && err.message ? err.message : String(err)) + '</span>';
+    });
+  }
+
   function openSync() {
     if (!api) return;
     api.getSyncConfig().then(function (cfg) {
@@ -2775,6 +3183,7 @@
       byId('sync-error').hidden = true;
       byId('sync-error').textContent = '';
       updateSyncView(cfg);
+      loadSyncHistory();
       byId('sync-modal').hidden = false;
       document.body.classList.add('modal-open');
       setTimeout(function () { byId('sync-url').focus(); }, 30);
@@ -2859,7 +3268,11 @@
         ' · 新增 ' + (res.added || 0) + ' / 更新 ' + (res.updated || 0) +
         ' / 删除 ' + (res.deleted || 0) + ' · 共 ' + total + ' 张';
       byId('sync-note').classList.add('on');
-      toast(changed ? '同步完成，已更新 ' + changed + ' 张卡片' : '同步完成，已经是最新');
+      var conflicts = Number(res.conflicts) || 0;
+      toast(conflicts
+        ? '同步完成，有 ' + conflicts + ' 张卡片两边都改过，已按较新时间合并'
+        : (changed ? '同步完成，已更新 ' + changed + ' 张卡片' : '同步完成，已经是最新'));
+      loadSyncHistory();
       api.getSyncConfig().then(updateSyncView).catch(function () { /* ignore */ });
     }).catch(function (err) {
       var message = err && err.message ? err.message : String(err);
@@ -3563,6 +3976,7 @@
         }).catch(function () { });
       }
       api.getSyncConfig().then(updateSyncView).catch(function () { /* 同步是可选功能 */ });
+      loadScenes();
       scheduleStatusCheck(false);
       setInterval(function () { refreshStatuses(true); }, 5 * 60 * 1000);
     } catch (err) {
@@ -3607,6 +4021,12 @@
   });
   byId('empty-reset').addEventListener('click', resetTools);
   byId('check-update').addEventListener('click', checkForUpdate);
+  byId('store-open').addEventListener('click', openStore);
+  byId('store-close').addEventListener('click', closeStore);
+  byId('store-done').addEventListener('click', closeStore);
+  byId('store-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeStore();
+  });
   byId('sync-config').addEventListener('click', openSync);
   byId('more-tools').addEventListener('click', openPalette);
   byId('download-center').addEventListener('click', function () {
@@ -3615,6 +4035,7 @@
   });
   byId('sync-close').addEventListener('click', closeSync);
   byId('sync-cancel').addEventListener('click', closeSync);
+  byId('sync-history-refresh').addEventListener('click', loadSyncHistory);
   byId('sync-save').addEventListener('click', saveSyncOnly);
   byId('sync-form').addEventListener('submit', runSync);
   byId('sync-modal').addEventListener('click', function (e) {
@@ -3630,6 +4051,10 @@
 
   byId('perm-close').addEventListener('click', closePermissions);
   byId('perm-cancel').addEventListener('click', closePermissions);
+  byId('perm-add-site').addEventListener('click', addPermissionSite);
+  byId('perm-host').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); addPermissionSite(); }
+  });
   byId('perm-save').addEventListener('click', savePermissions);
   byId('perm-modal').addEventListener('click', function (e) {
     if (e.target === this) { closePermissions(); return; }
@@ -3763,6 +4188,7 @@
 </script>
 </body>
 </html>
+
 
 
 

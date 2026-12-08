@@ -1,5 +1,38 @@
 # 变更记录
 
+## [2.0.0] - 2026-12-08
+
+工作台扩展：工具商店、场景、站点权限、同步历史、离线副本与手机互传。
+
+### 新增
+
+- **工具商店**：`app/store.json` 内置 12 个常用网页工具，分图像 / 开发 / 设计 / 效率四类；首页顶栏「商店」打开网格，可筛选、搜索并一键加入工作台。加入时查重，创建带「商店」角标的卡片并写回 `tools.json`。
+- **场景**：`app/scenes.json` 提供「设计草图」「专注写作」「图片快修」「开发调试」四个场景，支持 `store:` 前缀引用商店条目；首页场景条一次打开整组工具，返回打开数量与缺失项。
+- **按站点权限与审计**：`UiSettings.SitePermissions` 保存 host → 权限类型 → 策略；`OnPermissionRequested` 先匹配 `example.com` 或 `*.example.com` 站点规则，再回退全局策略。每次 allow / deny / ask 写入 `PermissionAudit`，保留最近 60 条并显示来源。
+- **同步冲突与历史回滚**：`SyncService` 在非首次同步时比较本地与远端 `updatedAt`，两边都晚于上次同步且 hash 不同则计入冲突；每次同步保存合并后与同步前远端两份快照，索引 `sync-history.json`，最多 20 条，可在同步面板恢复。
+- **扫码互传**：桌面新增 `shareQr(toolId)`，生成只含 `name/url` 的 `tinyshell.link` 二维码；Android 1.0 接受 `ACTION_SEND` 文本与 `tinyshell://link`，解析后提示「添加」或「打开」已有卡片；iOS 源码补 `CFBundleURLTypes` 与 `.onOpenURL`。
+- **离线工作台**：在线工具页 `NavigationCompleted` 后自动抽取正文，写入 `offline/cache/<toolId>/index.html` 与 `meta.json`；`listOfflineCache` / `openOfflineCache` 支持查看与打开离线副本，不新增卡片。
+- **Android 1.0.0**：版本号 1000 / 1.0.0，release APK 3,017,744 B；模拟器实测系统分享 `https://example.com/` 弹出「从手机分享添加」，`tinyshell://link?url=https://tinypng.com/` 识别为「已经在卡片里」并可打开。
+- **iOS 1.0 源码**：`project.yml` 升到 1.0.0 / 1000，加入 `tinyshell` URL Scheme 与 `HomeView.handleOpenURL`；本机无 macOS / Xcode，未编译出包。
+
+### 验证
+
+- Windows `build.ps1`：`dist/TinyShell.exe` 5,433,344 B，SHA-256 `4aad8a8f45a9b7bcf814bca471f199a1f7a723e4d9a810ea916842739c0299e2`。
+- 商店：12 张卡、5 个分类；安装第一项后工具数 14→15，按钮变「已在工作台」。
+- 场景：`openScene('scene-focus')` 返回 `opened=2, missing=[]`。
+- 站点权限：`example.com geolocation=deny` 保存后，页面 `navigator.geolocation` 返回 `denied:1`，审计来源 `site:example.com`。
+- 同步历史：`listSyncHistory` 返回 1 条，`restoreSyncHistory('sh-test')` 恢复 1 张卡。
+- 扫码互传：`shareQr('caoliao')` 返回 `tinyshell.link` payload 与 dataUri。
+- 离线缓存：打开草料二维码后生成 9,771 B 快照，`openOfflineCache('caoliao')` 返回 `cache-caoliao`。
+- 截图：`docs/windows-2.0-home.png`、`windows-2.0-store.png`、`windows-2.0-install.png`、`windows-2.0-permissions.png`、`windows-2.0-sync-history.png`、`docs/android-1.0-share.png`、`docs/android-1.0-link.png`。
+
+### 已知边界
+
+- macOS / Linux Tauri 壳仍停在 0.7.4，未补齐 2.0 的商店、站点权限与同步历史。
+- iOS 1.0 只有源码与 URL Scheme 配置，没有 macOS / Xcode 环境，未生成 `.ipa`。
+- 同步冲突检测已用本地快照验证，尚未用真实 WebDAV 双端并发写入制造冲突。
+- 离线缓存只覆盖桌面在线页，复杂 Web 应用可能抽不到正文；Android / iOS 未实现离线快照。
+
 ## [1.9.0] - 2026-12-08
 
 添加与权限：一键建卡自动识别、权限与隐私中心、手机扫码添加。

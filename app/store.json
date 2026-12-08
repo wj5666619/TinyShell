@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08",
+  "items": [
+    {
+      "id": "squoosh",
+      "name": "Squoosh",
+      "description": "Google 的图片压缩工具，支持 WebP、AVIF 和尺寸裁剪，全部在浏览器本地完成。",
+      "url": "https://squoosh.app/",
+      "category": "图像",
+      "color": "#7C9DFF",
+      "tags": ["压缩", "格式转换", "本地处理"]
+    },
+    {
+      "id": "svgomg",
+      "name": "SVGOMG",
+      "description": "可视化压缩 SVG，实时预览体积变化，适合图标和插画导出前清理。",
+      "url": "https://jakearchibald.github.io/svgomg/",
+      "category": "图像",
+      "color": "#F59E0B",
+      "tags": ["SVG", "压缩", "图标"]
+    },
+    {
+      "id": "remove-bg",
+      "name": "remove.bg",
+      "description": "一键抠掉照片背景，支持人物、产品和宠物，免费额度按月计算。",
+      "url": "https://www.remove.bg/zh",
+      "category": "图像",
+      "color": "#22C55E",
+      "tags": ["抠图", "透明底", "产品图"]
+    },
+    {
+      "id": "jsoncrack",
+      "name": "JSON Crack",
+      "description": "把 JSON 变成可折叠的节点图，排查嵌套结构和接口返回很直观。",
+      "url": "https://jsoncrack.com/editor",
+      "category": "开发",
+      "color": "#38BDF8",
+      "tags": ["JSON", "可视化", "调试"]
+    },
+    {
+      "id": "regex101",
+      "name": "Regex101",
+      "description": "正则表达式在线调试，逐段解释匹配、捕获组和替换结果。",
+      "url": "https://regex101.com/",
+      "category": "开发",
+      "color": "#A78BFA",
+      "tags": ["正则", "调试", "替换"]
+    },
+    {
+      "id": "hoppscotch",
+      "name": "Hoppscotch",
+      "description": "轻量 API 调试台，支持 REST、GraphQL 和 WebSocket，打开就能发请求。",
+      "url": "https://hoppscotch.io/",
+      "category": "开发",
+      "color": "#34D399",
+      "tags": ["API", "HTTP", "GraphQL"]
+    },
+    {
+      "id": "it-tools",
+      "name": "IT Tools",
+      "description": "开发者小工具合集：哈希、Base64、时间戳、UUID、颜色转换等一站齐。",
+      "url": "https://it-tools.tech/",
+      "category": "开发",
+      "color": "#60A5FA",
+      "tags": ["编码", "哈希", "转换"]
+    },
+    {
+      "id": "tldraw",
+      "name": "tldraw",
+      "description": "极简白板，适合画流程图、界面草图和临时讨论，支持导出图片。",
+      "url": "https://www.tldraw.com/",
+      "category": "设计",
+      "color": "#FB7185",
+      "tags": ["白板", "流程图", "草图"]
+    },
+    {
+      "id": "ray-so",
+      "name": "Ray.so",
+      "description": "把代码片段做成好看的分享图，支持主题、边框和导出 PNG。",
+      "url": "https://ray.so/",
+      "category": "设计",
+      "color": "#F472B6",
+      "tags": ["代码截图", "分享图", "导出"]
+    },
+    {
+      "id": "pdf24",
+      "name": "PDF24 Tools",
+      "description": "PDF 合并、拆分、压缩、OCR 和格式转换，常用文档处理集中在一个页面。",
+      "url": "https://tools.pdf24.org/zh/",
+      "category": "效率",
+      "color": "#FBBF24",
+      "tags": ["PDF", "合并", "OCR"]
+    },
+    {
+      "id": "wormhole",
+      "name": "Wormhole",
+      "description": "端到端加密的临时文件分享，链接过期自动销毁，适合传大文件。",
+      "url": "https://wormhole.app/",
+      "category": "效率",
+      "color": "#2DD4BF",
+      "tags": ["传文件", "加密", "临时链接"]
+    },
+    {
+      "id": "carbon",
+      "name": "Carbon",
+      "description": "把代码变成可分享的图片，支持多种语法主题和窗口样式。",
+      "url": "https://carbon.now.sh/",
+      "category": "设计",
+      "color": "#94A3B8",
+      "tags": ["代码截图", "分享", "主题"]
+    }
+  ]
+}

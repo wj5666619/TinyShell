@@ -1,17 +1,16 @@
 # 小壳工作台 TinyShell
 
-> Windows 1.9.0 把网页工具收进一个 5.16 MB 的窗口，14 张内置卡片覆盖在线工具、本地页面与 8 个实验室功能；1.9 新增一键建卡自动识别、权限与隐私中心、手机扫码添加；1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心和文件拖出继续保留。手机上是 2.88 MB 的 Android 0.9.0 应用，顶部「扫」可直接导入电脑卡片，并支持 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 0.9 源码用 SwiftUI + WKWebView 接入。
+> Windows 2.0.0 把网页工具收进一个 5.18 MB 的窗口，新增工具商店与一键导入、四个使用场景、按站点权限与审计、同步冲突与历史回滚、离线工作台和扫码互传；1.9 的一键建卡、权限中心和手机扫码继续保留。手机上是 2.88 MB 的 Android 1.0.0 应用，支持从系统分享或 tinyshell:// 链接直接建卡，并保留 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 仍用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
 
-![小壳工作台 1.9.0](docs/windows-1.9.0.png)
+![小壳工作台 2.0.0](docs/windows-2.0-home.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [0.4 交互演示（历史）](docs/demo-0.4.0.gif) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 1.9.0](https://github.com/wj5666619/TinyShell/releases/tag/v1.9.0) · [1.9.0 发布说明](docs/release-1.9.0.md) · [0.7.2 桌面预览](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop) · [源码](https://github.com/wj5666619/TinyShell) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 2.0.0](https://github.com/wj5666619/TinyShell/releases/tag/v2.0.0) · [2.0.0 发布说明](docs/release-2.0.0.md) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
-小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 1.9.0 保留多标签、托盘、独立工具会话、桌面快捷方式、WebDAV 同步和单页 EXE，并在 1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获之上，新增一键建卡（自动识别标题、说明、图标与主题色）、权限与隐私中心、手机扫码添加；1.8 的分组/收藏/最近使用、双工具并排、独立窗口、统一下载中心与文件拖出继续保留；0.6 起有了 Android 客户端，0.7 起支持 3 个工具标签，0.7.1 起用 Tauri 2 接入 macOS / Linux 并读取统一清单，0.7.2 起支持下载校验与自动替换，0.7.3 起补单实例、托盘、全局热键与窗口恢复，0.7.4 起补命令面板、阅读模式与在线工具状态点，0.8 起有了 iOS 源码与模拟器构建，1.0 的跨平台更新清单已落到 `latest.json` + JSON Schema。
+小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 2.0 新增工具商店与场景条：商店内置 12 个常用网页工具，点一下加入工作台；场景一次打开一组相关工具。权限从全局七项扩展到按站点覆盖，并记录最近 60 条放行/拒绝审计；WebDAV 同步检测双端冲突并保留合并前后快照，可一键恢复；在线工具首次加载后自动保存正文离线副本。Android 1.0 接受系统分享与 tinyshell:// 链接，把手机上的网址直接变成卡片。1.9 的一键建卡、权限中心和扫码添加，1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心，1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获全部保留。
 
+打包出来是 **5.18 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-打包出来是 **5.16 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
-
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
 
 ```
 home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.16 MB) + tools.json + app.json
@@ -27,7 +26,12 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.16 MB)
 - **卡片管理**：顶栏「添加工具」打开表单；卡片右键「编辑卡片 / 删除卡片」。保存后立即重绘首页，并写入本机工具库。
 - **一键建卡**：1.9.0 起添加工具时可只填网页地址，点「自动识别」抓取标题、说明、图标和主题色；网络失败时保留域名与 `favicon.ico` 回退。
 - **权限与隐私**：1.9.0 起把摄像头、麦克风、剪贴板、通知、定位、传感器和其他权限统一设为「询问 / 允许 / 拒绝」，WebView2 请求时按策略放行或弹原生确认。
-- **手机扫码添加**：1.9.0 起在线卡片右键可生成 `tinyshell.tool` 二维码；Android 0.9.0 与 iOS 0.9 源码用相机扫码，按地址新建或更新卡片。
+- **手机扫码添加**：1.9.0 起在线卡片右键可生成 `tinyshell.tool` 二维码；Android 1.0.0 与 iOS 1.0 源码用相机扫码，按地址新建或更新卡片。
+- **工具商店与场景（2.0）**：顶栏「商店」打开 12 个常用网页工具，按图像 / 开发 / 设计 / 效率分类筛选，一键加入工作台；首页场景条可一次打开「设计草图」「专注写作」「图片快修」「开发调试」中的一组工具。
+- **按站点权限与审计（2.0）**：权限中心新增站点规则，支持 `example.com` 与 `*.example.com`，站点规则优先于全局策略；每次放行/拒绝写入最近 60 条审计，显示来源与结果。
+- **同步冲突与历史回滚（2.0）**：WebDAV 同步会检测双端同时修改的卡片，按较新时间合并并在完成时提示；每次同步保留合并后与远端快照，最多 20 条，可在同步面板一键恢复。
+- **扫码互传（2.0）**：在线卡片右键「手机打开链接」生成 `tinyshell.link` 二维码，手机扫码或通过系统分享/`tinyshell://` 链接即可建卡；已有同地址卡片会提示直接打开。
+- **离线工作台（2.0）**：在线工具加载成功后自动用 Readability 抽取正文，保存到本机 `offline/cache`；断网时右键「离线副本」可打开最近一次快照。
 - **拖入网址**：从浏览器把 `http/https` 链接拖到首页，会直接预填「添加工具」表单，名称取域名；文件拖放仍请拖到具体工具页。
 - **标签页**：顶部标签栏，`+` 新建任意网页标签，中键或 `×` 关闭，标签过多时自动横向滚动；退出时保存打开的标签，下次启动恢复（`rememberTabs`，可用 `--open` 跳过）。
 - **工具快捷键**：`Ctrl+1`…`Ctrl+9` 按首页顺序直达前 9 张卡片，`Ctrl+0` 回首页。
@@ -116,7 +120,7 @@ Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView
 
 Android 15 模拟器实际界面：首页页脚显示 `v0.9.0`，4 个在线工具状态点为绿色；TinyPNG 页点 `Aa` 进入深色阅读视图。
 
-<img src="docs/android-0.9.0-home.png" width="180" alt="Android 0.9.0 应用首页"> <img src="docs/android-0.9.0-reader.png" width="180" alt="Android 0.9.0 阅读模式">
+<img src="docs/android-1.0-share.png" width="180" alt="Android 1.0.0 分享添加"> <img src="docs/android-1.0-link.png" width="180" alt="Android 1.0.0 链接识别">
 
 Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher，其余三种用 Lawnchair 15 的 Icon shape 设置。
 
@@ -135,7 +139,7 @@ Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher�
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
 
-安装包签名、模拟器命令面板 / 状态点 / 阅读模式结果见 [Android 0.9.0 校验](docs/android-0.9.0-verification.md)。
+安装包签名、模拟器命令面板 / 状态点 / 阅读模式结果见 [Android 1.0.0 分享与链接实测](docs/android-1.0-verification.md)。
 
 源码在 `android/`，构建需要 JDK 17、Android SDK 35 和 Gradle 8.9：
 

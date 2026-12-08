@@ -22,6 +22,23 @@ public sealed class UiSettings
 
     /// <summary>网页工具权限策略：ask / allow / deny，键为 camera、microphone 等。</summary>
     public Dictionary<string, string> Permissions { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>按域名覆盖权限：host（支持 *.example.com）→ 权限键 → 策略。</summary>
+    public Dictionary<string, Dictionary<string, string>> SitePermissions { get; set; } =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>最近的权限决策，最多保留 60 条，只在本地保存。</summary>
+    public List<PermissionAuditEntry> PermissionAudit { get; set; } = new();
+}
+
+public sealed class PermissionAuditEntry
+{
+    public string At { get; set; } = "";
+    public string Host { get; set; } = "";
+    public string Key { get; set; } = "";
+    public string Policy { get; set; } = "ask";
+    public string Result { get; set; } = "";
+    public string Source { get; set; } = "global";
 }
 
 internal sealed class UiSettingsStore
@@ -40,8 +57,12 @@ internal sealed class UiSettingsStore
         try
         {
             if (!File.Exists(_path)) return new UiSettings();
-            return JsonConvert.DeserializeObject<UiSettings>(File.ReadAllText(_path), AppConfig.JsonSettings)
+            var loaded = JsonConvert.DeserializeObject<UiSettings>(File.ReadAllText(_path), AppConfig.JsonSettings)
                    ?? new UiSettings();
+            loaded.Permissions ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            loaded.SitePermissions ??= new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+            loaded.PermissionAudit ??= new List<PermissionAuditEntry>();
+            return loaded;
         }
         catch (Exception ex)
         {
