@@ -172,6 +172,46 @@
   }
   .nav-item.is-active .group-dot { background: var(--accent); }
   .group-nav-caption { margin-top: 9px; }
+  .space-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 9px 0 4px;
+    padding: 0 9px 0 11px;
+  }
+  .space-head .nav-caption { margin: 0; padding: 0; }
+  .space-add {
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--faint);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .space-add:hover { color: var(--accent-bright); border-color: var(--line-strong); background: var(--accent-soft); }
+  .nav-item.is-space { padding-left: 8px; }
+  .nav-item.is-space .group-dot { width: 8px; height: 8px; border-radius: 3px; margin-left: 2px; }
+  .nav-item.is-space.is-drop {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .nav-item .space-unread {
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #06202a;
+    font: 700 9px/15px var(--font-mono);
+    text-align: center;
+  }
+  .nav-item .space-unread[hidden] { display: none; }
+  .nav-item.is-active .space-unread { background: var(--accent-bright); }
 
   .rail-note {
     margin-top: auto;
@@ -264,10 +304,19 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+    flex: 0 0 auto;
+    white-space: nowrap;
     color: var(--faint);
     font-size: 11.5px;
   }
-  .crumb b { color: var(--text); font-weight: 500; }
+  .crumb b {
+    color: var(--text);
+    font-weight: 500;
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .crumb-sep { color: #3d4652; }
 
   .top-actions {
@@ -1537,6 +1586,8 @@
   .modal-btn:hover { border-color: #46525f; color: var(--text); }
   .modal-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .modal-btn:disabled { opacity: .5; cursor: default; }
+  .modal-btn.is-danger { border-color: rgba(228, 106, 106, .45); color: #e46a6a; }
+  .modal-btn.is-danger:hover { border-color: #e46a6a; background: rgba(228, 106, 106, .1); }
   .modal-primary {
     border-color: var(--accent);
     background: var(--accent);
@@ -1640,7 +1691,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"></circle><path d="M12 7.6v4.8l3.3 2"></path></svg>
         <span>最近使用</span><b id="nav-recent">0</b>
       </button>
-      <div id="group-nav"></div>
+      <div class="space-head">
+        <div class="nav-caption">空间</div>
+        <button class="space-add" id="space-add" type="button" title="新建空间" aria-label="新建空间">+</button>
+      </div>
+      <div id="space-nav"></div>
     </nav>
 
     <div class="rail-note">
@@ -1751,7 +1806,7 @@
         <span>更多</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v2.2.0</span>
+        <span id="version">v2.3.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1803,6 +1858,14 @@
         <button type="button" data-kind="online" role="radio" aria-checked="true">在线网站</button>
         <button type="button" data-kind="local" role="radio" aria-checked="false">本地页面</button>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="tool-space">所属空间</label>
+      <select id="tool-space">
+        <option value="">不放入空间</option>
+      </select>
+      <p class="hint">空间按场景分卡片，左侧栏「＋」可以新建、改名或换色。</p>
     </div>
 
     <div class="field">
@@ -1888,6 +1951,46 @@
       <span class="spacer"></span>
       <button class="modal-btn" id="modal-cancel" type="button">取消</button>
       <button class="modal-btn modal-primary" id="modal-save" type="submit">保存</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal-backdrop" id="space-modal" hidden>
+  <form class="modal" id="space-form" role="dialog" aria-modal="true" aria-labelledby="space-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">SPACE</div>
+        <h2 id="space-title">新建空间</h2>
+        <p class="modal-sub">空间把卡片按场景分开：设计、写作、开发各自一组，切换只看这一组。</p>
+      </div>
+      <button class="modal-close" id="space-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="space-name">名称 <em>*</em></label>
+      <input id="space-name" maxlength="20" placeholder="例如：设计、写作、开发" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label>颜色</label>
+      <div class="accent-row" id="space-colors" role="radiogroup" aria-label="空间颜色">
+        <button type="button" class="accent-dot" data-space-color="" style="--sw:#5a6672" role="radio" aria-checked="true" aria-label="默认"></button>
+        <button type="button" class="accent-dot" data-space-color="#2dd4bf" style="--sw:#2dd4bf" role="radio" aria-checked="false" aria-label="青绿"></button>
+        <button type="button" class="accent-dot" data-space-color="#4f9bff" style="--sw:#4f9bff" role="radio" aria-checked="false" aria-label="湖蓝"></button>
+        <button type="button" class="accent-dot" data-space-color="#b07cff" style="--sw:#b07cff" role="radio" aria-checked="false" aria-label="雾紫"></button>
+        <button type="button" class="accent-dot" data-space-color="#e8a33d" style="--sw:#e8a33d" role="radio" aria-checked="false" aria-label="琥珀"></button>
+        <button type="button" class="accent-dot" data-space-color="#67c76a" style="--sw:#67c76a" role="radio" aria-checked="false" aria-label="青柠"></button>
+        <button type="button" class="accent-dot" data-space-color="#e46a6a" style="--sw:#e46a6a" role="radio" aria-checked="false" aria-label="珊瑚"></button>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <button class="modal-btn is-danger" id="space-delete" type="button" hidden>删除空间</button>
+      <span class="spacer"></span>
+      <button class="modal-btn" id="space-cancel" type="button">取消</button>
+      <button class="modal-btn modal-primary" id="space-save" type="submit">保存</button>
     </div>
   </form>
 </div>
@@ -2204,6 +2307,9 @@
   var toastTimer = 0;
   var ctxMenu = null;
   var state = { filter: 'all', query: '' };
+  var spaceList = [];
+  var looseCount = 0;
+  var spaceDraft = { oldName: '', color: '' };
   var dragCardId = null;
   var editor = { id: '', kind: 'online', color: '', lastFocus: null, autoProbe: false, probeName: '', probeSeq: 0 };
   var intro = { mode: 'daily', muted: true, lastFocus: null };
@@ -2311,6 +2417,7 @@
     document.querySelectorAll('.unread[data-unread-id]').forEach(function (chip) {
       applyUnread(chip.dataset.unreadId);
     });
+    paintSpaceUnread();
   }
 
   async function refreshUnread() {
@@ -2903,7 +3010,8 @@
     if (!api) return;
     api.setToolGroup(tool.id, group).then(function (res) {
       render(res && res.tools ? res.tools : []);
-      toast(group ? '已放入分组「' + group + '」' : '已移出分组');
+      loadSpaces();
+      toast(group ? '已放入空间「' + group + '」' : '已移出空间');
     }).catch(function (err) {
       toast('分组失败：' + (err && err.message ? err.message : String(err)));
     });
@@ -3015,13 +3123,11 @@
     var groupBtn = document.createElement('button');
     groupBtn.type = 'button';
     groupBtn.setAttribute('role', 'menuitem');
-    groupBtn.innerHTML = svgIcon('edit') + '<span>设置分组…</span>';
-    groupBtn.addEventListener('click', function () {
-      closeCtx();
-      askText('设置分组', tool.group || '', '留空表示移出分组；最多 20 个字').then(function (value) {
-        if (value === null) return;
-        setToolGroup(tool, value);
-      });
+    groupBtn.innerHTML = svgIcon('edit') + '<span>移动到空间…</span>' +
+      (tool.group ? '<em>' + tool.group + '</em>' : '');
+    groupBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      showSpacePicker(tool, e.clientX || x, e.clientY || y);
     });
 
     var pinBtn = document.createElement('button');
@@ -3053,16 +3159,17 @@
     qrBtn.innerHTML = svgIcon('open') + '<span>手机扫码添加</span>';
     qrBtn.addEventListener('click', function () { closeCtx(); showToolQr(tool); });
 
+    var shareBtn = null;
+    var cacheBtn = null;
     if (tool.kind === 'online' || (tool.location || '').indexOf('http') === 0) {
-      var shareBtn = document.createElement('button');
+      shareBtn = document.createElement('button');
       shareBtn.type = 'button';
-      shareBtn.innerHTML = icon('open') + '<span>手机打开链接</span>';
+      shareBtn.innerHTML = svgIcon('open') + '<span>手机打开链接</span>';
       shareBtn.addEventListener('click', function () { closeCtx(); showToolQr(tool, 'share'); });
-      menu.insertBefore(shareBtn, qrBtn.nextSibling);
 
-      var cacheBtn = document.createElement('button');
+      cacheBtn = document.createElement('button');
       cacheBtn.type = 'button';
-      cacheBtn.innerHTML = icon('exe') + '<span>离线副本</span>';
+      cacheBtn.innerHTML = svgIcon('exe') + '<span>离线副本</span>';
       cacheBtn.addEventListener('click', function () {
         closeCtx();
         if (!api || !api.openOfflineCache) { toast('当前版本还没有离线副本。'); return; }
@@ -3070,7 +3177,6 @@
           toast(err && err.message ? err.message : String(err));
         });
       });
-      menu.insertBefore(cacheBtn, shareBtn.nextSibling);
     }
 
     var fileOpen = document.createElement('button');
@@ -3141,6 +3247,8 @@
       menu.appendChild(session);
       menu.appendChild(qrBtn);
     }
+    if (shareBtn) menu.appendChild(shareBtn);
+    if (cacheBtn) menu.appendChild(cacheBtn);
     menu.appendChild(fileOpen);
     menu.appendChild(openWith);
     if (exportBtn) menu.appendChild(exportBtn);
@@ -3170,6 +3278,7 @@
     byId('tool-location').value = tool ? (tool.location || '') : '';
     byId('tool-description').value = tool ? (tool.description || '') : '';
     byId('tool-icon').value = tool ? (tool.iconRaw || '') : '';
+    fillSpaceSelect(tool ? (tool.group || '') : '');
 
     var zoomSel = byId('tool-zoom');
     Array.prototype.slice.call(zoomSel.querySelectorAll('option.is-custom')).forEach(function (o) {
@@ -3785,7 +3894,8 @@
       zoom: byId('tool-zoom').value === '0' ? '' : byId('tool-zoom').value,
       injectCss: byId('tool-inject-css').value,
       injectJs: byId('tool-inject-js').value,
-      injectRunAt: byId('tool-inject-runat').value
+      injectRunAt: byId('tool-inject-runat').value,
+      space: byId('tool-space').value
     };
 
     var problem = validateTool(input);
@@ -3800,6 +3910,7 @@
     api.saveTool(input).then(function (res) {
       var tools = res && res.tools ? res.tools : [];
       render(tools);
+      loadSpaces();
       closeEditor(true);
       var tuned = !!(input.injectCss || input.injectJs || input.zoom);
       toast((res && res.created ? '已添加“' + input.name + '”' : '已保存“' + input.name + '”')
@@ -4075,7 +4186,8 @@
     if (filter === 'local') return '本地页面';
     if (filter === 'fav') return '收藏';
     if (filter === 'recent') return '最近使用';
-    if (filter.indexOf('group:') === 0) return '分组 · ' + filter.slice(6);
+    if (filter === 'loose') return '未分组';
+    if (filter.indexOf('group:') === 0) return '空间 · ' + filter.slice(6);
     return '全部工具';
   }
 
@@ -4103,40 +4215,281 @@
     if (rec) rec.textContent = recent;
   }
 
-  function renderGroups() {
-    var box = document.getElementById('group-nav');
+  // ── 空间：可新建、改名、换色、拖动卡片进去的分组 ──
+  async function loadSpaces() {
+    if (!api || !api.listSpaces) { renderSpaces(); return; }
+    try {
+      var res = await api.listSpaces();
+      spaceList = ((res && res.spaces) || []).map(function (space) {
+        return {
+          id: space.id || '',
+          name: space.name || '',
+          color: space.color || '',
+          count: Number(space.count) || 0
+        };
+      });
+      looseCount = Number(res && res.loose) || 0;
+    } catch (e) {
+      spaceList = [];
+      looseCount = 0;
+    }
+    renderSpaces();
+  }
+
+  function spaceUnread(name) {
+    var total = 0;
+    allTools.forEach(function (tool) {
+      if ((tool.group || '') !== name) return;
+      total += unreadById[tool.id] || 0;
+    });
+    return total;
+  }
+
+  function makeSpaceItem(space) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-item is-space';
+    btn.dataset.filter = 'group:' + space.name;
+    btn.dataset.space = space.name;
+    btn.setAttribute('aria-pressed', 'false');
+    btn.title = space.name + ' · 右键改名或换色，卡片可拖进来';
+
+    var dot = document.createElement('i');
+    dot.className = 'group-dot';
+    if (space.color) dot.style.background = space.color;
+
+    var span = document.createElement('span');
+    span.textContent = space.name;
+
+    var pill = document.createElement('b');
+    pill.className = 'space-unread';
+    pill.hidden = true;
+
+    var count = document.createElement('b');
+    count.textContent = space.count;
+    count.hidden = !space.count;
+
+    btn.appendChild(dot);
+    btn.appendChild(span);
+    btn.appendChild(pill);
+    btn.appendChild(count);
+
+    btn.addEventListener('click', function () { setFilter('group:' + space.name); });
+    btn.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeCtx();
+      openSpaceModal(space.name);
+    });
+    btn.addEventListener('dragover', function (e) {
+      if (!dragCardId) return;
+      e.preventDefault();
+      btn.classList.add('is-drop');
+    });
+    btn.addEventListener('dragleave', function () { btn.classList.remove('is-drop'); });
+    btn.addEventListener('drop', function (e) {
+      if (!dragCardId) return;
+      e.preventDefault();
+      btn.classList.remove('is-drop');
+      var tool = toolById[dragCardId];
+      dragCardId = null;
+      if (tool) setToolGroup(tool, space.name);
+    });
+    return btn;
+  }
+
+  function renderSpaces() {
+    var box = document.getElementById('space-nav');
     if (!box) return;
     box.innerHTML = '';
-    var groups = [];
-    allTools.forEach(function (tool) {
-      var name = (tool.group || '').trim();
-      if (name && groups.indexOf(name) < 0) groups.push(name);
-    });
-    if (!groups.length) return;
+    spaceList.forEach(function (space) { box.appendChild(makeSpaceItem(space)); });
 
-    var caption = document.createElement('div');
-    caption.className = 'nav-caption group-nav-caption';
-    caption.textContent = 'GROUPS';
-    box.appendChild(caption);
-    groups.forEach(function (name) {
-      var count = allTools.filter(function (tool) { return (tool.group || '').trim() === name; }).length;
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nav-item';
-      btn.dataset.filter = 'group:' + name;
-      btn.setAttribute('aria-pressed', 'false');
+    if (looseCount > 0) {
+      var loose = document.createElement('button');
+      loose.type = 'button';
+      loose.className = 'nav-item is-space';
+      loose.dataset.filter = 'loose';
+      loose.setAttribute('aria-pressed', 'false');
       var dot = document.createElement('i');
       dot.className = 'group-dot';
+      dot.style.background = '#5a6672';
       var span = document.createElement('span');
-      span.textContent = name;
-      var b = document.createElement('b');
-      b.textContent = count;
-      btn.appendChild(dot);
-      btn.appendChild(span);
-      btn.appendChild(b);
-      btn.addEventListener('click', function () { setFilter('group:' + name); });
-      box.appendChild(btn);
+      span.textContent = '未分组';
+      var count = document.createElement('b');
+      count.textContent = looseCount;
+      loose.appendChild(dot);
+      loose.appendChild(span);
+      loose.appendChild(count);
+      loose.addEventListener('click', function () { setFilter('loose'); });
+      box.appendChild(loose);
+    }
+
+    document.querySelectorAll('#space-nav .nav-item').forEach(function (btn) {
+      var active = btn.dataset.filter === state.filter;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
+    paintSpaceUnread();
+  }
+
+  function paintSpaceUnread() {
+    document.querySelectorAll('#space-nav .nav-item[data-space]').forEach(function (btn) {
+      var pill = btn.querySelector('.space-unread');
+      if (!pill) return;
+      var total = look.unread === 'off' ? 0 : spaceUnread(btn.dataset.space);
+      pill.textContent = total > 99 ? '99+' : String(total);
+      pill.hidden = total <= 0;
+    });
+  }
+
+  function fillSpaceSelect(current) {
+    var select = byId('tool-space');
+    if (!select) return;
+    select.innerHTML = '';
+    var none = document.createElement('option');
+    none.value = '';
+    none.textContent = '不放入空间';
+    select.appendChild(none);
+    spaceList.forEach(function (space) {
+      var option = document.createElement('option');
+      option.value = space.name;
+      option.textContent = space.name;
+      select.appendChild(option);
+    });
+    if (current && !spaceList.some(function (space) { return space.name === current; })) {
+      var extra = document.createElement('option');
+      extra.value = current;
+      extra.textContent = current;
+      select.appendChild(extra);
+    }
+    select.value = current || '';
+  }
+
+  function paintSpaceColors() {
+    document.querySelectorAll('#space-colors .accent-dot').forEach(function (dot) {
+      var on = (dot.dataset.spaceColor || '') === (spaceDraft.color || '');
+      dot.classList.toggle('is-active', on);
+      dot.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  function openSpaceModal(name, presetName) {
+    var space = null;
+    spaceList.forEach(function (item) { if (item.name === name) space = item; });
+    spaceDraft.oldName = space ? space.name : '';
+    spaceDraft.color = space ? (space.color || '') : '';
+    byId('space-title').textContent = space ? '编辑空间' : '新建空间';
+    byId('space-name').value = space ? space.name : (presetName || '');
+    byId('space-delete').hidden = !space;
+    paintSpaceColors();
+    byId('space-modal').hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { byId('space-name').focus(); byId('space-name').select(); }, 30);
+  }
+
+  function closeSpaceModal() {
+    var modal = byId('space-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    var open = document.querySelectorAll('.modal-backdrop:not([hidden])');
+    if (!open.length) document.body.classList.remove('modal-open');
+  }
+
+  function applySpaceResponse(res) {
+    if (res && res.tools) render(res.tools);
+    if (res && res.spaces) {
+      spaceList = res.spaces.map(function (space) {
+        return {
+          id: space.id || '',
+          name: space.name || '',
+          color: space.color || '',
+          count: Number(space.count) || 0
+        };
+      });
+    }
+    if (res && typeof res.loose === 'number') looseCount = res.loose;
+    renderSpaces();
+  }
+
+  async function submitSpace() {
+    var name = (byId('space-name').value || '').trim();
+    if (!name) { byId('space-name').focus(); return; }
+    if (!api || !api.saveSpace) { toast('当前版本还不支持空间。'); return; }
+    try {
+      var res = await api.saveSpace({ name: name, oldName: spaceDraft.oldName, color: spaceDraft.color });
+      var renaming = spaceDraft.oldName && spaceDraft.oldName !== name;
+      closeSpaceModal();
+      applySpaceResponse(res);
+      toast(renaming ? '空间已改名为「' + name + '」' : (spaceDraft.oldName ? '空间已保存' : '已新建空间「' + name + '」'));
+    } catch (err) {
+      toast('保存空间失败：' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  async function removeSpace() {
+    var name = spaceDraft.oldName;
+    if (!name) return;
+    if (!window.confirm('删除空间「' + name + '」？\n\n里面的卡片不会被删除，只会变成未分组。')) return;
+    try {
+      var res = await api.deleteSpace(name);
+      closeSpaceModal();
+      if (state.filter === 'group:' + name) state.filter = 'all';
+      applySpaceResponse(res);
+      toast('已删除空间「' + name + '」');
+    } catch (err) {
+      toast('删除空间失败：' + (err && err.message ? err.message : String(err)));
+    }
+  }
+
+  function showSpacePicker(tool, x, y) {
+    closeCtx();
+    var menu = document.createElement('div');
+    menu.className = 'ctx';
+    menu.setAttribute('role', 'menu');
+
+    var head = document.createElement('div');
+    head.className = 'ctx-head';
+    head.textContent = '移动到空间';
+    menu.appendChild(head);
+
+    spaceList.forEach(function (space) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'menuitem');
+      var tick = (tool.group || '') === space.name ? '✓ ' : '';
+      btn.innerHTML = svgIcon('edit') + '<span>' + tick + space.name + '</span>';
+      btn.addEventListener('click', function () { closeCtx(); setToolGroup(tool, space.name); });
+      menu.appendChild(btn);
+    });
+
+    var create = document.createElement('button');
+    create.type = 'button';
+    create.setAttribute('role', 'menuitem');
+    create.innerHTML = svgIcon('edit') + '<span>新建空间…</span>';
+    create.addEventListener('click', function () {
+      closeCtx();
+      openSpaceModal(null);
+    });
+
+    var clear = document.createElement('button');
+    clear.type = 'button';
+    clear.setAttribute('role', 'menuitem');
+    clear.innerHTML = svgIcon('edit') + '<span>移出空间</span>';
+    clear.addEventListener('click', function () { closeCtx(); setToolGroup(tool, ''); });
+
+    menu.appendChild(create);
+    if ((tool.group || '').length) {
+      var sep = document.createElement('div');
+      sep.className = 'ctx-sep';
+      menu.appendChild(sep);
+      menu.appendChild(clear);
+    }
+
+    document.body.appendChild(menu);
+    var rect = menu.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)) + 'px';
+    ctxMenu = menu;
   }
 
   function applyFilter() {
@@ -4151,6 +4504,7 @@
         ((filter === 'online' || filter === 'local') && kind === filter) ||
         (filter === 'fav' && card.dataset.pinned === '1') ||
         (filter === 'recent' && recentIds.indexOf(card.dataset.toolId) >= 0) ||
+        (filter === 'loose' && card.dataset.group === '') ||
         (filter.indexOf('group:') === 0 && card.dataset.group === filter.slice(6));
       var queryHit = !q || card.dataset.name.indexOf(q) >= 0 || q.split(/\s+/).every(function (part) {
         return part && card.dataset.name.indexOf(part) >= 0;
@@ -4167,6 +4521,9 @@
       var group = section.dataset.group;
       section.hidden = (byGroup[group] || 0) === 0;
     });
+
+    document.getElementById('count-online').textContent = byGroup.online || 0;
+    document.getElementById('count-local').textContent = byGroup.local || 0;
 
     var count = document.getElementById('count');
     if (allTools.length === 0) {
@@ -4192,10 +4549,22 @@
       empty.hidden = false;
       emptyAdd.hidden = true;
       emptyReset.hidden = true;
-      document.getElementById('empty-title').textContent = '没有找到工具';
-      document.getElementById('empty-text').textContent = q
-        ? '没有匹配“' + q + '”的结果。换个关键词，或切回全部工具。'
-        : '这个分类暂时没有工具，切回“全部工具”看看。';
+      if (q) {
+        document.getElementById('empty-title').textContent = '没有找到工具';
+        document.getElementById('empty-text').textContent =
+          '没有匹配“' + q + '”的结果。换个关键词，或切回全部工具。';
+      } else if (filter.indexOf('group:') === 0) {
+        document.getElementById('empty-title').textContent = '这个空间还是空的';
+        document.getElementById('empty-text').textContent =
+          '把卡片拖到左侧“' + filter.slice(6) + '”，或右键卡片选“移动到空间…”。';
+      } else if (filter === 'loose') {
+        document.getElementById('empty-title').textContent = '没有未分组的卡片';
+        document.getElementById('empty-text').textContent =
+          '所有卡片都在空间里。点左侧“未分组”右侧的卡片可随时移出来。';
+      } else {
+        document.getElementById('empty-title').textContent = '没有找到工具';
+        document.getElementById('empty-text').textContent = '这个分类暂时没有工具，切回“全部工具”看看。';
+      }
     } else {
       empty.hidden = true;
       emptyAdd.hidden = true;
@@ -4229,11 +4598,13 @@
 
     if (state.filter.indexOf('group:') === 0) {
       var groupName = state.filter.slice(6);
-      var still = allTools.some(function (tool) { return (tool.group || '').trim() === groupName; });
-      if (!still) state.filter = 'all';
+      var known = spaceList.some(function (space) { return space.name === groupName; })
+        || allTools.some(function (tool) { return (tool.group || '') === groupName; });
+      if (!known) state.filter = 'all';
     }
+    if (state.filter === 'loose' && looseCount === 0) state.filter = 'all';
     recentIds = recentIds.filter(function (id) { return !!toolById[id]; });
-    renderGroups();
+    renderSpaces();
     updateCounts();
     document.querySelectorAll('.nav-item').forEach(function (btn) {
       var active = btn.dataset.filter === state.filter;
@@ -4382,6 +4753,7 @@
       document.title = '小壳工作台';
       applyFilter();
       startUnreadLoop();
+      loadSpaces();
       if (api.getFeatureState) {
         api.getFeatureState().then(function (fs) {
           featureState = fs || featureState;
@@ -4488,6 +4860,23 @@
     saveLook();
     applyLook();
     if (look.unread === 'on') refreshUnread();
+  });
+  byId('space-add').addEventListener('click', function () { openSpaceModal(null); });
+  byId('space-close').addEventListener('click', closeSpaceModal);
+  byId('space-cancel').addEventListener('click', closeSpaceModal);
+  byId('space-modal').addEventListener('click', function (e) {
+    if (e.target === this) closeSpaceModal();
+  });
+  byId('space-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    submitSpace();
+  });
+  byId('space-delete').addEventListener('click', removeSpace);
+  byId('space-colors').addEventListener('click', function (e) {
+    var dot = e.target && e.target.closest ? e.target.closest('[data-space-color]') : null;
+    if (!dot) return;
+    spaceDraft.color = dot.dataset.spaceColor || '';
+    paintSpaceColors();
   });
   byId('store-close').addEventListener('click', closeStore);
   byId('store-done').addEventListener('click', closeStore);

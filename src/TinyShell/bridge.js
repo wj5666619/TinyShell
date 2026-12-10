@@ -57,6 +57,14 @@
     setPinned: function (id, pinned) { return call('setPinned', [id, !!pinned]); },
     /** 设置卡片分组，group 为空表示取消分组，返回 { tools } */
     setToolGroup: function (id, group) { return call('setToolGroup', [id, group || '']); },
+    /** 空间列表：[{ id, name, color, count }]，附带未分组数量 loose */
+    listSpaces: function () { return call('listSpaces'); },
+    /** 新建或修改空间（oldName 用来改名），返回 { tools, spaces, loose } */
+    saveSpace: function (space) { return call('saveSpace', [space || {}]); },
+    /** 删除空间，里面的卡片变成未分组，返回 { tools, spaces, loose } */
+    deleteSpace: function (name) { return call('deleteSpace', [name]); },
+    /** 按名称重排空间，返回 { spaces } */
+    reorderSpaces: function (names) { return call('reorderSpaces', [names || []]); },
     /** 按给定 id 顺序重排卡片，返回 { tools } */
     reorderTools: function (ids) { return call('reorderTools', [ids || []]); },
     /** 删除一张卡片，返回 { tools } */

@@ -70,12 +70,22 @@ public sealed class ToolDefinition
         string.IsNullOrWhiteSpace(Badge) ? (IsOnline ? "在线" : "本地") : Badge!.Trim();
 }
 
+public sealed class ToolSpace
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string? Color { get; set; }
+}
+
 public sealed class ToolCatalog
 {
     private const string EmbeddedResource = "TinyShell.tools.json";
 
     public string? Title { get; set; }
     public List<ToolDefinition> Tools { get; set; } = new();
+
+    /// <summary>空间（分组）本身也是一个实体：可以有空空间、可以改名换色，顺序即侧栏顺序。</summary>
+    public List<ToolSpace> Spaces { get; set; } = new();
 
     [JsonIgnore]
     public string SourcePath { get; private set; } = "";
@@ -319,6 +329,55 @@ public sealed class ToolCatalog
         }
 
         Tools = valid;
+        ValidateSpaces();
+    }
+
+    private void ValidateSpaces()
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var list = new List<ToolSpace>();
+
+        foreach (var space in Spaces ?? new List<ToolSpace>())
+        {
+            if (space == null) continue;
+            var name = Regex.Replace((space.Name ?? "").Trim(), @"\s+", " ");
+            if (name.Length == 0) continue;
+            if (name.Length > 20) name = name.Substring(0, 20).Trim();
+            if (!seen.Add(name)) continue;
+
+            space.Name = name;
+            var id = Regex.Replace((space.Id ?? "").Trim(), "[^A-Za-z0-9_-]", "");
+            space.Id = id.Length == 0 ? "space" + (list.Count + 1) : id;
+            if (!string.IsNullOrWhiteSpace(space.Color)
+                && !Regex.IsMatch(space.Color!, "^#[0-9A-Fa-f]{6}$"))
+            {
+                space.Color = null;
+            }
+            list.Add(space);
+        }
+
+        // 旧版本只有卡片上的自由文本分组，没有 spaces 清单：这里按名字补齐，保存时落盘。
+        foreach (var name in Tools.Select(t => t.Group ?? "")
+                     .Where(g => g.Length > 0)
+                     .Distinct(StringComparer.Ordinal))
+        {
+            if (!seen.Add(name)) continue;
+            list.Add(new ToolSpace { Id = NewSpaceId(name, list), Name = name, Color = null });
+        }
+
+        Spaces = list;
+    }
+
+    public static string NewSpaceId(string name, IEnumerable<ToolSpace> existing)
+    {
+        var taken = new HashSet<string>(existing.Select(s => s.Id), StringComparer.OrdinalIgnoreCase);
+        var slug = Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        if (slug.Length == 0) slug = "space";
+        if (slug.Length > 24) slug = slug.Substring(0, 24);
+        var candidate = slug;
+        var index = 2;
+        while (!taken.Add(candidate)) candidate = slug + "-" + index++;
+        return candidate;
     }
 
     [JsonIgnore]

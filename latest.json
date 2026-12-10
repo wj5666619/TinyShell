@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "2.2.0",
-  "updatedAt": "2026-12-10T10:05:00Z",
-  "notes": "Windows 2.2.0：工具页标题里的未读数变成卡片角标，打开即清零，外观面板可关闭；2.1 的卡片缩放、CSS/JS 注入与外观面板保留；Android 1.0.0 支持系统分享与 tinyshell:// 链接建卡。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.2.0.exe",
-  "sha256": "075444b9e093b21bbad13f82ea61f2a9f450df5c38b466766d4d86f341708559",
-  "size": 5440512,
+  "version": "2.3.0",
+  "updatedAt": "2026-12-10T10:20:33Z",
+  "notes": "Windows 2.3.0：分组升级成可管理的空间——新建、改名、换色、删除，空空间也留得住，卡片可拖进侧栏归档，删空间只把卡片退回未分组；顺手修好在线卡片右键菜单打不开的问题。2.2 的标题未读角标与 2.1 的卡片缩放、CSS/JS 注入继续保留；Android 1.0.0 支持系统分享与 tinyshell:// 链接建卡。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.3.0.exe",
+  "sha256": "165a9932c1501c18815f208c2211d414ee548ee718be6d9ffa93c9de882f7907",
+  "size": 5450240,
   "platforms": {
     "android-arm64": {
       "version": "1.0.0",
@@ -13,8 +13,8 @@
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.2.0/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.2.0/TinyShell-1.0.0.apk"
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.3.0/TinyShell-1.0.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.3.0/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
@@ -42,17 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "2.2.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.2.0.exe",
+      "version": "2.3.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.3.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.2.0.exe",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-2.2.0.exe",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.2.0/TinyShell-2.2.0.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.2.0/TinyShell-2.2.0.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.3.0.exe",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-2.3.0.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.3.0/TinyShell-2.3.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.3.0/TinyShell-2.3.0.exe"
       ],
-      "sha256": "075444b9e093b21bbad13f82ea61f2a9f450df5c38b466766d4d86f341708559",
-      "size": 5440512,
-      "notes": "Windows 2.2.0：卡片未读角标与打开清零；2.1 的卡片缩放与注入、外观面板保留。"
+      "sha256": "165a9932c1501c18815f208c2211d414ee548ee718be6d9ffa93c9de882f7907",
+      "size": 5450240,
+      "notes": "Windows 2.3.0：空间分组（新建 / 改名 / 换色 / 删除、空空间、拖拽归档）与右键菜单修复；2.2 未读角标、2.1 卡片定制保留。"
     }
   }
 }

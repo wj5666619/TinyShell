@@ -2126,6 +2126,32 @@ internal sealed class ShellWindow : Form
                     result = SetToolGroup(toolId!, ArgString(args, 1) ?? "");
                     break;
                 }
+                case "listSpaces":
+                    result = ListSpaces();
+                    break;
+                case "saveSpace":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页管理空间");
+                    var input = ArgObject(args, 0)
+                        ?? throw new InvalidOperationException("saveSpace 需要一个空间对象");
+                    result = SaveSpace(input);
+                    break;
+                }
+                case "deleteSpace":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页管理空间");
+                    result = DeleteSpace(ArgString(args, 0) ?? "");
+                    break;
+                }
+                case "reorderSpaces":
+                {
+                    if (tab.Kind != TabKind.Home)
+                        throw new InvalidOperationException("只允许在首页调整空间顺序");
+                    result = ReorderSpaces(args?[0]?.ToObject<string[]>() ?? Array.Empty<string>());
+                    break;
+                }
                 case "reorderTools":
                 {
                     if (tab.Kind != TabKind.Home)
@@ -3368,6 +3394,24 @@ internal sealed class ShellWindow : Form
         }
 
         if (string.IsNullOrWhiteSpace(tool.Partition)) tool.Partition = tool.Id;
+
+        // 只有明确带了 space 字段才改归属，旧客户端（Android / Tauri）编辑卡片时不会误清空空间。
+        if (input["space"] != null)
+        {
+            var spaceName = ToolText(input, "space");
+            if (spaceName.Length > 20) throw new InvalidOperationException("空间名称不能超过 20 个字符");
+            tool.Group = spaceName.Length == 0 ? null : spaceName;
+            if (spaceName.Length > 0
+                && !candidate.Spaces.Any(s => string.Equals(s.Name, spaceName, StringComparison.Ordinal)))
+            {
+                candidate.Spaces.Add(new ToolSpace
+                {
+                    Id = ToolCatalog.NewSpaceId(spaceName, candidate.Spaces),
+                    Name = spaceName
+                });
+            }
+        }
+
         CanonicalizeIcons(candidate);
         candidate.Validate();
 
@@ -3420,6 +3464,126 @@ internal sealed class ShellWindow : Form
         _catalog = ToolCatalog.Load(_toolsSavePath);
         Log.Write($"tool group: {tool.Id} = {clean}");
         return new JObject { ["tools"] = _catalog.ToClientArray(IconDataUri) };
+    }
+
+    private JArray BuildSpaces()
+    {
+        var array = new JArray();
+        foreach (var space in _catalog.Spaces)
+        {
+            var count = _catalog.Tools.Count(t => string.Equals(t.Group, space.Name, StringComparison.Ordinal));
+            array.Add(new JObject
+            {
+                ["id"] = space.Id,
+                ["name"] = space.Name,
+                ["color"] = space.Color ?? "",
+                ["count"] = count
+            });
+        }
+        return array;
+    }
+
+    private JObject ListSpaces() => new JObject
+    {
+        ["spaces"] = BuildSpaces(),
+        ["loose"] = _catalog.Tools.Count(t => string.IsNullOrWhiteSpace(t.Group))
+    };
+
+    private JObject SaveSpace(JObject input)
+    {
+        var name = ToolText(input, "name");
+        if (name.Length == 0) throw new InvalidOperationException("空间名称不能为空");
+        if (name.Length > 20) throw new InvalidOperationException("空间名称不能超过 20 个字符");
+
+        var oldName = ToolText(input, "oldName");
+        var color = ToolText(input, "color");
+        if (color.Length > 0 && !Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$"))
+            throw new InvalidOperationException("颜色必须是 #RRGGBB 格式");
+
+        var candidate = _catalog.Clone();
+        var target = candidate.Spaces.FirstOrDefault(s => string.Equals(s.Name, oldName, StringComparison.Ordinal))
+            ?? candidate.Spaces.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal));
+        var conflict = candidate.Spaces.FirstOrDefault(s =>
+            string.Equals(s.Name, name, StringComparison.Ordinal) && !ReferenceEquals(s, target));
+        if (conflict != null) throw new InvalidOperationException("已经有同名空间");
+
+        if (target == null)
+        {
+            candidate.Spaces.Add(new ToolSpace
+            {
+                Id = ToolCatalog.NewSpaceId(name, candidate.Spaces),
+                Name = name,
+                Color = color.Length == 0 ? null : color
+            });
+        }
+        else
+        {
+            var previous = target.Name;
+            target.Name = name;
+            target.Color = color.Length == 0 ? null : color;
+            if (!string.Equals(previous, name, StringComparison.Ordinal))
+            {
+                foreach (var tool in candidate.Tools)
+                {
+                    if (string.Equals(tool.Group, previous, StringComparison.Ordinal)) tool.Group = name;
+                }
+            }
+        }
+
+        candidate.Validate();
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"space saved: {oldName} -> {name}");
+        return new JObject
+        {
+            ["tools"] = _catalog.ToClientArray(IconDataUri),
+            ["spaces"] = BuildSpaces(),
+            ["loose"] = _catalog.Tools.Count(t => string.IsNullOrWhiteSpace(t.Group))
+        };
+    }
+
+    private JObject DeleteSpace(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("deleteSpace 需要一个空间名称");
+        var candidate = _catalog.Clone();
+        var target = candidate.Spaces.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.Ordinal))
+            ?? throw new InvalidOperationException("空间不存在，可能已被删除");
+        candidate.Spaces.Remove(target);
+        foreach (var tool in candidate.Tools)
+        {
+            if (string.Equals(tool.Group, name, StringComparison.Ordinal)) tool.Group = null;
+        }
+
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        Log.Write($"space deleted: {name}");
+        return new JObject
+        {
+            ["tools"] = _catalog.ToClientArray(IconDataUri),
+            ["spaces"] = BuildSpaces(),
+            ["loose"] = _catalog.Tools.Count(t => string.IsNullOrWhiteSpace(t.Group))
+        };
+    }
+
+    private JObject ReorderSpaces(string[] names)
+    {
+        if (names.Length == 0) throw new InvalidOperationException("reorderSpaces 需要空间名称列表");
+        var candidate = _catalog.Clone();
+        var byName = candidate.Spaces.ToDictionary(s => s.Name, StringComparer.Ordinal);
+        var ordered = new List<ToolSpace>();
+        foreach (var name in names)
+        {
+            if (name != null && byName.TryGetValue(name, out var space) && !ordered.Contains(space)) ordered.Add(space);
+        }
+        foreach (var space in candidate.Spaces)
+        {
+            if (!ordered.Contains(space)) ordered.Add(space);
+        }
+
+        candidate.Spaces = ordered;
+        candidate.Save(_toolsSavePath);
+        _catalog = ToolCatalog.Load(_toolsSavePath);
+        return new JObject { ["spaces"] = BuildSpaces() };
     }
 
     private JObject ReorderTools(string[] ids)
