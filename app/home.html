@@ -1491,6 +1491,23 @@
     cursor: pointer;
   }
   .store-filter.is-on { border-color: rgba(45,212,191,.5); color: #9fded6; background: rgba(45,212,191,.08); }
+  .store-search {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    border: 1px solid var(--line); border-radius: 9px; background: #0e1319;
+    padding: 0 10px; height: 34px;
+  }
+  .store-search:focus-within {
+    border-color: rgba(45,212,191,.45);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .store-search svg { width: 14px; height: 14px; stroke: #67737f; fill: none; stroke-width: 1.7; flex: none; }
+  .store-search:focus-within svg { stroke: var(--accent); }
+  .store-search input {
+    flex: 1 1 auto; min-width: 0; border: 0; background: transparent; color: #e7edf2;
+    font: inherit; font-size: 11.5px; outline: 0; padding: 0;
+  }
+  .store-search input::placeholder { color: #626d7b; }
+  .store-count { font-size: 10px; color: #66747f; flex: none; letter-spacing: .04em; }
   .store-grid {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px; max-height: 52vh; overflow: auto; padding-right: 4px;
@@ -2326,6 +2343,11 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
       </button>
     </div>
+    <div class="store-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+      <input id="store-q" type="search" placeholder="搜索商店：名称、说明、标签或分类" autocomplete="off" aria-label="搜索工具商店">
+      <span class="store-count" id="store-count"></span>
+    </div>
     <div class="store-filters" id="store-filters"></div>
     <div class="store-grid" id="store-grid"></div>
     <div class="modal-error" id="store-error" hidden></div>
@@ -2503,7 +2525,7 @@
   var recentIds = [];
   var workspaceItems = [];
   var toolById = Object.create(null);
-  var storeState = { items: [], categories: [], filter: '全部' };
+  var storeState = { items: [], categories: [], filter: '全部', q: '' };
   var sceneItems = [];
 
   function esc(value) {
@@ -2698,10 +2720,13 @@
       storeState.items = (res && res.items) || [];
       storeState.categories = (res && res.categories) || [];
       storeState.filter = '全部';
+      storeState.q = '';
+      byId('store-q').value = '';
       byId('store-error').hidden = true;
       byId('store-modal').hidden = false;
       document.body.classList.add('modal-open');
       renderStore();
+      setTimeout(function () { try { byId('store-q').focus(); } catch (e) { } }, 30);
     }).catch(function (err) { toast('读取商店失败：' + err.message); });
   }
 
@@ -2727,12 +2752,19 @@
       filters.appendChild(btn);
     });
 
+    var q = (storeState.q || '').trim().toLowerCase();
     var items = storeState.items.filter(function (item) {
-      return storeState.filter === '全部' || item.category === storeState.filter;
+      if (storeState.filter !== '全部' && item.category !== storeState.filter) return false;
+      if (!q) return true;
+      var hay = [item.name, item.description, item.category, (item.tags || []).join(' ')]
+        .join(' ').toLowerCase();
+      return q.split(/\s+/).every(function (part) { return !part || hay.indexOf(part) >= 0; });
     });
+    byId('store-count').textContent = items.length + ' / ' + storeState.items.length;
     grid.innerHTML = '';
     if (!items.length) {
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;min-height:120px">这个分类还没有条目</div>';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;min-height:120px">' +
+        (q ? '商店里没有匹配「' + esc(q) + '」的工具' : '这个分类还没有条目') + '</div>';
       return;
     }
     items.forEach(function (item) {
@@ -3081,13 +3113,14 @@
         tool: tool,
         title: tool.name,
         sub: (tool.kind === 'online' ? '在线工具' : '本地页面') + (tool.description ? ' · ' + tool.description : ''),
-        color: tool.color || ''
+        color: tool.color || '',
+        hay: buildSearchText(tool)
       };
     });
     var all = actions.concat(tools);
     if (!q) return all;
     return all.filter(function (item) {
-      var hay = (item.title + ' ' + item.sub).toLowerCase();
+      var hay = (item.title + ' ' + item.sub + ' ' + (item.hay || '')).toLowerCase();
       return q.split(/\s+/).every(function (part) { return !part || hay.indexOf(part) >= 0; });
     });
   }
@@ -4238,6 +4271,29 @@
     });
   }
 
+  // 搜索索引：名称、说明、域名、路径、id、所属空间、类型
+  // 让「tinypng.com」「压缩」「设计」「在线」这类词都能命中，而不只是名称
+  function buildSearchText(tool) {
+    var parts = [tool.name || '', tool.description || '', tool.id || '', tool.group || ''];
+    if (tool.kind === 'online') parts.push('在线 在线工具');
+    else parts.push('本地 本地页面 离线');
+    if (tool.url || tool.location) {
+      var raw = String(tool.location || tool.url);
+      parts.push(raw);
+      if (/^https?:\/\//i.test(raw)) {
+        try {
+          var u = new URL(raw);
+          parts.push(u.host, u.host.replace(/^www\./, ''), u.pathname === '/' ? '' : u.pathname);
+          var seg = u.pathname.split('/').filter(Boolean);
+          if (seg.length) parts.push(seg[0]);
+        } catch (e) {
+          parts.push(raw.replace(/^https?:\/\//i, '').split('/')[0]);
+        }
+      }
+    }
+    return parts.join(' ').toLowerCase();
+  }
+
   function makeCard(tool, index) {
     var card = document.createElement('div');
     card.className = 'card';
@@ -4249,6 +4305,7 @@
     card.dataset.kind = tool.kind === 'online' ? 'online' : 'local';
     card.dataset.toolId = tool.id || '';
     card.dataset.name = (tool.name + ' ' + (tool.description || '')).toLowerCase();
+    card.dataset.search = buildSearchText(tool);
     card.dataset.pinned = tool.pinned ? '1' : '0';
     card.dataset.group = (tool.group || '').trim();
     card.draggable = true;
@@ -4857,8 +4914,9 @@
         (filter === 'recent' && recentIds.indexOf(card.dataset.toolId) >= 0) ||
         (filter === 'loose' && card.dataset.group === '') ||
         (filter.indexOf('group:') === 0 && card.dataset.group === filter.slice(6));
-      var queryHit = !q || card.dataset.name.indexOf(q) >= 0 || q.split(/\s+/).every(function (part) {
-        return part && card.dataset.name.indexOf(part) >= 0;
+      var hay = card.dataset.search || card.dataset.name;
+      var queryHit = !q || q.split(/\s+/).every(function (part) {
+        return !part || hay.indexOf(part) >= 0;
       });
       var hit = categoryHit && queryHit;
       card.hidden = !hit;
@@ -5188,6 +5246,13 @@
   });
   byId('check-update').addEventListener('click', checkForUpdate);
   byId('store-open').addEventListener('click', openStore);
+  byId('store-q').addEventListener('input', function () { storeState.q = this.value; renderStore(); });
+  byId('store-q').addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    if (this.value) { this.value = ''; storeState.q = ''; renderStore(); }
+    else closeStore();
+  });
   byId('look-open').addEventListener('click', openLook);
   byId('look-done').addEventListener('click', closeLook);
   byId('look-close-x').addEventListener('click', closeLook);
