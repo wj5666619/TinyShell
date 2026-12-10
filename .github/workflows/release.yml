@@ -104,7 +104,7 @@ jobs:
           已配置签名证书时本包做过 Authenticode 签名；未配置时首次运行可能触发 SmartScreen。
           "@ | Set-Content dist/RELEASE-notes.md -Encoding utf8
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag }}
           files: |
