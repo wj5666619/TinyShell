@@ -11,8 +11,8 @@
     <RootNamespace>TinyShell</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.1.0</Version>
-    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.2.0</Version>
+    <FileVersion>2.2.0.0</FileVersion>
     <Product>小壳工作台 TinyShell</Product>
     <Description>把网页工具收进一个 Windows 窗口</Description>
     <Copyright>MIT License</Copyright>

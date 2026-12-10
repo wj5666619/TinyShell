@@ -21,6 +21,7 @@
     deleteTool: function (id) { return call('deleteTool', [id]); },
     resetTools: function () { return call('resetTools'); },
     checkTools: function (ids) { return call('checkTools', [ids || []]); },
+    getUnread: function () { return Promise.resolve({ items: [] }); },
     toggleReader: function () { return call('toggleReader'); },
     commandPalette: function () { return call('commandPalette'); },
     checkUpdate: function () { return call('checkUpdate'); },

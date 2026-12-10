@@ -1,16 +1,16 @@
 # 小壳工作台 TinyShell
 
-> Windows 2.1.0 把网页工具收进一个 5.19 MB 的窗口，新增按卡片调缩放与注入 CSS / JS、强调色与卡片密度等外观设置，商店扩到 24 个条目；2.0 的工具商店与一键导入、四个使用场景、按站点权限与审计、同步冲突与历史回滚、离线工作台和扫码互传继续保留。手机上是 2.88 MB 的 Android 1.0.0 应用，支持从系统分享或 tinyshell:// 链接直接建卡，并保留 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 仍用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
+> Windows 2.2.0 给卡片加上未读角标：工具页标题里的 (3) / [5] 直接显示在首页卡片上，点开即清零，外观面板可关闭；5.19 MB 单文件不变，2.1 的卡片缩放、CSS / JS 注入、强调色与卡片密度继续保留；2.0 的工具商店与一键导入、四个使用场景、按站点权限与审计、同步冲突与历史回滚、离线工作台和扫码互传继续保留。手机上是 2.88 MB 的 Android 1.0.0 应用，支持从系统分享或 tinyshell:// 链接直接建卡，并保留 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 仍用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
 
-![小壳工作台 2.1.0](docs/windows-2.1-home.png)
+![小壳工作台 2.2.0](docs/windows-2.2-unread.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 2.1.0](https://github.com/wj5666619/TinyShell/releases/tag/v2.1.0) · [2.1.0 发布说明](docs/release-2.1.0.md) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 2.2.0](https://github.com/wj5666619/TinyShell/releases/tag/v2.2.0) · [2.2.0 发布说明](docs/release-2.2.0.md) · [同类项目对比](docs/comparison.md) · [路线图](docs/roadmap-0.5-1.0.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 2.1 补齐了同类项目里常见的「单站点定制」：每张卡片可以单独设缩放（70%–200%），也可以注入自己的 CSS / JS，用来隐藏广告位、切深色或补一段自动化脚本，图形界面改完即写入 `tools.json`；外观面板提供 6 种强调色、舒适 / 紧凑两种卡片密度和「减少动效」开关。商店扩到 24 个条目，覆盖图像、设计、开发、效率、AI 和影音六类。2.0 的权限按站点覆盖、同步冲突与历史回滚、离线副本、扫码互传，1.9 的一键建卡、权限中心和扫码添加，1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心，1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获全部保留。
 
 打包出来是 **5.19 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口；2.1.0 增加卡片级缩放与 CSS / JS 注入、外观面板与 24 条商店目录。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口；2.1.0 增加卡片级缩放与 CSS / JS 注入、外观面板与 24 条商店目录；2.2.0 增加标题未读角标与「打开即清零」。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
 
 ```
 home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.19 MB) + tools.json + app.json
@@ -30,6 +30,7 @@ home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.19 MB)
 - **工具商店与场景（2.0）**：顶栏「商店」打开 24 个常用网页工具，按图像 / 设计 / 开发 / 效率 / AI / 影音分类筛选，一键加入工作台；首页场景条可一次打开「设计草图」「专注写作」「图片快修」「开发调试」中的一组工具。
 - **卡片定制（2.1）**：编辑卡片时可单独设页面缩放（70%–200%）与注入时机；展开「高级定制」写 CSS / JS，保存后写进 `tools.json` 的 `zoom` 与 `inject` 字段，重新打开卡片即生效。首页卡片带「定制」或百分比角标，一眼看出哪些站点被改过。
 - **外观设置（2.1）**：顶栏「外观」或命令面板打开，提供 6 种强调色、舒适 / 紧凑两种密度和减少动效开关，选择存在本机 WebView 配置里，换卡片、换工具都不影响。
+- **未读角标（2.2）**：工具页标题里带 `(3)`、`[5]` 这类数字时，首页卡片右侧显示同色角标，超过 99 显示 `99+`；打开这张卡片（或分屏选中）立即清零，关掉工具页角标自然消失。外观面板可一键关闭，`window.tiny.getUnread()` 也能给自定义面板取数。
 - **按站点权限与审计（2.0）**：权限中心新增站点规则，支持 `example.com` 与 `*.example.com`，站点规则优先于全局策略；每次放行/拒绝写入最近 60 条审计，显示来源与结果。
 - **同步冲突与历史回滚（2.0）**：WebDAV 同步会检测双端同时修改的卡片，按较新时间合并并在完成时提示；每次同步保留合并后与远端快照，最多 20 条，可在同步面板一键恢复。
 - **扫码互传（2.0）**：在线卡片右键「手机打开链接」生成 `tinyshell.link` 二维码，手机扫码或通过系统分享/`tinyshell://` 链接即可建卡；已有同地址卡片会提示直接打开。

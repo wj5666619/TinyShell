@@ -65,6 +65,8 @@
     resetTools: function () { return call('resetTools'); },
     /** 检查更新；宿主会用原生提示展示结果 */
     checkUpdate: function () { return call('checkUpdate'); },
+    /** 各工具页的未读数：[{ id, count, profile }]，打开该工具页后清零 */
+    getUnread: function () { return call('getUnread'); },
     /** 打开某个工具（已经打开就直接切过去），可选会话 profile；split=true 时并排到右侧 */
     openTool: function (id, profile, split) { return call('openTool', [id, profile || null, !!split]); },
     /** 把工具放进独立窗口 */

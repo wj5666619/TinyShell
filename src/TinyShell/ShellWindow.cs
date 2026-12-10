@@ -64,6 +64,7 @@ internal sealed class ShellWindow : Form
         public Image? Icon;
         public Color Accent = Color.FromArgb(79, 155, 255);
         public string? PendingFile;
+        public int Unread;
     }
 
     private readonly AppConfig _config;
@@ -521,6 +522,8 @@ internal sealed class ShellWindow : Form
     private void SelectTab(Tab tab)
     {
         if (!_tabs.Contains(tab)) return;
+        if (_splitTab != null) _splitTab.Unread = 0;
+        tab.Unread = 0;
         if (_splitTab != null)
         {
             if (ReferenceEquals(tab, _splitTab))
@@ -547,9 +550,43 @@ internal sealed class ShellWindow : Form
             return;
         _active = first;
         _splitTab = second;
+        first.Unread = 0;
+        second.Unread = 0;
         LayoutViews();
         _tabBar.Select(first.Id);
         UpdateWindowTitle();
+    }
+
+    private static readonly Regex UnreadHead = new(@"^\s*[\(\[]\s*(\d{1,3})\s*\+?\s*[\)\]]", RegexOptions.Compiled);
+    private static readonly Regex UnreadTail = new(@"[\(\[]\s*(\d{1,3})\s*\+?\s*[\)\]]\s*$", RegexOptions.Compiled);
+
+    // 站点把未读数写在窗口标题里：Gmail "(3) 收件箱"、飞书 "飞书 (2)"、Discord "[5] #常规"。
+    // 只认标题开头或结尾的括号，正文里的年份、版本号不会被当成未读。
+    private static int ParseUnread(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return 0;
+        var match = UnreadHead.Match(title!);
+        if (!match.Success) match = UnreadTail.Match(title!);
+        if (!match.Success) return 0;
+        if (!int.TryParse(match.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var count))
+            return 0;
+        return Math.Min(Math.Max(count, 0), 999);
+    }
+
+    private JObject GetUnreadState()
+    {
+        var items = new JArray();
+        foreach (var tab in _tabs)
+        {
+            if (tab.Tool == null || tab.Unread <= 0) continue;
+            items.Add(new JObject
+            {
+                ["id"] = tab.Tool.Id,
+                ["count"] = tab.Unread,
+                ["profile"] = tab.Profile
+            });
+        }
+        return new JObject { ["items"] = items };
     }
 
     private void LayoutViews()
@@ -1213,9 +1250,12 @@ internal sealed class ShellWindow : Form
         core.PermissionRequested += (_, e) => OnPermissionRequested(tab, e);
         core.DocumentTitleChanged += (_, _) =>
         {
-            if (tab.Kind == TabKind.Home || tab.TitleCustom) return;
+            if (tab.Kind == TabKind.Home) return;
             var title = core.DocumentTitle?.Trim();
-            if (!string.IsNullOrWhiteSpace(title)) SetTabTitle(tab, title!, false);
+            if (!tab.TitleCustom && !string.IsNullOrWhiteSpace(title)) SetTabTitle(tab, title!, false);
+            if (tab.Kind != TabKind.Online) return;
+            var visible = ReferenceEquals(_active, tab) || ReferenceEquals(_splitTab, tab);
+            tab.Unread = visible ? 0 : ParseUnread(title);
         };
         core.ProcessFailed += (_, e) => Log.Write($"process failed ({tab.Id}): {e.ProcessFailedKind}");
 
@@ -1875,6 +1915,9 @@ internal sealed class ShellWindow : Form
                     result = await CheckToolStatusesAsync(targets);
                     break;
                 }
+                case "getUnread":
+                    result = GetUnreadState();
+                    break;
                 case "toggleReader":
                     result = await ToggleReaderAsync(tab);
                     break;
