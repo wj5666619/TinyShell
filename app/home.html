@@ -21,7 +21,12 @@
     --accent-bright: #5eead4;
     --accent-soft: rgba(45, 212, 191, .12);
     --danger: #f87171;
+    --tile-base: #0b0f13;
     --radius: 12px;
+    --dur-fast: 140ms;
+    --dur: 190ms;
+    --dur-slow: 240ms;
+    --ease: cubic-bezier(.2, .7, .2, 1);
     --font-ui: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
     --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
     --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
@@ -75,12 +80,12 @@
     place-items: center;
     border-radius: 9px;
     border: 1px solid #303844;
-    background: #12171d;
+    background: var(--panel);
     overflow: hidden;
   }
 
   .logo img { width: 100%; height: 100%; object-fit: contain; }
-  .logo span { font-size: 16px; font-weight: 700; color: #cfe3e0; }
+  .logo span { font-size: 16px; font-weight: 700; color: var(--text); }
 
   .brand-copy { min-width: 0; }
   .brand-name {
@@ -128,7 +133,7 @@
     font-size: 12.5px;
     text-align: left;
     cursor: pointer;
-    transition: color .16s ease, background .16s ease, border-color .16s ease;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
 
   .nav-item svg {
@@ -227,7 +232,7 @@
     border-radius: 5px;
     color: var(--faint);
     opacity: 0;
-    transition: opacity .14s ease, background .14s ease, color .14s ease;
+    transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .space-launch svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .nav-item.is-space:hover .space-launch,
@@ -277,7 +282,7 @@
     border: 1px solid #2b333e;
     border-bottom-color: #3a4451;
     border-radius: 4px;
-    background: #0b0f13;
+    background: var(--rail);
     color: #b5bfcc;
     font: 10px/1 var(--font-mono);
     white-space: nowrap;
@@ -377,7 +382,7 @@
     color: var(--text);
     font: inherit;
     font-size: 12.5px;
-    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+    transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .search input::placeholder { color: #626d7b; }
   .search input:focus {
@@ -408,7 +413,7 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: background .16s ease, border-color .16s ease;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
   .add-btn:hover { background: var(--accent-bright); border-color: var(--accent-bright); }
   .add-btn:active { background: #22b8a5; }
@@ -429,13 +434,13 @@
     padding: 0 12px;
     border: 1px solid #333d48;
     border-radius: 9px;
-    background: #11161c;
+    background: var(--panel);
     color: #aeb9c5;
     font: inherit;
     font-size: 12.5px;
     white-space: nowrap;
     cursor: pointer;
-    transition: background .16s ease, border-color .16s ease, color .16s ease;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
   .ghost-btn:hover {
     border-color: #46525f;
@@ -601,7 +606,7 @@
     overflow: hidden;
     animation: card-in .34s cubic-bezier(.2, .7, .2, 1) both;
     animation-delay: calc(var(--i, 0) * 35ms);
-    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
 
   /* ── 列表视图：一行一个工具，密度更高 ── */
@@ -638,7 +643,7 @@
     opacity: .55;
     transform: scaleY(.55);
     transform-origin: center;
-    transition: transform .18s ease, opacity .18s ease;
+    transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
   }
 
   .card:hover {
@@ -711,7 +716,7 @@
     padding: 2px 6px;
     border: 1px solid var(--line);
     border-radius: 4px;
-    background: #0d1115;
+    background: var(--panel-hover);
     color: var(--faint);
     font: 10px/1.6 var(--font-mono);
     letter-spacing: .04em;
@@ -730,7 +735,7 @@
     border-radius: 50%;
     background: #3b4552;
     box-shadow: 0 0 0 1px rgba(255, 255, 255, .04);
-    transition: background .16s ease, box-shadow .16s ease;
+    transition: background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .health.is-checking { background: #65707e; animation: health-pulse 1.2s ease-in-out infinite; }
   .health.is-ok { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, .45); }
@@ -760,7 +765,7 @@
     display: grid;
     place-items: center;
     color: var(--faint);
-    transition: color .16s ease, transform .16s ease;
+    transition: color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
   .go svg {
     width: 13px;
@@ -783,7 +788,7 @@
     color: var(--faint);
     cursor: pointer;
     opacity: 0;
-    transition: color .16s ease, background .16s ease, opacity .16s ease;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
   }
   .pin svg {
     width: 14px;
@@ -852,7 +857,7 @@
     font: 9.5px/1 var(--font-mono);
     cursor: pointer;
   }
-  .sync-btn:hover { border-color: var(--line); color: var(--accent); background: #12171d; }
+  .sync-btn:hover { border-color: var(--line); color: var(--accent); background: var(--panel); }
   .sync-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
   .sync-dot {
     width: 5px;
@@ -916,14 +921,14 @@
     padding: 9px 10px;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: #0d1217;
+    background: var(--panel-hover);
     color: var(--faint);
     font: 10.5px/1.7 var(--font-mono);
   }
   .sync-note.on { border-color: rgba(45, 212, 191, .28); color: #9fded6; }
   .sync-history {
     margin-top: 12px; border: 1px solid #26313d; border-radius: 8px;
-    background: #0b1117; padding: 9px 10px;
+    background: var(--panel-hover); padding: 9px 10px;
   }
   .sync-history-head { display: flex; align-items: center; justify-content: space-between; }
   .sync-history-head strong { color: #8c99a6; font-size: 10px; font-weight: 500; letter-spacing: .04em; }
@@ -960,7 +965,7 @@
     font: 9.5px/1 var(--font-mono);
     cursor: pointer;
   }
-  .version-btn:hover { color: var(--accent); background: #12171d; }
+  .version-btn:hover { color: var(--accent); background: var(--panel); }
   .version-btn:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
   .version-btn .version-sep { color: #39424d; }
 
@@ -981,7 +986,7 @@
     opacity: 0;
     pointer-events: none;
     transform: translate(-50%, 8px);
-    transition: opacity .18s ease, transform .18s ease;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -992,11 +997,11 @@
     padding: 6px;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    background: #12171d;
+    background: var(--panel);
     box-shadow: 0 18px 42px rgba(0, 0, 0, .5);
     max-height: 72vh;
     overflow: auto;
-    animation: ctx-in .14s ease-out;
+    animation: ctx-in var(--dur-fast) var(--ease)-out;
   }
   @keyframes ctx-in { from { opacity: 0; transform: translateY(-4px); } }
 
@@ -1072,9 +1077,9 @@
     overflow: hidden;
     border: 1px solid #303a47;
     border-radius: 14px;
-    background: #10151b;
+    background: var(--panel);
     box-shadow: 0 30px 90px rgba(0, 0, 0, .72);
-    animation: modal-in .16s cubic-bezier(.2, .7, .2, 1) both;
+    animation: modal-in var(--dur-fast) var(--ease) both;
   }
   .palette-head {
     display: flex;
@@ -1128,7 +1133,7 @@
     text-align: left;
     cursor: pointer;
   }
-  .palette-item.is-active, .palette-item:hover { background: #181e25; }
+  .palette-item.is-active, .palette-item:hover { background: var(--panel-active); }
   .palette-item:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
   .palette-ico {
     width: 30px;
@@ -1204,9 +1209,9 @@
     padding: 20px 20px 16px;
     border: 1px solid #2b3440;
     border-radius: 14px;
-    background: #11161c;
+    background: var(--panel);
     box-shadow: 0 24px 70px rgba(0, 0, 0, .62);
-    animation: modal-in .18s cubic-bezier(.2, .7, .2, 1) both;
+    animation: modal-in var(--dur) var(--ease) both;
   }
   @keyframes modal-in {
     from { opacity: 0; transform: translateY(8px) scale(.985); }
@@ -1263,7 +1268,7 @@
     font: inherit;
     font-size: 10px;
     cursor: pointer;
-    transition: color .16s ease, border-color .16s ease, background .16s ease;
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .probe-btn:hover { color: var(--accent); border-color: rgba(101,230,214,.45); background: rgba(101,230,214,.06); }
   .probe-btn:disabled { opacity: .55; cursor: wait; }
@@ -1285,11 +1290,11 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     outline: none;
-    background: #0c1116;
+    background: var(--panel-hover);
     color: var(--text);
     font: inherit;
     font-size: 12.5px;
-    transition: border-color .16s ease, box-shadow .16s ease;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .field input::placeholder { color: #5c6774; }
   .field input:focus {
@@ -1306,14 +1311,14 @@
     border: 1px solid var(--line);
     border-radius: 8px;
     outline: none;
-    background: #0c1116;
+    background: var(--panel-hover);
     color: var(--text);
     font: inherit;
     font-size: 12.5px;
-    transition: border-color .16s ease, box-shadow .16s ease;
+    transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .field select { height: 36px; padding: 0 9px; }
-  .field select option { background: #0c1116; color: var(--text); }
+  .field select option { background: var(--panel-hover); color: var(--text); }
   .field textarea {
     min-height: 82px;
     padding: 9px 11px;
@@ -1331,7 +1336,7 @@
   .adv-box {
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #0c1116;
+    background: var(--panel-hover);
     overflow: hidden;
   }
   .adv-box > summary {
@@ -1353,7 +1358,7 @@
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: rotate(-45deg);
-    transition: transform .16s ease;
+    transition: transform var(--dur-fast) var(--ease);
   }
   .adv-box[open] > summary::before { transform: rotate(45deg); }
   .adv-box[open] > summary { border-bottom: 1px solid var(--line); }
@@ -1385,7 +1390,7 @@
     background: var(--sw);
     cursor: pointer;
     position: relative;
-    transition: transform .14s ease, box-shadow .14s ease;
+    transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
   }
   .accent-dot:hover { transform: translateY(-1px); }
   .accent-dot.is-active { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--sw); }
@@ -1410,7 +1415,7 @@
     border: 1px solid #27323f;
     border-radius: 10px;
     overflow: hidden;
-    background: #0d1319;
+    background: var(--panel-hover);
   }
   .perm-row {
     display: grid;
@@ -1442,7 +1447,7 @@
     font: inherit;
     font-size: 10.5px;
     cursor: pointer;
-    transition: color .15s ease, background .15s ease;
+    transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
   }
   .perm-choices button:hover { color: var(--text); }
   .perm-choices button.is-active { background: #1a2731; color: var(--text); }
@@ -1451,7 +1456,7 @@
   .perm-hint { margin-top: 10px; }
   .site-perm {
     margin-top: 14px; border: 1px solid #27323f; border-radius: 10px;
-    background: #0d1319; padding: 12px;
+    background: var(--panel-hover); padding: 12px;
   }
   .site-perm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .site-perm-head strong { color: var(--text); font-size: 12px; font-weight: 600; }
@@ -1486,14 +1491,14 @@
     display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px;
   }
   .store-filter {
-    border: 1px solid var(--line); background: #0e1319; color: #91a0af;
+    border: 1px solid var(--line); background: var(--panel-hover); color: #91a0af;
     border-radius: 999px; padding: 5px 10px; font: inherit; font-size: 10.5px;
     cursor: pointer;
   }
   .store-filter.is-on { border-color: rgba(45,212,191,.5); color: #9fded6; background: rgba(45,212,191,.08); }
   .store-search {
     display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-    border: 1px solid var(--line); border-radius: 9px; background: #0e1319;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--panel-hover);
     padding: 0 10px; height: 34px;
   }
   .store-search:focus-within {
@@ -1513,7 +1518,7 @@
     gap: 8px; max-height: 52vh; overflow: auto; padding-right: 4px;
   }
   .store-card {
-    border: 1px solid var(--line); border-radius: 10px; background: #0d1218;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--panel-hover);
     padding: 11px 12px; display: flex; flex-direction: column; gap: 7px;
   }
   .store-card-top { display: flex; align-items: center; gap: 8px; }
@@ -1531,14 +1536,14 @@
     border: 1px solid rgba(45,212,191,.35); border-radius: 6px; background: rgba(45,212,191,.08);
     color: #9fded6; padding: 4px 9px; font: inherit; font-size: 10px; cursor: pointer;
   }
-  .store-install:disabled { border-color: #26313c; background: #11161c; color: #5e6b77; cursor: default; }
+  .store-install:disabled { border-color: #26313c; background: var(--panel); color: #5e6b77; cursor: default; }
   .scene-row {
     display: flex; align-items: stretch; gap: 8px; overflow-x: auto;
     margin: 0 0 16px; padding-bottom: 2px;
   }
   .scene-chip {
     flex: none; display: flex; align-items: center; gap: 9px;
-    border: 1px solid var(--line); border-radius: 9px; background: #0c1117;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--panel);
     color: inherit; padding: 8px 12px; font: inherit; text-align: left; cursor: pointer;
   }
   .scene-chip:hover { border-color: rgba(45,212,191,.35); background: #101820; }
@@ -1570,7 +1575,7 @@
     padding: 3px;
     border: 1px solid var(--line);
     border-radius: 9px;
-    background: #0b1015;
+    background: var(--rail);
   }
   .segmented button {
     height: 30px;
@@ -1608,7 +1613,7 @@
     height: 24px;
     padding: 0 8px;
     border-radius: 6px;
-    background: #0f141a;
+    background: var(--panel-hover);
     color: var(--muted);
     font: 10px/1 var(--font-mono);
   }
@@ -1637,7 +1642,7 @@
     padding: 0 14px;
     border: 1px solid #333d48;
     border-radius: 8px;
-    background: #151b22;
+    background: var(--panel-hover);
     color: #cbd5e0;
     font: inherit;
     font-size: 12px;
@@ -1697,13 +1702,13 @@
   }
 
   /* ── 2.6 视觉打磨：层次、吸顶分组、微交互 ── */
-  main::-webkit-scrollbar-thumb { transition: background .16s ease; }
+  main::-webkit-scrollbar-thumb { transition: background var(--dur-fast) var(--ease); }
   main:hover::-webkit-scrollbar-thumb { background: #38434f; }
 
   .card {
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
-    transition: background .16s ease, border-color .16s ease,
-      transform .18s cubic-bezier(.2, .7, .2, 1), box-shadow .18s ease;
+    transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+      transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
   .card:hover {
     transform: translateY(-2px);
@@ -1715,18 +1720,18 @@
     transform: none;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 4px 14px -10px rgba(0, 0, 0, .8);
   }
-  .tile { transition: transform .18s ease, background .18s ease, border-color .18s ease; }
+  .tile { transition: transform var(--dur) var(--ease), background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
   .tile {
     background: #0c1014;
-    background: color-mix(in srgb, var(--c) 14%, #0b0f13);
-    border-color: color-mix(in srgb, var(--c) 26%, #2a323c);
+    background: color-mix(in srgb, var(--c) 14%, var(--tile-base));
+    border-color: color-mix(in srgb, var(--c) 26%, var(--line-strong));
   }
   .palette-ico {
     background: #0c1014;
-    background: color-mix(in srgb, var(--c, #2dd4bf) 14%, #0b0f13);
-    border-color: color-mix(in srgb, var(--c, #2dd4bf) 24%, #2a323c);
+    background: color-mix(in srgb, var(--c, #2dd4bf) 14%, var(--tile-base));
+    border-color: color-mix(in srgb, var(--c, #2dd4bf) 24%, var(--line-strong));
   }
-  .card:hover .tile { transform: scale(1.045); border-color: var(--line-strong); background: #0f1419; }
+  .card:hover .tile { transform: scale(1.045); border-color: var(--line-strong); background: var(--panel-hover); }
   body[data-view="list"] .card:hover .tile { transform: none; }
   .go { opacity: .5; }
   .card:hover .go, .card:focus-visible .go { opacity: 1; }
@@ -1748,13 +1753,13 @@
   body[data-view="list"] .section-head { margin-bottom: 6px; }
 
   /* 视图切换时轻微淡入，避免整页瞬间跳变 */
-  main.is-swapping .grid { animation: view-in .2s cubic-bezier(.2, .7, .2, 1) both; }
+  main.is-swapping .grid { animation: view-in var(--dur-slow) var(--ease) both; }
   @keyframes view-in { from { opacity: .35; transform: translateY(3px); } }
 
   /* 命令面板：稍大的入场位移与左侧强调条 */
-  .palette { animation: palette-in .18s cubic-bezier(.2, .7, .2, 1) both; }
+  .palette { animation: palette-in var(--dur) var(--ease) both; }
   @keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(.988); } }
-  .palette-item { position: relative; transition: background .12s ease; }
+  .palette-item { position: relative; transition: background var(--dur-fast) var(--ease); }
   .palette-item::before {
     content: "";
     position: absolute;
@@ -1764,7 +1769,7 @@
     width: 2px;
     border-radius: 2px;
     background: transparent;
-    transition: background .12s ease;
+    transition: background var(--dur-fast) var(--ease);
   }
   .palette-item.is-active::before, .palette-item:hover::before { background: var(--accent); }
   .palette-item.is-active .palette-ico { border-color: rgba(45, 212, 191, .42); background: var(--accent-soft); }
@@ -1792,7 +1797,7 @@
     mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
   .scene-row::-webkit-scrollbar { display: none; }
-  .scene-chip { transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+  .scene-chip { transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease); }
   .scene-chip:hover { transform: translateY(-1px); }
 
   /* 背景一层极淡的环境光，避免整页纯黑发闷 */
@@ -1839,6 +1844,60 @@
       transition-duration: .01ms !important;
     }
   }
+
+  /* 快捷键表 */
+  .keys-modal { width: min(520px, 100%); }
+  .keys-list { display: grid; gap: 2px; margin: 4px 0 6px; }
+  .keys-row {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 10px; border-radius: 8px;
+    color: var(--muted); font-size: 12.5px;
+  }
+  .keys-row:nth-child(odd) { background: var(--panel-hover); }
+  .keys-row span { flex: 1 1 auto; min-width: 0; color: var(--text); }
+  .keys-row kbd {
+    flex: 0 0 auto; min-width: 20px; padding: 2px 6px;
+    border: 1px solid var(--line-strong); border-radius: 5px;
+    background: var(--rail); color: var(--text);
+    font: 11px/1.5 var(--font-mono); text-align: center;
+  }
+  /* 书签导入 */
+  .import-modal { width: min(560px, 100%); }
+  .import-list { display: grid; gap: 6px; max-height: 210px; overflow: auto; margin: 2px 0 6px; }
+  .import-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+    align-items: center; padding: 7px 9px; border-radius: 8px;
+    background: var(--panel-hover); font-size: 12px;
+  }
+  .import-row span { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .import-row code {
+    color: var(--muted); font: 10.5px/1.4 var(--font-mono);
+    max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .import-row.is-more { color: var(--muted); justify-content: center; grid-template-columns: 1fr; }
+  /* ── 3.0 浅色主题：只改颜色，不动布局 ── */
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f6f9;
+    --rail: #eceff4;
+    --panel: #ffffff;
+    --panel-hover: #f2f5f9;
+    --panel-active: #e9eef5;
+    --line: #dce2e9;
+    --line-strong: #c3ccd7;
+    --text: #161c24;
+    --muted: #566172;
+    --faint: #5e6a7a;
+    --accent: #0f9d8c;
+    --accent-bright: #0b7a6d;
+    --accent-soft: rgba(15, 157, 140, .12);
+    --danger: #cf4a4a;
+    --tile-base: #ffffff;
+  }
+  html[data-theme="light"] .section-head { background: rgba(244, 246, 249, .9); }
+  html[data-theme="light"] .card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 1px 2px rgba(16, 24, 40, .05); }
+  html[data-theme="light"] .card:hover { box-shadow: 0 10px 22px -16px rgba(16, 24, 40, .5), 0 0 0 1px rgba(15, 157, 140, .12); }
+  html[data-theme="light"] .toast { background: #1f2733; color: #f4f7fa; }
 </style>
 </head>
 <body>
@@ -1978,7 +2037,7 @@
 
     <footer class="footer">
       <span id="count">正在读取工具列表…</span>
-      <span class="tip">右键卡片可编辑、创建快捷方式或导出 EXE</span>
+      <span class="tip" title="右键卡片可编辑、创建快捷方式或导出 EXE">最终版本 3.0.0 · 项目已归档，仅保留源码、文档与历史 Release</span>
       <button class="sync-btn" id="intro-config" type="button" title="开启动画">
         <span class="intro-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"></path></svg></span>
         <span>启动动画</span>
@@ -1994,7 +2053,7 @@
         <span>更多</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v2.7.0</span>
+        <span id="version">v3.0.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -2198,6 +2257,16 @@
     </div>
 
     <div class="field">
+      <label>主题</label>
+      <div class="segmented" id="theme-seg" role="radiogroup" aria-label="主题">
+        <button type="button" data-theme="dark" role="radio" aria-checked="true">深色</button>
+        <button type="button" data-theme="light" role="radio" aria-checked="false">浅色</button>
+        <button type="button" data-theme="auto" role="radio" aria-checked="false">跟随系统</button>
+      </div>
+      <p class="hint">浅色主题把底色换成浅灰、卡片换成白底，强调色自动加深一档以保证对比度。</p>
+    </div>
+
+    <div class="field">
       <label>强调色</label>
       <div class="accent-row" id="accent-row" role="radiogroup" aria-label="强调色">
         <button type="button" class="accent-dot is-active" data-accent="#2dd4bf" style="--sw:#2dd4bf" role="radio" aria-checked="true" aria-label="青绿"></button>
@@ -2248,6 +2317,62 @@
       <span class="spacer"></span>
       <button class="modal-btn" id="look-reset" type="button">恢复默认</button>
       <button class="modal-btn modal-primary" id="look-done" type="button">完成</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="import-modal" hidden>
+  <div class="modal import-modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">IMPORT</div>
+        <h2 id="import-title">从浏览器导入书签</h2>
+        <p class="modal-sub">Chrome / Edge：书签管理器 → 导出书签，选那个 .html 文件。重复的网址会自动跳过，一次最多 120 个。</p>
+      </div>
+      <button class="modal-close" id="import-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="import-file">书签文件</label>
+      <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json">
+      <p class="hint" id="import-summary">还没选文件。</p>
+    </div>
+    <div class="import-list" id="import-list"></div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="modal-btn" id="import-cancel" type="button">关闭</button>
+      <button class="modal-btn modal-primary" id="import-go" type="button" disabled>开始导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="keys-modal" hidden>
+  <div class="modal keys-modal" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">SHORTCUTS</div>
+        <h2 id="keys-title">快捷键</h2>
+        <p class="modal-sub">按 <kbd>?</kbd> 随时打开这张表，<kbd>Esc</kbd> 关闭。</p>
+      </div>
+      <button class="modal-close" id="keys-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+    <div class="keys-list">
+      <div class="keys-row"><span>命令面板：搜工具、建卡、检查更新</span><kbd>Ctrl</kbd><kbd>K</kbd></div>
+      <div class="keys-row"><span>首页聚焦搜索框 / 工具页页内查找</span><kbd>Ctrl</kbd><kbd>F</kbd></div>
+      <div class="keys-row"><span>工具页阅读模式</span><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>R</kbd></div>
+      <div class="keys-row"><span>显示 / 隐藏整个窗口（全局）</span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Alt</kbd><kbd>T</kbd></div>
+      <div class="keys-row"><span>打开这张快捷键表</span><kbd>?</kbd></div>
+      <div class="keys-row"><span>关闭弹层、清空搜索、退出命令面板</span><kbd>Esc</kbd></div>
+      <div class="keys-row"><span>打开选中的卡片 / 执行命令</span><kbd>Enter</kbd></div>
+      <div class="keys-row"><span>在列表、命令面板里上下移动</span><kbd>↑</kbd><kbd>↓</kbd></div>
+      <div class="keys-row"><span>卡片菜单：置顶、复制链接、新窗口打开</span><kbd>右键</kbd></div>
+    </div>
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="modal-btn modal-primary" id="keys-done" type="button">知道了</button>
     </div>
   </div>
 </div>
@@ -2951,7 +3076,22 @@
     '#e46a6a': ['#e46a6a', '#f39a9a', 'rgba(228, 106, 106, .14)'],
     '#67c76a': ['#67c76a', '#95dd97', 'rgba(103, 199, 106, .14)']
   };
-  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on', view: 'grid' };
+  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on', view: 'grid', theme: 'dark' };
+  // 浅色底上需要更深的强调色，否则对比度不够
+  var ACCENTS_LIGHT = {
+    '#2dd4bf': ['#0f9d8c', '#0b7a6d', 'rgba(15, 157, 140, .14)'],
+    '#4f9bff': ['#2f6fd0', '#24579f', 'rgba(47, 111, 208, .14)'],
+    '#b07cff': ['#7b4fd0', '#613aa8', 'rgba(123, 79, 208, .14)'],
+    '#e8a33d': ['#b5721a', '#8f5a12', 'rgba(181, 114, 26, .16)'],
+    '#e46a6a': ['#c94f4f', '#a63d3d', 'rgba(201, 79, 79, .14)'],
+    '#67c76a': ['#3f9e46', '#337e38', 'rgba(63, 158, 70, .14)']
+  };
+  var themeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+  function resolvedTheme() {
+    if (look.theme === 'light' || look.theme === 'dark') return look.theme;
+    return themeQuery && themeQuery.matches ? 'light' : 'dark';
+  }
   var VIEW_ICONS = {
     grid: '<rect x="4" y="4" width="7" height="7" rx="1.4"></rect><rect x="13" y="4" width="7" height="7" rx="1.4"></rect><rect x="4" y="13" width="7" height="7" rx="1.4"></rect><rect x="13" y="13" width="7" height="7" rx="1.4"></rect>',
     list: '<path d="M4.6 6.5h14.8M4.6 12h14.8M4.6 17.5h14.8"></path>'
@@ -2988,11 +3128,16 @@
   }
 
   function applyLook() {
-    var triple = LOOK_ACCENTS[look.accent] || LOOK_ACCENTS['#2dd4bf'];
+    var theme = resolvedTheme();
+    var table = theme === 'light' ? ACCENTS_LIGHT : LOOK_ACCENTS;
+    var triple = table[look.accent] || table['#2dd4bf'];
     var root = document.documentElement;
+    root.dataset.theme = theme;
     root.style.setProperty('--accent', triple[0]);
     root.style.setProperty('--accent-bright', triple[1]);
     root.style.setProperty('--accent-soft', triple[2]);
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? 'light' : 'dark');
     document.body.dataset.density = look.density === 'compact' ? 'compact' : 'cosy';
     document.body.dataset.motion = look.motion === 'off' ? 'off' : 'on';
     document.body.dataset.unread = look.unread === 'off' ? 'off' : 'on';
@@ -3024,6 +3169,11 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    document.querySelectorAll('#theme-seg [data-theme]').forEach(function (btn) {
+      var on = btn.dataset.theme === look.theme;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     if (look.unread === 'off') {
       unreadById = Object.create(null);
       paintUnread();
@@ -3042,6 +3192,7 @@
         if (parsed.unread === 'off' || parsed.unread === 'on') look.unread = parsed.unread;
         if (parsed.loose === 'off' || parsed.loose === 'on') look.loose = parsed.loose;
         if (parsed.view === 'list' || parsed.view === 'grid') look.view = parsed.view;
+        if (parsed.theme === 'light' || parsed.theme === 'dark' || parsed.theme === 'auto') look.theme = parsed.theme;
       }
     } catch (e) { /* ignore */ }
     applyLook();
@@ -3065,8 +3216,171 @@
     if (!open.length) document.body.classList.remove('modal-open');
   }
 
+  function openKeys() {
+    var modal = byId('keys-modal');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { byId('keys-done').focus(); }, 30);
+  }
+
+  function closeKeys() {
+    var modal = byId('keys-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    var open = document.querySelectorAll('.modal-backdrop:not([hidden])');
+    if (!open.length) document.body.classList.remove('modal-open');
+  }
+
+  // ── 从浏览器书签导入 ──
+  var importState = { items: [], skipped: 0 };
+
+  function bookmarkColor(host) {
+    var keys = Object.keys(LOOK_ACCENTS);
+    var sum = 0;
+    for (var i = 0; i < host.length; i++) sum = (sum + host.charCodeAt(i) * (i + 7)) % 9973;
+    return keys[sum % keys.length];
+  }
+
+  function stripTags(text) {
+    return String(text).replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+  }
+
+  function parseBookmarkFile(text) {
+    var out = [];
+    var trimmed = String(text || '').replace(/^\uFEFF/, '').trim();
+    if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
+      var data;
+      try { data = JSON.parse(trimmed); } catch (e) { return out; }
+      var walk = function (node) {
+        if (!node) return;
+        if (Array.isArray(node)) { node.forEach(walk); return; }
+        if (node.type === 'url' && node.url) { out.push({ url: node.url, name: node.name || '' }); }
+        if (node.children) walk(node.children);
+        if (node.roots) walk(node.roots);
+      };
+      walk(data);
+      return out;
+    }
+    var re = /<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+    var m;
+    while ((m = re.exec(trimmed))) out.push({ url: m[1], name: stripTags(m[2]) });
+    return out;
+  }
+
+  function normalizeUrl(raw) {
+    var url = String(raw || '').trim();
+    if (!/^https?:\/\//i.test(url)) return '';
+    try {
+      var u = new URL(url);
+      if (!u.hostname || u.hostname.indexOf('.') < 0) return '';
+      u.hash = '';
+      var path = u.pathname.replace(/\/+$/, '');
+      return u.protocol + '//' + u.hostname.toLowerCase().replace(/^www\./, '') + path + (u.search || '');
+    } catch (e) { return ''; }
+  }
+
+  function prepareBookmarks(raw) {
+    var seen = Object.create(null);
+    (allTools || []).forEach(function (t) {
+      var key = normalizeUrl(t.location || t.url || '');
+      if (key) seen[key] = true;
+    });
+    var items = [], skipped = 0;
+    parseBookmarkFile(raw).forEach(function (item) {
+      var key = normalizeUrl(item.url);
+      if (!key) { skipped++; return; }
+      if (seen[key]) { skipped++; return; }
+      seen[key] = true;
+      var host = '';
+      try { host = new URL(item.url).hostname.replace(/^www\./, ''); } catch (e) { host = 'bookmark'; }
+      items.push({
+        url: item.url,
+        name: (item.name || host).slice(0, 40),
+        description: '从浏览器书签导入 · ' + host,
+        color: bookmarkColor(host)
+      });
+    });
+    return { items: items.slice(0, 120), skipped: skipped + Math.max(0, items.length - 120), total: items.length };
+  }
+
+  function openImportBookmarks() {
+    importState = { items: [], skipped: 0 };
+    var modal = byId('import-modal');
+    if (!modal) return;
+    byId('import-file').value = '';
+    byId('import-summary').textContent = '还没选文件。Chrome / Edge 在「书签管理器 → 导出书签」得到 .html，也能直接选 JSON。';
+    byId('import-list').innerHTML = '';
+    byId('import-go').disabled = true;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    setTimeout(function () { byId('import-file').focus(); }, 30);
+  }
+
+  function closeImport() {
+    var modal = byId('import-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    var open = document.querySelectorAll('.modal-backdrop:not([hidden])');
+    if (!open.length) document.body.classList.remove('modal-open');
+  }
+
+  function onImportFile(input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = prepareBookmarks(reader.result);
+      importState.items = result.items;
+      importState.skipped = result.skipped;
+      var list = byId('import-list');
+      list.innerHTML = result.items.slice(0, 8).map(function (item) {
+        return '<div class="import-row"><span>' + esc(item.name) + '</span><code>' + esc(item.url) + '</code></div>';
+      }).join('') + (result.items.length > 8 ? '<div class="import-row is-more">…还有 ' + (result.items.length - 8) + ' 个</div>' : '');
+      byId('import-summary').textContent = result.items.length
+        ? '可导入 ' + result.items.length + ' 个，跳过 ' + result.skipped + ' 个（重复、非 http/https 或超出上限）。'
+        : '没有可导入的条目：文件里没有网址，或全部已在工作台里。';
+      byId('import-go').disabled = !result.items.length;
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function runImportBookmarks() {
+    var items = importState.items.slice();
+    if (!items.length) return;
+    var btn = byId('import-go');
+    btn.disabled = true;
+    var done = 0, failed = 0;
+    var step = function () {
+      if (!items.length) {
+        byId('import-summary').textContent = '导入完成：新增 ' + done + ' 张卡片' + (failed ? '，失败 ' + failed + ' 个' : '') + '。';
+        api.listTools().then(function (tools) { render(tools || []); loadSpaces(); });
+        toast('已导入 ' + done + ' 张卡片');
+        btn.disabled = false;
+        btn.textContent = '再选一个文件';
+        return;
+      }
+      var item = items.shift();
+      api.saveTool({
+        name: item.name, kind: 'online', location: item.url, description: item.description,
+        icon: '', color: item.color, zoom: '', injectCss: '', injectJs: '', injectRunAt: 'ready', space: ''
+      }).then(function () {
+        done++;
+        byId('import-summary').textContent = '正在导入 ' + done + ' / ' + (done + items.length) + '…';
+        setTimeout(step, 10);
+      }, function () {
+        failed++;
+        setTimeout(step, 10);
+      });
+    };
+    step();
+  }
+
   function commandActions() {
     return [
+      { type: 'action', title: '快捷键一览', sub: 'Ctrl+K、Ctrl+F、Ctrl+Alt+R 等，按 ? 也能开', icon: 'shortcut', run: openKeys },
+      { type: 'action', title: '从浏览器导入书签', sub: 'Chrome / Edge 书签导出文件，一次变成卡片', icon: 'open', run: openImportBookmarks },
       { type: 'action', title: '添加工具', sub: '新建一张在线或本地工具卡片', icon: 'edit', run: function () { openEditor(null); } },
       { type: 'action', title: '工具商店', sub: '精选网页工具，一键加入工作台', icon: 'open', run: openStore },
       { type: 'action', title: '外观设置', sub: '强调色、卡片密度、界面动效', icon: 'edit', run: openLook },
@@ -5258,11 +5572,23 @@
   byId('look-close-x').addEventListener('click', closeLook);
   byId('look-modal').addEventListener('click', function (e) { if (e.target === this) closeLook(); });
   byId('look-reset').addEventListener('click', function () {
-    look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on' };
+    look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on', view: 'grid', theme: 'dark' };
     saveLook();
     applyLook();
     toast('已恢复默认外观');
   });
+  byId('theme-seg').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-theme]') : null;
+    if (!btn) return;
+    look.theme = btn.dataset.theme;
+    saveLook();
+    applyLook();
+  });
+  if (themeQuery) {
+    var onSystemTheme = function () { if (look.theme === 'auto') applyLook(); };
+    if (themeQuery.addEventListener) themeQuery.addEventListener('change', onSystemTheme);
+    else if (themeQuery.addListener) themeQuery.addListener(onSystemTheme);
+  }
   byId('accent-row').addEventListener('click', function (e) {
     var dot = e.target && e.target.closest ? e.target.closest('.accent-dot') : null;
     if (!dot) return;
@@ -5451,6 +5777,30 @@
       e.preventDefault();
       if (!byId('tool-modal').hidden || !byId('sync-modal').hidden || !byId('intro-modal').hidden) return;
       openPalette();
+    }
+  });
+
+  byId('keys-close').addEventListener('click', closeKeys);
+  byId('keys-done').addEventListener('click', closeKeys);
+  byId('keys-modal').addEventListener('click', function (e) { if (e.target === this) closeKeys(); });
+  byId('import-close').addEventListener('click', closeImport);
+  byId('import-cancel').addEventListener('click', closeImport);
+  byId('import-modal').addEventListener('click', function (e) { if (e.target === this) closeImport(); });
+  byId('import-file').addEventListener('change', function () { onImportFile(this); });
+  byId('import-go').addEventListener('click', runImportBookmarks);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!byId('keys-modal').hidden) { e.preventDefault(); closeKeys(); return; }
+      if (!byId('import-modal').hidden) { e.preventDefault(); closeImport(); return; }
+    }
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+    if (typing) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+      e.preventDefault();
+      openKeys();
     }
   });
 

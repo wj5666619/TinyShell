@@ -1,5 +1,48 @@
 # 变更记录
 
+## [3.0.0] - 2026-12-10（最终版本，项目归档）
+
+收官版本，不再新增功能。四项补齐长期缺的能力，随后仓库转只读。
+
+### 浅色主题
+
+- 外观面板新增「主题：深色 / 浅色 / 跟随系统」，选择写入 `tinyshell.look.theme`，重启保持；跟随系统时监听 `prefers-color-scheme` 实时切换。
+- `html[data-theme="light"]` 一套独立变量：底 `#f4f6f9`、侧栏 `#eceff4`、面板 `#fff`、描边 `#dce2e9`、正文 `#161c24`、次要文字 `#566172`。
+- 浅色下强调色换深一档（`#0f9d8c` / `#2f6fd0` / `#7b4fd0` / `#b5721a` / `#c94f4f` / `#3f9e46`），并同步 `<meta name="color-scheme">`，滚动条与表单控件一起变色。
+- 原先 176 处硬编码深色表面（`#12171d`、`#0d1115`、`#0b0f13` 等）改成 `--panel` / `--panel-hover` / `--panel-active` / `--rail`，图标格 `color-mix` 基色改用 `--tile-base`；`.toast` 保持深底浅字。
+- 实测对比度：`.name` 17.13、`.nav-item` 14.70、`.desc` 6.27、`.hint` 6.30、`.eyebrow` 5.08、`.badge` 5.03，全部过 WCAG AA。
+
+### 动效统一
+
+- 7 种过渡时长（120–340ms）与 5 条缓动收敛为 `--dur-fast: 140ms` / `--dur: 190ms` / `--dur-slow: 240ms` 加 `--ease: cubic-bezier(.2,.7,.2,1)`。
+- 59 处 `transition` 改为 `var(--dur-*) var(--ease)`，仅保留卡片入场 `card-in .34s` 与状态点 `health-pulse 1.2s ease-in-out`（呼吸效果需要原速）。
+- 「减少动效」开关不变，一关仍然全关。
+
+### 快捷键一览
+
+- 任意界面按 `?` 打开，列出 9 条键位：`Ctrl+K`、`Ctrl+F`、`Ctrl+Alt+R`、`Ctrl+Shift+Alt+T`、`?`、`Esc`、`Enter`、`↑ ↓`、右键菜单。
+- `Esc` 或点遮罩关闭；命令面板新增「快捷键一览」，搜「快捷键」即可打开。
+
+### 从浏览器导入书签
+
+- 接受 Chrome / Edge / Firefox 导出的书签文件（Netscape HTML 或 Chromium JSON），也接受 `.htm` 单页。
+- JSON 按 `type === 'url'` 递归取节点；HTML 用 `<a href>` 解析并剥掉标签。
+- URL 归一化：只收 `http` / `https`，去掉 `#锚点`、`www.` 前缀与尾部斜杠，再与现有卡片比对去重。
+- `javascript:`、`chrome://`、`file://` 等一律跳过并计入「跳过 N 个」，单次上限 120 张。
+- 先预览（图标颜色按域名哈希从六色里取），确认后逐张调用 `saveTool` 建卡，实时显示进度与「导入完成：新增 N 张卡片」。
+
+### 归档声明
+
+- 页脚常显「最终版本 3.0.0 · 项目已归档，仅保留源码、文档与历史 Release」。
+- 版本号 3.0.0 / FileVersion 3.0.0.0；`latest.json` 停在 3.0.0，备用镜像同版本，3.0.0 检查更新只会提示已是最新。
+- 仓库归档为只读、Wiki 关闭；源码、文档、Pages 站点与全部历史 Release 保持可访问。
+
+### 兼容与验证
+
+- 只改 `app/home.html` 与版本号，不动 `tools.json`、桥接方法、更新协议；Android 1.0 与 Tauri 0.7.4 客户端读同一份数据结构，不受影响。
+- Windows `dist\TinyShell.exe` 5,468,672 B（5.22 MB），FileVersion 3.0.0.0；`TinyShell-3.0.0.zip` 5,129,048 B。
+- 实测（CDP 读真实 DOM，dev 与构建后的 exe 各跑一遍）：深色扫描 0 处误留浅色表面；浅色主页与六个弹层扫描只剩强调色元素；`?` 打开后 9 行、`Esc` 关闭；书签样例 5 条 → 可导入 3、跳过 2，端到端导入 14 → 15 张、删卡回 14；主题切换写入 `look.theme` 并回读正确。见 `docs/windows-3.0-verification.md`。
+
 ## [2.7.0] - 2026-12-10
 
 一次「找得到」的修正：卡片一多，搜索只认名称和说明就不够用了。

@@ -12,12 +12,20 @@
 
 | 平台 | 版本 | 形态 | 说明 |
 | --- | --- | --- | --- |
-| Windows | **2.7.0** | `TinyShell.exe` 单文件 5.21 MB / 一键包 zip | .NET Framework 4.8 + WebView2，功能最全 |
+| Windows | **3.0.0（最终）** | `TinyShell.exe` 单文件 5.22 MB / 一键包 zip | .NET Framework 4.8 + WebView2，功能最全，项目已归档 |
 | Android | **1.0.0** | APK 2.88 MB | Kotlin + 原生 View，最低 Android 9 |
 | iOS | **1.0** | SwiftUI 源码 | 仓库不含 `.ipa`，需用自己的 Team 签名 |
 | macOS / Linux | **0.7.4** | Tauri 2 源码（已发布安装包为 0.7.2） | 跨平台预览，无单页 EXE |
 
-## Windows 2.x
+## Windows 3.0（最终版本，已归档）
+
+### 3.0.0 — 收官：浅色主题、动效统一、快捷键一览、书签导入（2026-12-10）
+
+`html[data-theme="light"]` 一套独立变量，外观面板给深色 / 浅色 / 跟随系统三档，浅色下强调色换深一档，176 处硬编码深色表面收成 `--panel` / `--rail` / `--line`；过渡时长与缓动收成 `--dur-fast` / `--dur` / `--dur-slow` 与 `--ease`，59 处统一走变量；按 `?` 弹出 9 条快捷键；浏览器导出的书签（HTML / JSON）可导入并按域名归一化去重（单次 120 张）。发布后仓库转只读，`latest.json` 冻结在 3.0.0。
+
+- 发布说明：[release-3.0.0.md](release-3.0.0.md)
+- 逐项实测：[windows-3.0-verification.md](windows-3.0-verification.md)
+
 
 每个版本都有独立的发布说明与本地校验记录，链接指向本目录下的 Markdown。
 
