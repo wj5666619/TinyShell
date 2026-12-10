@@ -1,6 +1,14 @@
 # 小壳工作台 TinyShell
 
-> Windows 2.6.0 只做体验打磨：图标格按工具自身颜色调出深色底，卡片悬停抬 2px 并带柔和投影，分组标题滚动时吸顶成玻璃条，视图切换不再瞬间跳变，命令面板选中项有强调色竖条；搜索无结果时直接给「清空搜索」。功能一个没少——2.5 的工具页 `Ctrl+F` 页内查找与空间悬停直开、2.4 的网格 / 列表双视图照旧。2.3 的空间新建、改名、换色、删除、拖动排序与「未分组」收起继续保留，5.20 MB 单文件不变；2.2 的标题未读角标与打开清零、2.1 的卡片缩放 / CSS 注入 / 外观面板、2.0 的工具商店与场景、按站点权限、同步历史、离线工作台、扫码互传也照旧。手机上是 2.88 MB 的 Android 1.0.0 应用，支持从系统分享或 tinyshell:// 链接直接建卡，并保留 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 仍用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
+[![最新版本](https://img.shields.io/github/v/release/wj5666619/TinyShell?label=release&color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases/latest)
+[![Windows](https://img.shields.io/badge/Windows-2.6.0-2dd4bf)](docs/release-2.6.0.md)
+[![Android](https://img.shields.io/badge/Android-1.0.0-2dd4bf)](docs/android-1.0-verification.md)
+[![iOS](https://img.shields.io/badge/iOS-1.0%20source-2dd4bf)](ios/README.md)
+[![下载量](https://img.shields.io/github/downloads/wj5666619/TinyShell/total?color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases)
+[![许可证](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
+[![CI](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml/badge.svg)](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml)
+
+> Windows 2.6.0 只做体验打磨：图标格按工具自身颜色调出深色底，卡片悬停抬 2px 并带柔和投影，分组标题滚动时吸顶成玻璃条，视图切换不再瞬间跳变，命令面板选中项有强调色竖条；搜索无结果时直接给「清空搜索」。功能一个没少——2.5 的工具页 `Ctrl+F` 页内查找与空间悬停直开、2.4 的网格 / 列表双视图照旧。2.3 的空间新建、改名、换色、删除、拖动排序与「未分组」收起继续保留，5.21 MB 单文件几乎不变；2.2 的标题未读角标与打开清零、2.1 的卡片缩放 / CSS 注入 / 外观面板、2.0 的工具商店与场景、按站点权限、同步历史、离线工作台、扫码互传也照旧。手机上是 2.88 MB 的 Android 1.0.0 应用，支持从系统分享或 tinyshell:// 链接直接建卡，并保留 3 个工具标签、命令面板、状态点和阅读模式；macOS / Linux 仍用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台 2.6.0 首页](docs/windows-2.6-home.png)
 
@@ -10,7 +18,7 @@
 
 打包出来是 **5.21 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
-1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口；2.1.0 增加卡片级缩放与 CSS / JS 注入、外观面板与 24 条商店目录；2.2.0 增加标题未读角标与「打开即清零」；2.3.0 把分组升级成可管理的空间（改名、换色、删除、空空间、拖拽归档），2.3.1 补上空间拖动排序与「未分组」入口收起，2.4.0 加网格 / 列表双视图与空间「打开这一组」，2.5.0 加工具页 `Ctrl+F` 页内查找与空间悬停直开，2.6.0 做视觉与交互打磨（图标底色、悬停浮起、吸顶分组、视图过渡）。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)。
+1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口；2.1.0 增加卡片级缩放与 CSS / JS 注入、外观面板与 24 条商店目录；2.2.0 增加标题未读角标与「打开即清零」；2.3.0 把分组升级成可管理的空间（改名、换色、删除、空空间、拖拽归档），2.3.1 补上空间拖动排序与「未分组」入口收起，2.4.0 加网格 / 列表双视图与空间「打开这一组」，2.5.0 加工具页 `Ctrl+F` 页内查找与空间悬停直开，2.6.0 做视觉与交互打磨（图标底色、悬停浮起、吸顶分组、视图过渡）。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)、[Windows 2.5.0 校验](docs/windows-2.5-verification.md)、[Windows 2.6.0 校验](docs/windows-2.6-verification.md)。
 
 ```
 home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.21 MB) + tools.json + app.json
@@ -116,18 +124,18 @@ pwsh -File .\build.ps1
 
 需要：Windows 10/11、.NET SDK 10（仅构建时需要）、WebView2 运行时（Windows 11 自带；Windows 10 若缺失会提示下载）。
 
-## Android 客户端（0.9.0）
+## Android 客户端（1.0.0）
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.88 MB 左右。
 
-- **安装**：从 [0.9.0 发布](https://github.com/wj5666619/TinyShell/releases/tag/v0.9.0-android) 下载 `TinyShell-0.9.0.apk`。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [2.6.0 发布](https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-1.0.0.apk) 下载 `TinyShell-1.0.0.apk`，或走[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **扫码添加**：首页顶部「扫」或命令面板「扫码添加」启动 ZXing 扫码页；读取电脑生成的 `tinyshell.tool` 二维码，地址已存在时更新卡片，否则新建。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
 
 <img src="docs/app-icon-android.png" width="128" alt="Android 启动图标">
 
-Android 15 模拟器实际界面：首页页脚显示 `v0.9.0`，4 个在线工具状态点为绿色；TinyPNG 页点 `Aa` 进入深色阅读视图。
+Android 15 模拟器实际界面：首页页脚显示 `v1.0.0`，4 个在线工具状态点为绿色；TinyPNG 页点 `Aa` 进入深色阅读视图。
 
 <img src="docs/android-1.0-share.png" width="180" alt="Android 1.0.0 分享添加"> <img src="docs/android-1.0-link.png" width="180" alt="Android 1.0.0 链接识别">
 
@@ -135,7 +143,7 @@ Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher�
 
 ![小壳图标在圆形、圆角方形、方形和 Squircle 遮罩下的实际截图](docs/android-icon-masks-actual.png)
 
-四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与阅读模式截图来自 0.9.0。
+四格图标遮罩为 0.6.4 实际截图（图标资源未变），应用首页与阅读模式截图来自 0.8.1。
 - **卡片图标**：内置卡片使用 `assets/tool-icons/*.png` 的 256×256 彩色图标；旧本地工具库缺少 `icon` 时按工具 id 自动补齐。自定义卡片仍优先显示 `icon` 字段；没有时自动读取站点 apple-touch-icon、favicon 或首页 `<link rel="icon">` 声明的 PNG，最后回退首字母色块。
 - **添加工具**：在线网站填 `http(s)://` 地址，本地页面填 `tools/…`；名称 ≤40 字、说明 ≤160 字、颜色 `#RRGGBB`。保存后立即写入本机 `tools.json`。
 - **命令面板**：点首页「⌕」，5 个动作（扫码添加、添加工具、检查更新、配置同步、刷新工具状态）和全部卡片一屏列出；输入实时过滤，点行执行。
@@ -179,7 +187,7 @@ cargo build --release
 
 macOS / Linux 的安装包由 [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) 在三个 runner 上构建（Windows NSIS、Linux deb/AppImage、macOS Intel DMG，macOS runner 使用 `macos-15-intel`）。
 
-## iOS 客户端（0.9，源码阶段）
+## iOS 客户端（1.0，源码阶段）
 
 iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过去。源码在 [`ios/`](ios/README.md)，由 XcodeGen 生成工程；GitHub Actions 已在 iPhone 模拟器里完成构建、安装、启动和截图。
 
@@ -190,7 +198,7 @@ iOS 用 **SwiftUI + WKWebView** 单独实现，不把桌面 HTML 外壳硬搬过
 - **卡片工作台**：单列卡片、搜索、长按编辑/删除、右上角添加工具；iOS / Android 的 6 张种子卡片与 Windows 前 6 张共用同一套彩色图标。
 - **网站图标**：优先 `icon`；`assets/...` 从应用内置 `WebApp/` 读取，其他地址按 URL 抓 apple-touch-icon、favicon 和 Google favicon，失败回退首字母色块。
 - **WebDAV 同步**：`schema: 2`、按 id 合并、`updatedAt` 新者胜、30 天墓碑、`If-Match` 与 412 重试；密码只进 iOS Keychain。
-- **扫码添加**：0.9.0 源码新增 VisionKit 扫码页，读取同一套 `tinyshell.tool` 二维码；按地址更新或新建卡片。本机没有 macOS / Xcode，这一版尚未重新出包。
+- **扫码添加**：1.0 源码内置 VisionKit 扫码页，读取同一套 `tinyshell.tool` 二维码，按地址更新或新建卡片；同时新增 `tinyshell://` URL Scheme，系统分享或二维码里的链接都能拉起应用。本机没有 macOS / Xcode，这一版尚未重新出包。
 - **边界**：在线工具只接受 `https`；iOS 首版是应用级 WKWebView 数据存储，不承诺每工具独立 Cookie 仓；不导出 EXE。
 - **签名**：仓库没有 Apple Developer 证书，因此目前没有 `.ipa` / TestFlight 包。需要真机或 TestFlight 时，用自己的 Team 在 Xcode 里重签名，步骤见 [`ios/README.md`](ios/README.md)。
 
@@ -542,6 +550,23 @@ desktop/                macOS / Linux 0.7 工程（Tauri 2 + Rust）
 docs/                   截图与文档
 build.ps1               打包脚本
 ```
+
+## 文档导航
+
+| 想了解 | 看这里 |
+| --- | --- |
+| 逐条改动与发布日期 | [CHANGELOG.md](CHANGELOG.md) · [跨平台时间线](docs/changelog.md) |
+| 每个版本发了什么 | [docs/release-2.6.0.md](docs/release-2.6.0.md)（2.6 → 1.9 各版同目录） |
+| 本机实测记录 | [docs/windows-2.6-verification.md](docs/windows-2.6-verification.md) 等同目录 `*-verification.md` |
+| 和同类项目差在哪 | [docs/comparison.md](docs/comparison.md) |
+| 常见问题 | [docs/faq.md](docs/faq.md) |
+| 工具清单格式 | [docs/tools.md](docs/tools.md) · [examples/tool-packs/](examples/tool-packs/) |
+| 架构与消息协议 | [docs/architecture.md](docs/architecture.md) |
+| 打包、体积与发版 | [docs/packaging.md](docs/packaging.md) |
+| 更新清单格式 | [docs/update-manifest.md](docs/update-manifest.md) |
+| 配置项 | [docs/app-config.md](docs/app-config.md) |
+| 签名与证书边界 | [docs/signing.md](docs/signing.md) · [SECURITY.md](SECURITY.md) |
+| 参与开发 | [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
 ## 开发
 

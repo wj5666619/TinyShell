@@ -226,6 +226,22 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 .step h3{font-size:15px;margin:0 0 8px}
 .step p{font-size:12px;line-height:1.8;color:var(--muted);margin:0}
 .step code{display:inline-block;margin-top:12px;font:10.5px "Cascadia Code",Consolas,monospace;color:#c7f9f2;background:rgba(101,230,214,.055);border:1px solid rgba(101,230,214,.13);border-radius:7px;padding:7px 9px}
+.log{margin-top:6px}
+.log-item{display:grid;grid-template-columns:68px 1fr;gap:24px;padding-bottom:28px}
+.log-item:last-child{padding-bottom:0}
+.log-meta{text-align:right;padding-top:1px}
+.log-ver{display:block;font:600 13px/1.5 "Cascadia Code",Consolas,monospace;color:var(--accent);letter-spacing:.01em}
+.log-date{display:block;margin-top:4px;font-size:11px;color:var(--soft)}
+.log-body{position:relative;padding-left:22px}
+.log-body::before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;border-radius:50%;background:#0a0e12;border:1px solid rgba(101,230,214,.6);z-index:2}
+.log-item.is-new .log-body::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(101,230,214,.12),0 0 14px rgba(101,230,214,.45)}
+.log-body::after{content:"";position:absolute;left:-1px;top:0;bottom:-28px;width:1px;background:linear-gradient(180deg,rgba(101,230,214,.32),rgba(101,230,214,.14))}
+.log-item:last-child .log-body::after{display:none}
+.log-body h3{font-size:14px;margin:0 0 6px;letter-spacing:-.01em}
+.log-body p{font-size:12px;line-height:1.85;color:var(--muted);margin:0}
+.log-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px}
+.log-links a{font-size:11.5px;color:#6ee7d8;text-decoration:none;border-bottom:1px solid rgba(110,231,216,.22)}
+.log-links a:hover{border-bottom-color:rgba(110,231,216,.6)}
 
 .packs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .pack{
@@ -325,6 +341,11 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     background:rgba(12,16,20,.96);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.4)
   }
   .nav.open .links a{font-size:13px}
+  .log-body{border-left:0;padding-left:0}
+  .log-body::before,.log-body::after{display:none}
+  .log-item{grid-template-columns:1fr;gap:8px;padding-bottom:22px}
+  .log-meta{text-align:left;display:flex;align-items:baseline;gap:10px}
+  .log-date{margin-top:0}
 }
 </style>
 </head>
@@ -350,6 +371,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="#start">开始</a>
       <a href="#packs">工具包</a>
       <a href="#update">更新</a>
+      <a href="#changelog">日志</a>
     </nav>
     <div class="nav-actions">
       <a class="btn ghost" href="https://github.com/wj5666619/TinyShell" target="_blank" rel="noreferrer">
@@ -393,7 +415,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       </a>
       <div class="hero-meta">
         <span><i></i>无需安装依赖</span>
-        <span><i></i>Windows 5.20 MB</span>
+        <span><i></i>Windows 5.21 MB</span>
         <span><i></i>APK 2.88 MB</span>
       </div>
     </div>
@@ -438,7 +460,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <span class="pillar-num">03 / UPDATE</span>
         <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.5"/></svg></div>
         <h3>更新有据可查</h3>
-        <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，1.4.5 起支持备用清单源，1.4.6 起更新包按 downloadUrls 逐源回退，1.4.7 起所有清单源并行请求，1.4.8 起低于当前版本的过期清单会被忽略，并在手动更新时显示下载进度、来源与字节数。实测见 <a href="windows-1.4.8-verification.md" style="color:#6ee7d8">Windows 1.4.8 校验</a>。</p>
+        <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，1.4.5 起支持备用清单源，1.4.6 起更新包按 downloadUrls 逐源回退，1.4.7 起所有清单源并行请求，1.4.8 起低于当前版本的过期清单会被忽略，并在手动更新时显示下载进度、来源与字节数；2.5.0 起 Windows 下载的第二跳改用 raw 镜像，避开 CDN 对 exe 的 403。实测见 <a href="windows-2.6-verification.md" style="color:#6ee7d8">Windows 2.6.0 校验</a>、<a href="windows-2.5-verification.md" style="color:#6ee7d8">2.5.0</a> 与 <a href="windows-1.4.8-verification.md" style="color:#6ee7d8">1.4.8</a>。</p>
       </article>
     </div>
   </section>
@@ -501,7 +523,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">TINYSHELL</span></div>
             <h3>一个工作台，不是一堆单站点应用</h3>
-            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，1.8 增加分组/收藏/最近使用、双工具并排、独立窗口与统一下载中心，2.1 增加卡片级缩放与 CSS/JS 注入、外观面板，2.2 增加标题未读角标与打开清零，2.3 增加可管理空间，2.4 增加网格 / 列表双视图与空间批量打开，2.5 增加工具页页内查找与空间悬停直开，2.6 做视觉打磨（图标底色、悬停浮起、吸顶分组、视图过渡）；Windows / Android / iOS 都有自己的原生壳。Windows exe 约 5.20 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
+            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，1.8 增加分组/收藏/最近使用、双工具并排、独立窗口与统一下载中心，2.1 增加卡片级缩放与 CSS/JS 注入、外观面板，2.2 增加标题未读角标与打开清零，2.3 增加可管理空间，2.4 增加网格 / 列表双视图与空间批量打开，2.5 增加工具页页内查找与空间悬停直开，2.6 做视觉打磨（图标底色、悬停浮起、吸顶分组、视图过渡）；Windows / Android / iOS 都有自己的原生壳。Windows exe 约 5.21 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
             <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 最多 3 个工具标签，不能无限开；实验室 8 项目前只在 Windows 宿主实现，Android / Tauri 仍无对应桥接；macOS/Linux 仍无每工具独立会话与单页 EXE；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
           </div>
           <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名/TestFlight 流水线已就绪，等证书；更新已有三源回退<br><b>许可证</b> MIT</div>
@@ -646,7 +668,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <span class="step-index"><span>1</span></span>
         <h3>下载一键包</h3>
         <p>Windows 下载 <a href="downloads/TinyShell-2.6.0.zip" style="color:#6ee7d8">TinyShell-2.6.0.zip</a>；Android 下载 <a href="downloads/TinyShell-1.0.0.apk" style="color:#6ee7d8">TinyShell-1.0.0.apk</a>。</p>
-        <p style="color:#8b98a5;font-size:12px">如果你还在 Windows 1.4.3，请手动下载 1.4.4 覆盖一次；1.4.3 在部分系统上缺少 TLS 1.2，无法自动检查到新版。1.4.7 起清单源并行检查，1.4.8 起会忽略过期清单；1.5.0 新增命令面板、阅读模式与状态点，1.5.1 修复 WebView 目录占用导致的 0x800700AA；1.6.0 加入 8 个实验室功能，1.7.0 补齐工具包、工作区与备份迁移，1.8.0 增加分组、双工具并排、独立窗口与统一下载中心，1.9.0 增加一键建卡、权限中心与手机扫码，2.0.0 增加工具商店、场景、按站点权限、同步历史与离线工作台；2.1.0 增加卡片级缩放与 CSS/JS 注入、外观面板与 24 条商店目录；更新包仍会逐源回退。</p>
+        <p style="color:#8b98a5;font-size:12px">如果你还在 Windows 1.4.3，请手动下载 1.4.4 覆盖一次；1.4.3 在部分系统上缺少 TLS 1.2，无法自动检查到新版。1.4.7 起清单源并行检查，1.4.8 起会忽略过期清单；1.5.0 新增命令面板、阅读模式与状态点，1.5.1 修复 WebView 目录占用导致的 0x800700AA；1.6.0 加入 8 个实验室功能，1.7.0 补齐工具包、工作区与备份迁移，1.8.0 增加分组、双工具并排、独立窗口与统一下载中心，1.9.0 增加一键建卡、权限中心与手机扫码，2.0.0 增加工具商店、场景、按站点权限、同步历史与离线工作台；2.1.0 增加卡片级缩放与 CSS/JS 注入、外观面板与 24 条商店目录；2.2.0 增加卡片未读角标与打开清零，2.3 增加可管理空间与拖动排序（含 2.3.1 修复），2.4.0 增加网格 / 列表双视图与空间一次开一组，2.5.0 增加工具页 Ctrl+F 页内查找与侧栏空间悬停直开，2.6.0 做视觉打磨：图标按工具色混底、卡片悬停浮起、分组标题吸顶玻璃条、视图切换淡入与「清空搜索」空状态；更新包仍会逐源回退。</p>
       </article>
       <article class="step">
         <span class="step-index"><span>2</span></span>
@@ -819,6 +841,90 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     </div>
   </section>
 
+  <section class="section" id="changelog">
+    <div class="section-head">
+      <div>
+        <span class="kicker">CHANGELOG</span>
+        <h2>每个版本，<br>改了什么。</h2>
+      </div>
+      <p>Windows 主线从 1.4 一路到 2.6，每版都有发布日期、一句话结论和对应发布说明。逐条改动见 <a href="https://github.com/wj5666619/TinyShell/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">CHANGELOG.md</a>，跨平台时间线见 <a href="https://github.com/wj5666619/TinyShell/blob/main/docs/changelog.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">docs/changelog.md</a>。</p>
+    </div>
+    <div class="log">
+      <article class="log-item is-new">
+        <div class="log-meta"><span class="log-ver">2.6.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>视觉与交互打磨</h3>
+          <p>图标格按工具自身颜色混出深色底，卡片悬停抬 2px 并带柔和投影与强调色外圈，分组标题滚动时吸顶成玻璃条，网格 / 列表切换淡入 200ms，命令面板选中项加强调色竖条，空搜索结果给「清空搜索」。只涨 1.5 KB，动画跟随「减少动效」开关。</p>
+          <div class="log-links"><a href="release-2.6.0.md">发布说明</a><a href="windows-2.6-verification.md">逐项实测</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.6.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.5.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>页内查找与空间悬停直开</h3>
+          <p>工具页 <code>Ctrl+F</code> 浮出查找栏，输入即高亮、Enter / Shift+Enter 前后跳，走 CSS Custom Highlight API 不污染页面；侧栏空间悬停出现箭头，点一下按顺序打开整组；Windows 下载第二跳从 jsDelivr 换成 raw，避开 exe 403。</p>
+          <div class="log-links"><a href="release-2.5.0.md">发布说明</a><a href="windows-2.5-verification.md">逐项实测</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.5.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.4.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>网格 / 列表双视图，空间一次开一组</h3>
+          <p>顶栏一键在网格与列表间切换，列表一行一个工具、一屏十几个且保留置顶 / 状态点 / 未读角标，选择记在本机重启保持；空间右键「打开这一组」按侧栏顺序逐个打开，最多 8 个。</p>
+          <div class="log-links"><a href="release-2.4.0.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.4.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.3.1</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>空间分组修复版</h3>
+          <p>修掉空间改名后卡片归属不同步、拖动排序偶发错位和「未分组」计数不准的问题，数据结构不变，旧客户端仍可读写。</p>
+          <div class="log-links"><a href="release-2.3.1.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.3.1" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.3.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>空间：给卡片建分组</h3>
+          <p>侧栏可新建、改名、换色、删除空间并拖动排序，卡片拖到空间项或右键「移动到空间…」即可归档；空间存进 <code>tools.json</code> 的 <code>spaces</code>，卡片字段不变，同步与旧版兼容。</p>
+          <div class="log-links"><a href="release-2.3.0.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.3.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.2.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>未读角标</h3>
+          <p>工具页标题里的 <code>(3)</code>、<code>[5]</code> 变成首页卡片角标，超过 99 显示 <code>99+</code>；打开即清零，外观面板可关闭，<code>window.tiny.getUnread()</code> 也能自取数。</p>
+          <div class="log-links"><a href="release-2.2.0.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases" target="_blank" rel="noreferrer">Release 列表</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.1.0</span><span class="log-date">2026-12-10</span></div>
+        <div class="log-body">
+          <h3>卡片级定制与外观面板</h3>
+          <p>每张卡单独设 70%–200% 缩放与注入时机，可写 CSS / JS 存进 <code>tools.json</code>；外观面板给 6 种强调色、两种密度和减少动效。</p>
+          <div class="log-links"><a href="release-2.1.0.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.1.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">2.0.0</span><span class="log-date">2026-12-08</span></div>
+        <div class="log-body">
+          <h3>工具商店、场景与基础设施</h3>
+          <p>24 个商店工具按六类筛选一键加入，四个场景条一次打开一组；权限中心支持按站点覆盖并记录 60 条审计；同步检测冲突、保留 20 条快照可回滚；在线工具自动存离线正文；扫码互传支持 Android 1.0 分享。</p>
+          <div class="log-links"><a href="release-2.0.0.md">发布说明</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v2.0.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+      <article class="log-item">
+        <div class="log-meta"><span class="log-ver">1.9.0</span><span class="log-date">2026-12-08</span></div>
+        <div class="log-body">
+          <h3>一键建卡、权限中心与手机扫码</h3>
+          <p>添加工具只填网址即可自动抓标题、说明、图标与主题色；七类权限统一策略；在线卡片右键生成 <code>tinyshell.tool</code> 二维码给手机扫；修复 TLS 1.2、清单过期判断与 WebView 目录占用。</p>
+          <div class="log-links"><a href="release-1.9.0.md">发布说明</a><a href="windows-1.4.8-verification.md">1.4.8 实测</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v1.9.0" target="_blank" rel="noreferrer">Release</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="section" id="update">
     <div class="update-panel">
       <div class="update-copy">
@@ -844,7 +950,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
   <b>"size"</b>: 5458944,
   <b>"notes"</b>: "小壳工作台 2.6.0：视觉与交互打磨"
 }</pre>
-        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json · <a href="https://github.com/wj5666619/TinyShell/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">完整更新日志</a></div>
+        <div class="manifest-note">实际清单：wj5666619.github.io/TinyShell/latest.json · <a href="https://github.com/wj5666619/TinyShell/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer" style="color:#6ee7d8">完整更新日志</a> · <a href="windows-2.6-verification.md" style="color:#6ee7d8">2.6.0 校验与实测</a></div>
       </div>
     </div>
   </section>
@@ -857,12 +963,14 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="https://github.com/wj5666619/TinyShell" target="_blank" rel="noreferrer">源码</a>
       <a href="https://github.com/wj5666619/TinyShell/releases" target="_blank" rel="noreferrer">Release</a>
       <a href="https://github.com/wj5666619/TinyShell/blob/main/docs/faq.md" target="_blank" rel="noreferrer">FAQ</a>
+      <a href="https://github.com/wj5666619/TinyShell/blob/main/docs/changelog.md" target="_blank" rel="noreferrer">更新日志</a>
+      <a href="https://github.com/wj5666619/TinyShell/blob/main/docs/comparison.md" target="_blank" rel="noreferrer">同类对比</a>
       <a href="https://github.com/wj5666619/TinyShell/blob/main/docs/roadmap-0.5-1.0.md" target="_blank" rel="noreferrer">路线图</a>
       <a href="https://github.com/wj5666619/TinyShell/blob/main/SECURITY.md" target="_blank" rel="noreferrer">安全</a>
       <a href="https://github.com/wj5666619/TinyShell/blob/main/LICENSE" target="_blank" rel="noreferrer">许可</a>
     </div>
   </div>
-  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 5.20 MB · Android 9+ · APK 2.88 MB · iOS 1.0 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。</div>
+  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 5.21 MB · Android 9+ · APK 2.88 MB · iOS 1.0 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。</div>
 </footer>
 
 <script>

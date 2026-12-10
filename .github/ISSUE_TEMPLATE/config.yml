@@ -9,3 +9,6 @@ contact_links:
   - name: 同类项目对比
     url: https://wj5666619.github.io/TinyShell/comparison.md
     about: Pake、PakePlus、Ferdium、Rambox CE 与小壳的优缺点。
+  - name: 更新日志
+    url: https://github.com/wj5666619/TinyShell/blob/main/docs/changelog.md
+    about: 每个版本改了什么、对应发布说明与本机实测记录。

@@ -1,0 +1,37 @@
+version: 2
+updates:
+  # Windows 外壳依赖（若后续引入 NuGet 包，本项直接生效）
+  - package-ecosystem: "nuget"
+    directory: "/src/TinyShell"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(nuget)"
+
+  # Android：Gradle 依赖与插件
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(gradle)"
+
+  # macOS / Linux：Tauri + Rust crates
+  - package-ecosystem: "cargo"
+    directory: "/desktop/src-tauri"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(cargo)"
+
+  # 发版与构建工作流里用到的 actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(actions)"
