@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "2.6.0",
-  "updatedAt": "2026-12-10T16:40:00Z",
-  "notes": "Windows 2.6.0：图标按工具上色、卡片悬停浮起、分组标题吸顶、视图切换过渡；2.5 的 Ctrl+F 页内查找、2.4 双视图、2.3 空间管理继续保留。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
-  "sha256": "c9fd7e5dfcf1567c6cf53140a8e53a369275a096cc60627dc8ccacb205b36ee2",
-  "size": 5458944,
+  "version": "2.7.0",
+  "updatedAt": "2026-12-10T12:51:00Z",
+  "notes": "Windows 2.7.0：搜索覆盖名称、说明、域名、路径与空间名，多词同时命中；Ctrl+K 与工具商店都能搜；2.6 视觉打磨与 2.5 页内查找继续保留。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.7.0.exe",
+  "sha256": "7683c2020f3ec8f52889ebecb2f1cf299d056e9902a7e0e5e3fed2ad77075faa",
+  "size": 5464576,
   "platforms": {
     "android-arm64": {
       "version": "1.0.0",
@@ -13,8 +13,8 @@
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-1.0.0.apk"
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.7.0/TinyShell-1.0.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.7.0/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
@@ -42,19 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "2.6.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
+      "version": "2.7.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.7.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
-        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-2.6.0.exe",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-2.6.0.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-2.6.0.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.7.0.exe",
+        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-2.7.0.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.7.0/TinyShell-2.7.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.7.0/TinyShell-2.7.0.exe"
       ],
-      "sha256": "c9fd7e5dfcf1567c6cf53140a8e53a369275a096cc60627dc8ccacb205b36ee2",
-      "size": 5458944,
-      "notes": "Windows 2.6.0：视觉与交互打磨；2.5 页内查找、2.4 双视图、2.3 空间管理保留。"
+      "sha256": "7683c2020f3ec8f52889ebecb2f1cf299d056e9902a7e0e5e3fed2ad77075faa",
+      "size": 5464576,
+      "notes": "Windows 2.7.0：全字段搜索与多词匹配，商店可搜；2.6 视觉打磨、2.5 页内查找保留。"
     }
   }
 }
-
-

@@ -6,13 +6,13 @@
 - 版本清单：<https://wj5666619.github.io/TinyShell/latest.json>
 - 全部发布包：<https://github.com/wj5666619/TinyShell/releases>
 
-![官网「更新日志」区块：9 个版本的时间线](site-2.6.0-changelog.png)
+![官网「更新日志」区块（截于 2.6.0，时间线条目结构未变）](site-2.6.0-changelog.png)
 
 ## 当前版本
 
 | 平台 | 版本 | 形态 | 说明 |
 | --- | --- | --- | --- |
-| Windows | **2.6.0** | `TinyShell.exe` 单文件 5.21 MB / 一键包 zip | .NET Framework 4.8 + WebView2，功能最全 |
+| Windows | **2.7.0** | `TinyShell.exe` 单文件 5.21 MB / 一键包 zip | .NET Framework 4.8 + WebView2，功能最全 |
 | Android | **1.0.0** | APK 2.88 MB | Kotlin + 原生 View，最低 Android 9 |
 | iOS | **1.0** | SwiftUI 源码 | 仓库不含 `.ipa`，需用自己的 Team 签名 |
 | macOS / Linux | **0.7.4** | Tauri 2 源码（已发布安装包为 0.7.2） | 跨平台预览，无单页 EXE |
@@ -20,6 +20,11 @@
 ## Windows 2.x
 
 每个版本都有独立的发布说明与本地校验记录，链接指向本目录下的 Markdown。
+
+### 2.7.0 — 搜索认域名了（2026-12-10）
+
+卡片索引从「名称 + 说明」扩到全字段：id、所在空间名、在线 / 本地类型、URL 原文、域名、去掉 `www.` 的域名、路径与首段路径都进索引，输 `tinypng.com` 直接落到那张卡；查询按空格分词，每个词都要命中同一张卡；`Ctrl+K` 命令面板同规则；工具商店顶部新增搜索框，按名称 / 说明 / 分类 / 标签实时过滤，常显「命中 5 / 24」并带空态文案。
+[发布说明](release-2.7.0.md) · [逐项实测](windows-2.7-verification.md) · [Release](https://github.com/wj5666619/TinyShell/releases/tag/v2.7.0)
 
 ### 2.6.0 — 视觉与交互打磨（2026-12-10）
 
