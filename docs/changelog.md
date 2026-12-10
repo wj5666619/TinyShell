@@ -6,6 +6,8 @@
 - 版本清单：<https://wj5666619.github.io/TinyShell/latest.json>
 - 全部发布包：<https://github.com/wj5666619/TinyShell/releases>
 
+![官网「更新日志」区块：9 个版本的时间线](site-2.6.0-changelog.png)
+
 ## 当前版本
 
 | 平台 | 版本 | 形态 | 说明 |
