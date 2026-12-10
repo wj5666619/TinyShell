@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小壳 TinyShell · 把网页工具收进一个壳</title>
-<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台，Windows 3.0.0 为最终版本（项目已归档）：新增浅色主题与跟随系统、动效 token 统一、界面内快捷键一览、从浏览器导入书签；2.7 的全字段搜索（域名、路径、id、空间名一起进索引，多词同时命中）、2.6 的图标按工具上色与分组标题吸顶、2.5 的页内查找与空间悬停直开、2.4 的双视图、2.3 的空间分组、2.2 的未读角标、2.1 的卡片级缩放与 CSS/JS 注入、2.0 的工具商店、场景、按站点权限、同步历史、离线工作台与扫码互传全部保留；Android 1.0.0 系统分享与 tinyshell:// 建卡；iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.4；支持 WebDAV 同步。Windows 5.22 MB，APK 2.88 MB。">
+<meta name="description" content="小壳 TinyShell 是一个跨平台网页工具工作台，Windows 3.0.0 为最终版本（功能封版、不再更新）：新增浅色主题与跟随系统、动效 token 统一、界面内快捷键一览、从浏览器导入书签；2.7 的全字段搜索（域名、路径、id、空间名一起进索引，多词同时命中）、2.6 的图标按工具上色与分组标题吸顶、2.5 的页内查找与空间悬停直开、2.4 的双视图、2.3 的空间分组、2.2 的未读角标、2.1 的卡片级缩放与 CSS/JS 注入、2.0 的工具商店、场景、按站点权限、同步历史、离线工作台与扫码互传全部保留；Android 1.0.0 系统分享与 tinyshell:// 建卡；iOS SwiftUI + WKWebView、macOS/Linux Tauri 0.7.4；支持 WebDAV 同步。Windows 5.22 MB，APK 2.88 MB。">
 <meta name="theme-color" content="#090b0e">
 <meta property="og:title" content="小壳 TinyShell · 把网页工具收进一个壳">
 <meta property="og:description" content="多标签、卡片管理、独立登录态、WebDAV 同步。Windows 5.22 MB，Android APK 2.88 MB，iOS 1.0 源码。">
@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="831">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="小壳 TinyShell · 把网页工具收进一个壳">
-<meta name="twitter:description" content="Windows 3.0.0（最终版本，项目已归档）：浅色主题与跟随系统、动效 token 统一、按 ? 打开快捷键一览、从浏览器导入书签；2.7 的全字段搜索与 2.6 的视觉打磨继续保留。">
+<meta name="twitter:description" content="Windows 3.0.0（最终版本，功能封版）：浅色主题与跟随系统、动效 token 统一、按 ? 打开快捷键一览、从浏览器导入书签；2.7 的全字段搜索与 2.6 的视觉打磨继续保留。">
 <meta name="twitter:image" content="https://wj5666619.github.io/TinyShell/windows-2.3-home.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e12'/%3E%3Cpath d='M14 22l18-8 18 8v20l-18 8-18-8z' fill='none' stroke='%2365e6d6' stroke-width='3'/%3E%3Cpath d='M14 22l18 8 18-8M32 30v20' stroke='%2365e6d6' stroke-width='3'/%3E%3C/svg%3E">
 <style>
@@ -353,7 +353,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
 <div class="grid-bg" aria-hidden="true"></div>
 
 <div style="position:relative;z-index:70;background:linear-gradient(90deg,rgba(45,212,191,.16),rgba(79,155,255,.12));border-bottom:1px solid rgba(45,212,191,.25);color:#a7f3e8;font-size:12.5px;line-height:1.5;text-align:center;padding:8px 16px">
-项目已归档（2026-12-10）：3.0.0 为最终版本，仓库转只读 · <a href="release-3.0.0.md" style="color:#6ee7d8">发布说明</a>
+项目已封版（2026-12-10）：3.0.0 为最终版本，不再更新 · <a href="release-3.0.0.md" style="color:#6ee7d8">发布说明</a> · <a href="https://github.com/wj5666619/TinyShell" target="_blank" rel="noreferrer" style="color:#6ee7d8">去 GitHub 点星 ★</a>
 </div>
 
 <header class="nav" id="nav">
@@ -398,7 +398,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
     <div class="hero-copy reveal">
       <span class="eyebrow"><span class="dot"></span><span>WINDOWS 3.0.0 FINAL · ANDROID 1.0.0 · IOS 1.0 · MACOS / LINUX 0.7.4</span></span>
       <h1>网页工具，<br><em>一个壳搞定。</em></h1>
-      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 3.0.0 是最终版本：浅色主题（深色 / 浅色 / 跟随系统三档，浅色下强调色自动换深一档，正文对比度实测 6.3–17.1）、动效 token（7 种过渡时长收成 140 / 190 / 240ms 三档加一条标准缓动，59 处统一走变量）、界面内快捷键一览（按 ? 弹出 9 条常用键位，Esc 关闭，命令面板也能搜到）、从浏览器导入书签（Chrome / Edge / Firefox 导出的 HTML 或 JSON 拖进来，归一化去重、非 http(s) 跳过、单次上限 120 张、逐张建卡带进度）。2.7 的全字段搜索（域名、路径、id、空间名一起进索引，多词同时命中，命令面板与商店都能搜）、2.6 的视觉打磨（图标格按工具自身颜色调色、卡片悬停抬 2px、分组标题吸顶成玻璃条）、2.5 的页内查找与空间悬停直开、2.3 的空间管理、2.2 的未读角标、2.1 的卡片缩放与 CSS / JS 注入全部保留；24 个商店工具、四个场景、按站点权限与 60 条审计、WebDAV 冲突检测与快照回滚、离线正文、扫码互传、双工具分屏、统一下载中心都在。这一版之后项目归档，仓库只读，只留源码、文档与历史 Release。</strong>Windows 5.22 MB，Android 2.88 MB；每个工具独立登录态。</p>
+      <p>把散落在浏览器里的在线工具、设计稿、二维码、便签和番茄钟，收进一个工作台。<strong>Windows 3.0.0 是最终版本：浅色主题（深色 / 浅色 / 跟随系统三档，浅色下强调色自动换深一档，正文对比度实测 6.3–17.1）、动效 token（7 种过渡时长收成 140 / 190 / 240ms 三档加一条标准缓动，59 处统一走变量）、界面内快捷键一览（按 ? 弹出 9 条常用键位，Esc 关闭，命令面板也能搜到）、从浏览器导入书签（Chrome / Edge / Firefox 导出的 HTML 或 JSON 拖进来，归一化去重、非 http(s) 跳过、单次上限 120 张、逐张建卡带进度）。2.7 的全字段搜索（域名、路径、id、空间名一起进索引，多词同时命中，命令面板与商店都能搜）、2.6 的视觉打磨（图标格按工具自身颜色调色、卡片悬停抬 2px、分组标题吸顶成玻璃条）、2.5 的页内查找与空间悬停直开、2.3 的空间管理、2.2 的未读角标、2.1 的卡片缩放与 CSS / JS 注入全部保留；24 个商店工具、四个场景、按站点权限与 60 条审计、WebDAV 冲突检测与快照回滚、离线正文、扫码互传、双工具分屏、统一下载中心都在。这一版之后功能封版，仓库保持公开——想要新功能可以直接 fork。</strong>Windows 5.22 MB，Android 2.88 MB；每个工具独立登录态。</p>
       <div class="cta">
         <a class="btn primary" href="downloads/TinyShell-3.0.0.exe" target="_blank" rel="noreferrer">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4l-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -464,7 +464,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <span class="pillar-num">03 / UPDATE</span>
         <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" stroke="currentColor" stroke-width="1.5"/></svg></div>
         <h3>更新有据可查</h3>
-        <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，1.4.5 起支持备用清单源，1.4.6 起更新包按 downloadUrls 逐源回退，1.4.7 起所有清单源并行请求，1.4.8 起低于当前版本的过期清单会被忽略，并在手动更新时显示下载进度、来源与字节数；2.5.0 起 Windows 下载的第二跳改用 raw 镜像，避开 CDN 对 exe 的 403。归档后清单停在 3.0.0，备用镜像同版本，点「检查更新」只会提示已是最新。实测见 <a href="windows-3.0-verification.md" style="color:#6ee7d8">Windows 3.0.0 校验</a>、<a href="windows-2.7-verification.md" style="color:#6ee7d8">2.7.0</a>、<a href="windows-2.6-verification.md" style="color:#6ee7d8">2.6.0</a> 与 <a href="windows-1.4.8-verification.md" style="color:#6ee7d8">1.4.8</a>。</p>
+        <p>清单带版本、大小和 SHA-256。下载后先校验，再让你确认重启安装；失败会保留旧 exe。1.4.4 起启用 TLS 1.2，1.4.5 起支持备用清单源，1.4.6 起更新包按 downloadUrls 逐源回退，1.4.7 起所有清单源并行请求，1.4.8 起低于当前版本的过期清单会被忽略，并在手动更新时显示下载进度、来源与字节数；2.5.0 起 Windows 下载的第二跳改用 raw 镜像，避开 CDN 对 exe 的 403。封版后清单停在 3.0.0，备用镜像同版本，点「检查更新」只会提示已是最新。实测见 <a href="windows-3.0-verification.md" style="color:#6ee7d8">Windows 3.0.0 校验</a>、<a href="windows-2.7-verification.md" style="color:#6ee7d8">2.7.0</a>、<a href="windows-2.6-verification.md" style="color:#6ee7d8">2.6.0</a> 与 <a href="windows-1.4.8-verification.md" style="color:#6ee7d8">1.4.8</a>。</p>
       </article>
     </div>
   </section>
@@ -527,7 +527,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
           <div>
             <div class="bcard-top"><div class="bcard-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></div><span class="bcard-tag">TINYSHELL</span></div>
             <h3>一个工作台，不是一堆单站点应用</h3>
-            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，1.8 增加分组/收藏/最近使用、双工具并排、独立窗口与统一下载中心，2.1 增加卡片级缩放与 CSS/JS 注入、外观面板，2.2 增加标题未读角标与打开清零，2.3 增加可管理空间，2.4 增加网格 / 列表双视图与空间批量打开，2.5 增加工具页页内查找与空间悬停直开，2.6 做视觉打磨（图标底色、悬停浮起、吸顶分组、视图过渡），2.7 把搜索扩到全字段（域名 / 路径 / id / 空间名）并支持多词与商店搜索，3.0 补齐浅色主题、动效 token、快捷键一览与书签导入后归档；Windows / Android / iOS 都有自己的原生壳。Windows exe 约 5.22 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
+            <p><b style="color:#a7f3e8">优点</b> 多张工具卡、在线网站与本地 HTML 混排、每个工具独立登录态、单工具快捷方式、单页 EXE、WebDAV 同步，1.8 增加分组/收藏/最近使用、双工具并排、独立窗口与统一下载中心，2.1 增加卡片级缩放与 CSS/JS 注入、外观面板，2.2 增加标题未读角标与打开清零，2.3 增加可管理空间，2.4 增加网格 / 列表双视图与空间批量打开，2.5 增加工具页页内查找与空间悬停直开，2.6 做视觉打磨（图标底色、悬停浮起、吸顶分组、视图过渡），2.7 把搜索扩到全字段（域名 / 路径 / id / 空间名）并支持多词与商店搜索，3.0 补齐浅色主题、动效 token、快捷键一览与书签导入后封版；Windows / Android / iOS 都有自己的原生壳。Windows exe 约 5.22 MB；更新清单带 SHA-256，1.4.8 起三源并行、忽略过期清单，下载改为 Pages 优先。</p>
             <p style="margin-top:10px;color:#78838e;font-size:11px;line-height:1.7"><b style="color:#f0b8b8">不足</b> 社区小、单维护者；Windows 发布 exe 未做 Authenticode 签名；iOS 只有模拟器包、没有 .ipa；Android 最多 3 个工具标签，不能无限开；实验室 8 项目前只在 Windows 宿主实现，Android / Tauri 仍无对应桥接；macOS/Linux 仍无每工具独立会话与单页 EXE；jsDelivr 分支缓存仍可能返回旧清单，1.4.7 客户端没有过滤能力。</p>
           </div>
           <div class="mini-code"><b>适合</b> 多工具 / 本地页面 / 独立会话<br><b>不适合</b> 只想要一个网站一个窗口<br><b>发布工程</b> 签名/TestFlight 流水线已就绪，等证书；更新已有三源回退<br><b>许可证</b> MIT</div>
@@ -858,7 +858,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
         <div class="log-meta"><span class="log-ver">3.0.0</span><span class="log-date">2026-12-10 · 最终版本</span></div>
         <div class="log-body">
           <h3>收官：看得久，也交出源码</h3>
-          <p>四件事一次补齐——<b style="color:#a7f3e8">浅色主题</b>（深色 / 浅色 / 跟随系统，176 处硬编码深色表面收成变量，浅色下强调色换深一档，对比度 6.3–17.1 全过 AA）、<b style="color:#a7f3e8">动效 token</b>（7 种时长与 5 条缓动收成 140 / 190 / 240ms 加一条标准曲线，59 处过渡统一走变量）、<b style="color:#a7f3e8">快捷键一览</b>（按 <code>?</code> 弹 9 条键位）、<b style="color:#a7f3e8">书签导入</b>（Chrome / Edge / Firefox 的 HTML 或 JSON，归一化去重、非 http(s) 跳过、单次 120 张、逐张建卡带进度）。页脚常显「最终版本 3.0.0 · 项目已归档」，清单冻结在 3.0.0，仓库转只读，源码、文档与全部历史 Release 保留。</p>
+          <p>四件事一次补齐——<b style="color:#a7f3e8">浅色主题</b>（深色 / 浅色 / 跟随系统，176 处硬编码深色表面收成变量，浅色下强调色换深一档，对比度 6.3–17.1 全过 AA）、<b style="color:#a7f3e8">动效 token</b>（7 种时长与 5 条缓动收成 140 / 190 / 240ms 加一条标准曲线，59 处过渡统一走变量）、<b style="color:#a7f3e8">快捷键一览</b>（按 <code>?</code> 弹 9 条键位）、<b style="color:#a7f3e8">书签导入</b>（Chrome / Edge / Firefox 的 HTML 或 JSON，归一化去重、非 http(s) 跳过、单次 120 张、逐张建卡带进度）。页脚常显「最终版本 3.0.0」，清单冻结在 3.0.0，此后不再发新版；仓库保持公开，源码、文档与全部历史 Release 都在。</p>
           <div class="log-links"><a href="release-3.0.0.md">发布说明</a><a href="windows-3.0-verification.md">逐项实测</a><a href="https://github.com/wj5666619/TinyShell/releases/tag/v3.0.0" target="_blank" rel="noreferrer">Release</a></div>
         </div>
       </article>
@@ -990,7 +990,7 @@ h2{font-size:clamp(30px,3.6vw,48px);line-height:1.12;letter-spacing:-.045em;marg
       <a href="https://github.com/wj5666619/TinyShell/blob/main/LICENSE" target="_blank" rel="noreferrer">许可</a>
     </div>
   </div>
-  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 5.22 MB · Android 9+ · APK 2.88 MB · iOS 1.0 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。<br><b style="color:#a7f3e8">项目已归档（2026-12-10）：3.0.0 为最终版本，仓库只读，仅保留源码、文档与历史 Release。</b></div>
+  <div class="footer-note">Windows 10/11 · WebView2 · 单文件 5.22 MB · Android 9+ · APK 2.88 MB · iOS 1.0 源码<br>默认只存本机；同步只写入你自己的 WebDAV。第三方网页工具由各站点提供。<br><b style="color:#a7f3e8">项目已封版（2026-12-10）：3.0.0 为最终版本，不再更新；仓库保持公开，欢迎 star、fork 与提 Issue。</b></div>
 </footer>
 
 <script>
