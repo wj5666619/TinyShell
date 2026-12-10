@@ -588,6 +588,28 @@
     transition: background .16s ease, border-color .16s ease, transform .16s ease;
   }
 
+  /* ── 列表视图：一行一个工具，密度更高 ── */
+  body[data-view="list"] .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  body[data-view="list"] .card {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 11px;
+    min-height: 0;
+    padding: 8px 12px 8px 14px;
+    border-radius: 8px;
+  }
+  body[data-view="list"] .card:hover { transform: none; }
+  body[data-view="list"] .card::before { top: 7px; bottom: 7px; }
+  body[data-view="list"] .tile { width: 30px; height: 30px; border-radius: 7px; font-size: 12.5px; }
+  body[data-view="list"] .name { font-size: 13px; }
+  body[data-view="list"] .desc { margin-top: 1px; -webkit-line-clamp: 1; font-size: 11px; }
+  body[data-view="list"] .side { gap: 8px; }
+  body[data-view="list"] .section-head { margin-bottom: 7px; }
+  body[data-view="list"] .grid + .grid { margin-top: 0; }
+  body[data-view="list"] .badge { padding: 1px 5px; }
+
   .card::before {
     content: "";
     position: absolute;
@@ -1725,6 +1747,10 @@
           <input id="q" type="search" placeholder="搜索工具或功能" aria-label="搜索工具" autocomplete="off" spellcheck="false">
           <kbd>Ctrl K</kbd>
         </div>
+        <button class="ghost-btn" id="view-toggle" type="button" title="切换网格 / 列表视图">
+          <svg id="view-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.4"></rect><rect x="13" y="4" width="7" height="7" rx="1.4"></rect><rect x="4" y="13" width="7" height="7" rx="1.4"></rect><rect x="13" y="13" width="7" height="7" rx="1.4"></rect></svg>
+          <span id="view-label">列表</span>
+        </button>
         <button class="ghost-btn" id="look-open" type="button" title="外观设置">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.6 0-8.4 3.8-8.4 8.4s3.8 8.4 8.4 8.4c1.3 0 2.2-.9 2.2-2.1 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.4 0-1.2 1-2.1 2.2-2.1h1.6c2 0 3.6-1.6 3.6-3.6 0-3.4-3.8-6.1-8.4-6.1z"></path><circle cx="8.4" cy="10.2" r="1.1"></circle><circle cx="12" cy="8.2" r="1.1"></circle><circle cx="15.6" cy="10.2" r="1.1"></circle></svg>
           <span>外观</span>
@@ -1993,6 +2019,7 @@
 
     <div class="modal-foot">
       <button class="modal-btn is-danger" id="space-delete" type="button" hidden>删除空间</button>
+      <button class="modal-btn" id="space-open" type="button" hidden>打开这一组</button>
       <span class="spacer"></span>
       <button class="modal-btn" id="space-cancel" type="button">取消</button>
       <button class="modal-btn modal-primary" id="space-save" type="submit">保存</button>
@@ -2752,7 +2779,30 @@
     '#e46a6a': ['#e46a6a', '#f39a9a', 'rgba(228, 106, 106, .14)'],
     '#67c76a': ['#67c76a', '#95dd97', 'rgba(103, 199, 106, .14)']
   };
-  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on' };
+  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on', view: 'grid' };
+  var VIEW_ICONS = {
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.4"></rect><rect x="13" y="4" width="7" height="7" rx="1.4"></rect><rect x="4" y="13" width="7" height="7" rx="1.4"></rect><rect x="13" y="13" width="7" height="7" rx="1.4"></rect>',
+    list: '<path d="M4.6 6.5h14.8M4.6 12h14.8M4.6 17.5h14.8"></path>'
+  };
+
+  function paintViewToggle() {
+    var btn = byId('view-toggle');
+    if (!btn) return;
+    var isList = look.view === 'list';
+    btn.title = isList ? '切换成网格视图' : '切换成列表视图（一行一个工具）';
+    btn.setAttribute('aria-label', btn.title);
+    var label = byId('view-label');
+    if (label) label.textContent = isList ? '网格' : '列表';
+    var icon = byId('view-icon');
+    if (icon) icon.innerHTML = VIEW_ICONS[isList ? 'grid' : 'list'];
+  }
+
+  function toggleView() {
+    look.view = look.view === 'list' ? 'grid' : 'list';
+    saveLook();
+    applyLook();
+    paintViewToggle();
+  }
 
   function saveLook() {
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) { /* ignore */ }
@@ -2767,6 +2817,8 @@
     document.body.dataset.density = look.density === 'compact' ? 'compact' : 'cosy';
     document.body.dataset.motion = look.motion === 'off' ? 'off' : 'on';
     document.body.dataset.unread = look.unread === 'off' ? 'off' : 'on';
+    document.body.dataset.view = look.view === 'list' ? 'list' : 'grid';
+    paintViewToggle();
 
     document.querySelectorAll('#accent-row .accent-dot').forEach(function (dot) {
       var on = String(dot.dataset.accent || '').toLowerCase() === look.accent.toLowerCase();
@@ -2810,6 +2862,7 @@
         if (parsed.motion === 'off' || parsed.motion === 'on') look.motion = parsed.motion;
         if (parsed.unread === 'off' || parsed.unread === 'on') look.unread = parsed.unread;
         if (parsed.loose === 'off' || parsed.loose === 'on') look.loose = parsed.loose;
+        if (parsed.view === 'list' || parsed.view === 'grid') look.view = parsed.view;
       }
     } catch (e) { /* ignore */ }
     applyLook();
@@ -4462,10 +4515,43 @@
     byId('space-title').textContent = space ? '编辑空间' : '新建空间';
     byId('space-name').value = space ? space.name : (presetName || '');
     byId('space-delete').hidden = !space;
+    var openBtn = byId('space-open');
+    var groupCount = spaceTools(space ? space.name : '').length;
+    openBtn.hidden = !space;
+    openBtn.disabled = !groupCount;
+    openBtn.textContent = groupCount ? '打开这一组' + (groupCount > OPEN_LIMIT ? '（前 ' + OPEN_LIMIT + ' 个）' : '') : '这一组还没有卡片';
     paintSpaceColors();
     byId('space-modal').hidden = false;
     document.body.classList.add('modal-open');
     setTimeout(function () { byId('space-name').focus(); byId('space-name').select(); }, 30);
+  }
+
+  // ── 空间批量打开：一次把这一组常用工具都打开（上限 OPEN_LIMIT，防止一次开太多标签） ──
+  var OPEN_LIMIT = 8;
+
+  function spaceTools(name) {
+    if (!name) return [];
+    return allTools.filter(function (tool) {
+      return String(tool.group || '').trim() === name;
+    });
+  }
+
+  async function openSpaceGroup(name) {
+    var list = spaceTools(name);
+    if (!list.length) { toast('「' + name + '」里还没有卡片。'); return; }
+    var picked = list.slice(0, OPEN_LIMIT);
+    if (list.length > OPEN_LIMIT) toast('这一组有 ' + list.length + ' 个工具，本次打开前 ' + OPEN_LIMIT + ' 个。');
+    var opened = 0;
+    for (var i = 0; i < picked.length; i++) {
+      try {
+        await api.openTool(picked[i].id);
+        rememberRecent(picked[i].id);
+        opened++;
+      } catch (err) {
+        toast('打开「' + (picked[i].name || '工具') + '」失败：' + (err && err.message ? err.message : String(err)));
+      }
+    }
+    if (opened) toast('已打开「' + name + '」里的 ' + opened + ' 个工具');
   }
 
   function closeSpaceModal() {
@@ -4960,6 +5046,13 @@
     submitSpace();
   });
   byId('space-delete').addEventListener('click', removeSpace);
+  byId('space-open').addEventListener('click', function () {
+    var name = spaceDraft.oldName;
+    if (!name) return;
+    closeSpaceModal();
+    openSpaceGroup(name);
+  });
+  byId('view-toggle').addEventListener('click', toggleView);
   byId('space-colors').addEventListener('click', function (e) {
     var dot = e.target && e.target.closest ? e.target.closest('[data-space-color]') : null;
     if (!dot) return;
