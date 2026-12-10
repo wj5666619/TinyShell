@@ -46,7 +46,7 @@
       "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.5.0.exe",
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.5.0.exe",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-2.5.0.exe",
+        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-2.5.0.exe",
         "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-2.5.0.exe",
         "https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-2.5.0.exe"
       ],
@@ -56,3 +56,4 @@
     }
   }
 }
+
