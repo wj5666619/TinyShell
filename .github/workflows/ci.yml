@@ -27,7 +27,7 @@ jobs:
           Write-Output ("TinyShell.exe {0:N2} MB" -f $size)
           Get-FileHash dist/TinyShell.exe -Algorithm SHA256
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: TinyShell
           path: |
