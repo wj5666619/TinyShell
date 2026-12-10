@@ -1,6 +1,6 @@
 # 同类开源项目对比
 
-> 数据截至 2026-12-07。Star 数取自 GitHub API；功能优先依据各项目 README、官网和实际发布物。对比范围是「把网页变成桌面/移动应用」和「多服务工作台」，不把 Electron、Tauri 这类底层框架本身算作同类产品。
+> 数据截至 2026-12-10。Star 数取自 GitHub API；功能优先依据各项目 README、官网和实际发布物。对比范围是「把网页变成桌面/移动应用」和「多服务工作台」，不把 Electron、Tauri 这类底层框架本身算作同类产品。
 
 ## 先说结论
 
@@ -10,20 +10,22 @@
 | 想要图形界面、云端打包，同时出桌面和手机安装包 | PakePlus |
 | 在 Linux 上用系统已有浏览器做零体积网页应用 | WebApp Manager |
 | 把消息、邮箱、待办等服务收进一个工作台 | Ferdium |
-| 多个网页工具 + 本地 HTML 页面 + 独立登录态 + 配置同步 | TinyShell |
+| 多个网页工具 + 本地 HTML 页面 + 独立登录态 + 单站点定制 + 配置同步 | TinyShell |
 | 想研究老式 Electron 打包参数 | Nativefier，但只建议作为历史参考 |
 
 ## 对比矩阵
 
 | 项目 | 产品形态 | 运行时 | 平台 | 典型体积 | 多工具工作台 | 本地 HTML | 配置同步 | 移动端 | 维护状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 5.18 MB；Android APK 2.88 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
+| **TinyShell** | 卡片工作台 + 单站点外壳 | WebView2 / Android WebView / WKWebView / Tauri | Windows、Android、iOS；macOS/Linux 走 Tauri | Windows exe 5.19 MB；Android APK 2.88 MB | 是 | 是 | WebDAV | Android、iOS | 活跃，个人维护 |
 | **Pake** | 单站点打包 CLI | 系统 WebView（Tauri） | macOS、Windows、Linux | 通常小于 10 MB | 否 | 支持本地静态构建 | 无 | 无 | 活跃，社区大 |
 | **PakePlus** | 单站点打包 GUI | Tauri 2 + 原生移动壳 | 桌面三平台 + Android/iOS | 声称小于 5 MB | 否 | 支持静态 dist | 无 | Android、iOS | 活跃 |
 | **Nativefier** | 单站点打包 CLI | Electron / Chromium | macOS、Windows、Linux | 常见 100 MB 以上 | 否 | 非主要场景 | 无 | 无 | 2023-09 归档 |
 | **WebApp Manager** | 单站点启动器 | 系统已安装的浏览器 | Linux | 接近 0，不含浏览器 | 否 | 否 | 无 | 无 | 活跃，Linux Mint 维护 |
 | **Ferdium** | 服务聚合工作台 | Electron / Chromium | macOS、Windows、Linux | Electron 级，通常上百 MB | 是，按服务组织 | 否 | 官方云或自托管 | 无原生移动端 | 活跃 |
 | **Rambox CE** | 服务聚合工作台 | Electron / Chromium | macOS、Windows、Linux | Electron 级 | 是 | 否 | 云同步 | 无 | 2022-04 归档 |
+| **marcStar** | 单站点 macOS 外壳 | Swift + WebKit | macOS | 很小，无自带引擎 | 否 | 否 | 无 | 无 | 活跃，个人维护 |
+| **WebCatalog Desktop**（闭源，仅作参照） | 应用目录 + Spaces 工作台 | Chromium | macOS、Windows、Linux | 未公开 | 是，Spaces 分组 | 否 | 账号内同步 | 无 | 商业产品 |
 
 ## 一眼看优点与不足
 
@@ -35,7 +37,7 @@
 | **WebApp Manager** | 几乎零安装体积，直接复用系统浏览器；每个应用独立 profile，登录态隔离；自动抓图标、生成菜单入口；Linux Mint 维护 | 仅 Linux；依赖用户浏览器，浏览器升级或配置损坏会直接影响应用；无工作台、同步、自动更新、单文件导出；只适合 URL，不是本地 HTML 工作台 | Linux 桌面上的轻量网页应用 |
 | **Ferdium** | 一个窗口聚合消息、邮箱、待办；工作区、多账号、未读角标、勿扰、服务休眠齐全；可匿名或自托管同步；Apache-2.0，社区活跃 | Electron 体积和内存开销大；定位偏消息/邮箱，不是通用网页工具工作台；无原生移动端；服务兼容性依赖 recipe/UA，个别站点异常 | 多消息服务、多账号聚合 |
 | **Rambox CE** | 早期最完整的开源多服务 workspace 之一；工作区、多账号、扩展、Focus Mode 概念齐全；GPL-3.0，文档有历史价值 | 2022-04 归档；Electron 体积大且不再跟进浏览器安全更新；商业版转闭源，社区版停更；无本地 HTML、单页 EXE、跨端统一更新 | 研究早期工作台产品结构 |
-| **TinyShell** | 多工具卡片 + 在线/本地页面混排；每个工具独立会话；Windows exe 5.18 MB；Windows/Android/iOS 原生壳；WebDAV 同步、单工具快捷方式、单页 EXE；1.8 增加工具分组/收藏/最近使用、双工具左右并排、独立窗口、统一下载中心与文件拖出；1.9 增加一键建卡自动识别、权限与隐私中心、手机扫码；2.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台；SHA-256 校验 + 多源更新 + 过期清单过滤 | 社区小、单维护者；Windows 未做 Authenticode 签名；iOS 只有模拟器包；Android 最多 3 个工具页；8 个实验室功能目前只在 Windows 宿主实现；macOS/Linux 能力弱于 Windows；镜像仍依赖 GitHub 生态 | 个人或小团队的常用网页工具工作台 |
+| **TinyShell** | 多工具卡片 + 在线/本地页面混排；每个工具独立会话；Windows exe 5.19 MB；Windows/Android/iOS 原生壳；WebDAV 同步、单工具快捷方式、单页 EXE；1.8 增加工具分组/收藏/最近使用、双工具左右并排、独立窗口、统一下载中心与文件拖出；1.9 增加一键建卡自动识别、权限与隐私中心、手机扫码；2.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台；2.1 增加卡片级缩放与 CSS / JS 注入、外观面板（强调色 / 密度 / 动效）与 24 条商店目录；SHA-256 校验 + 多源更新 + 过期清单过滤 | 社区小、单维护者；Windows 未做 Authenticode 签名；iOS 只有模拟器包；Android 最多 3 个工具页；8 个实验室功能目前只在 Windows 宿主实现；macOS/Linux 能力弱于 Windows；注入需重开卡片生效，外观设置不参与同步 | 个人或小团队的常用网页工具工作台 |
 
 ## Pake
 
@@ -153,15 +155,63 @@
 
 **对 TinyShell 的参照**：Rambox CE 说明「工作台」不是新概念，难的是长期维护、跨端一致和更新安全；这正好是 TinyShell 需要持续补的工程能力。
 
+## marcStar
+
+**优点**
+
+- 用 Swift + WebKit 写原生壳，只做「把网站放进一个干净窗口」这一件事，体积和内存都很轻。
+- 隐私取向明确：不做跟踪、不加多余入口，窗口里只有那个站点。
+- 开源、代码量小，适合当作 macOS 原生外壳的实现参考。
+- 对「每天在几个 Web 应用之间切换」的人，独立窗口能明显减少标签干扰。
+
+**不足**
+
+- 只有 macOS，没有 Windows / Linux / 移动端。
+- 一个网站一个应用，没有工作台、卡片库、独立会话管理或配置同步。
+- 不做注入、缩放、去广告这类站点级定制，站点什么样就什么样。
+- 个人项目，功能面和长期维护强度都有限。
+
+**对 TinyShell 的参照**：marcStar 说明「少即是多」也有市场；TinyShell 保留工作台的同时，用 2.1 的外观面板把界面收敛得更安静（减少动效、紧凑密度），是同一诉求的不同解法。
+
+## WebCatalog Desktop（闭源，仅作参照）
+
+**优点**
+
+- 目录规模是同类里最大的，官方口径 65,000+ 应用，名称和图标都配好，点安装就能用。
+- 一个应用里可以同时登多个账号，各自独立会话，侧栏切换。
+- Spaces 把应用和账号按项目分组，一个窗口一套上下文，还带独立图标和快捷键。
+- 链接规则、菜单栏/托盘常驻、自定义 CSS / JS 都能在应用内改，不用重新打包。
+- 未读角标在 macOS、Windows、Linux 都支持，而不只是 Mac。
+
+**不足**
+
+- 闭源商业产品，不能自己改、不能自托管，长期依赖厂商。
+- 基于 Chromium，体积和内存都在 Electron 量级。
+- 目录越大，应用质量越参差，个别站点仍要手动调 UA 或注入。
+- 没有本地 HTML 工作台、单页 EXE 导出这类「自己做工具」的能力。
+
+**对 TinyShell 的参照**：这轮直接吸收了它三点——应用内改 CSS / JS（不用重新打包）、按卡片调缩放、以及更大的目录（商店 12 → 24 条）。未读角标和 Spaces 式分组仍是 TinyShell 可以继续补的方向，其中分组已有雏形（工具分组 / 场景）。
+
+## 这一轮补了什么
+
+按上面对比里 TinyShell 明显缺的项，2.1.0 做了三件事：
+
+1. **卡片级注入与缩放**（对标 Pake 的 `--inject`、WebCatalog 的应用内自定义）：编辑卡片即可写 CSS / JS、选注入时机、设 70%–200% 缩放，写进 `tools.json` 的 `inject` 与 `zoom`，打开卡片时由 `Injection.Build` 与 `ZoomFactor` 生效。
+2. **外观面板**（对标 marcStar 的「安静界面」与 WebCatalog 的视觉完成度）：6 种强调色、舒适 / 紧凑密度、减少动效，全部走 CSS 变量，切换即时生效。
+3. **商店扩到 24 条**（对标 WebCatalog 的目录思路）：补 AI、影音两类，覆盖 ChatGPT、Claude、DeepSeek、Figma、Excalidraw、Photopea、Notion、飞书、哔哩哔哩等常用站点。
+
+暂不跟进的部分：未读角标需要解析各站点标题格式，容易误报；Spaces 式多账号并排要重做标签模型，成本高于收益。这两项先记录在路线图里，不承诺版本。
+
 ## TinyShell 自身
 
 **优势**
 
 - 一个窗口管理多张工具卡，在线网站和本地 HTML 页面可以混排，不需要在浏览器标签里翻找。
 - 每个工具独立 WebView2 profile / Android partition，登录态、Cookie、缓存互不串。
-- Windows exe 约 5.16 MB，Android APK 约 2.88 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
+- Windows exe 约 5.19 MB，Android APK 约 2.88 MB，不捆绑 Chromium，也不要求用户装 Node 或 .NET。
 - 1.8 起可以把卡片分组、收藏常用项、保留最近使用，两个工具能在同一窗口左右并排或拆成独立顶层窗口，网页下载统一进入下载中心并可直接拖到资源管理器。
 - 单工具桌面快捷方式、单页 EXE 导出、WebDAV 配置同步、托盘/全局热键/开机启动，都是围绕「常用工具」做的。
+- 2.1 起每张卡片能单独缩放和注入 CSS / JS，等价于把 Pake 的 `--inject` 做进了图形界面，而且不用重新打包；外观面板提供强调色、密度与动效三档。
 - 更新清单带版本、大小和 SHA-256，下载后校验再安装；1.4.4 起补了 TLS 1.2，1.4.5 起支持 Pages / jsDelivr / raw 三源回退，1.4.7 起清单并行竞速，1.4.8 起忽略低于当前版本的过期清单，并把下载顺序改为 Pages 优先。
 - Windows、Android、iOS 三端都有自己的原生壳，macOS/Linux 用 Tauri 接入，不依赖一套 Electron 打天下。
 - 1.6.0 在 Windows 宿主内加入 8 个实验室：局域网快传、Whisper 转写、硬件监控、ZXing 扫码、API 调试、Syncthing、SAPI 朗读与 Ollama 对话；大二进制和模型不塞进 exe，只做检测与调用。
@@ -210,7 +260,9 @@ TinyShell 不适合「只想要一个网站、一个独立窗口」的极简需�
 - [WebApp Manager GitHub](https://github.com/linuxmint/webapp-manager)
 - [Ferdium GitHub](https://github.com/ferdium/ferdium-app) · [Ferdium 官网](https://ferdium.org/)
 - [Rambox Community Edition（已归档）](https://github.com/ramboxapp/community-edition)
-- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 2.0.0 校验](windows-2.0.0-verification.md) · [Android 1.0.0 校验](android-1.0-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
+- [marcStar（Product Hunt 发布页）](https://www.producthunt.com/products/marcstar)
+- [WebCatalog Desktop 与 Pake 对比](https://webcatalog.io/en/blog/webcatalog-vs-pake) · [WebCatalog 与 Nativefier 对比](https://webcatalog.io/nl/blog/webcatalog-desktop-vs-nativefier)
+- [TinyShell 仓库](https://github.com/wj5666619/TinyShell) · [Windows 2.1.0 校验](windows-2.1.0-verification.md) · [Windows 2.0.0 校验](windows-2.0.0-verification.md) · [Android 1.0.0 校验](android-1.0-verification.md) · [iOS 0.8.0 校验](ios-0.8.0-verification.md)
 
 
 

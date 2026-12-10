@@ -1192,6 +1192,111 @@
   .field .hint { margin: 0; color: #56616e; font-size: 10.5px; line-height: 1.55; }
   .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+  /* 卡片定制与外观设置共用的控件 */
+  .field select,
+  .field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    outline: none;
+    background: #0c1116;
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+  }
+  .field select { height: 36px; padding: 0 9px; }
+  .field select option { background: #0c1116; color: var(--text); }
+  .field textarea {
+    min-height: 82px;
+    padding: 9px 11px;
+    resize: vertical;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+  .field textarea::placeholder { color: #5c6774; }
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .adv-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #0c1116;
+    overflow: hidden;
+  }
+  .adv-box > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    list-style: none;
+    color: var(--muted);
+    font-size: 11.5px;
+    user-select: none;
+  }
+  .adv-box > summary::-webkit-details-marker { display: none; }
+  .adv-box > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .16s ease;
+  }
+  .adv-box[open] > summary::before { transform: rotate(45deg); }
+  .adv-box[open] > summary { border-bottom: 1px solid var(--line); }
+  .adv-box > summary em { margin-left: auto; color: var(--faint); font-style: normal; font-size: 10.5px; }
+  .adv-body { display: grid; gap: 12px; padding: 12px; }
+  .adv-body .hint { color: #56616e; font-size: 10.5px; line-height: 1.55; margin: 0; }
+
+  .card-tuned {
+    display: inline-flex;
+    align-items: center;
+    height: 17px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: var(--accent-bright);
+    font-size: 9.5px;
+    letter-spacing: .04em;
+    vertical-align: middle;
+  }
+
+  .look-modal { width: min(560px, 100%); }
+  .accent-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .accent-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--sw);
+    cursor: pointer;
+    position: relative;
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+  .accent-dot:hover { transform: translateY(-1px); }
+  .accent-dot.is-active { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3.5px var(--sw); }
+
+  body[data-density="compact"] .card { min-height: 62px; padding: 9px 12px 9px 14px; }
+  body[data-density="compact"] .tile { width: 34px; height: 34px; border-radius: 8px; font-size: 15px; }
+  body[data-density="compact"] .tile img { width: 30px; height: 30px; }
+  body[data-density="compact"] .card .desc { display: none; }
+  body[data-density="compact"] .grid { gap: 8px; }
+
+  body[data-motion="off"] *,
+  body[data-motion="off"] *::before,
+  body[data-motion="off"] *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+
   .perm-modal { width: min(560px, 100%); }
   .perm-list {
     margin-top: 14px;
@@ -1355,9 +1460,9 @@
   }
   .segmented button:hover { color: var(--text); }
   .segmented button.is-active {
-    background: #17221f;
+    background: var(--panel-active);
     color: var(--accent);
-    box-shadow: inset 0 0 0 1px rgba(45, 212, 191, .22);
+    box-shadow: inset 0 0 0 1px var(--accent-soft);
   }
   .segmented button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
@@ -1545,6 +1650,10 @@
           <input id="q" type="search" placeholder="搜索工具或功能" aria-label="搜索工具" autocomplete="off" spellcheck="false">
           <kbd>Ctrl K</kbd>
         </div>
+        <button class="ghost-btn" id="look-open" type="button" title="外观设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c-4.6 0-8.4 3.8-8.4 8.4s3.8 8.4 8.4 8.4c1.3 0 2.2-.9 2.2-2.1 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.4 0-1.2 1-2.1 2.2-2.1h1.6c2 0 3.6-1.6 3.6-3.6 0-3.4-3.8-6.1-8.4-6.1z"></path><circle cx="8.4" cy="10.2" r="1.1"></circle><circle cx="12" cy="8.2" r="1.1"></circle><circle cx="15.6" cy="10.2" r="1.1"></circle></svg>
+          <span>外观</span>
+        </button>
         <button class="ghost-btn" id="store-open" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.2 12H5.2z"></path><path d="M8 7a4 4 0 0 1 8 0"></path></svg>
           <span>商店</span>
@@ -1627,7 +1736,7 @@
         <span>更多</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v2.0.0</span>
+        <span id="version">v2.1.0</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -1717,6 +1826,46 @@
       </div>
     </div>
 
+    <div class="field-row">
+      <div class="field">
+        <label for="tool-zoom">页面缩放</label>
+        <select id="tool-zoom">
+          <option value="0">跟随全局</option>
+          <option value="0.7">70%</option>
+          <option value="0.8">80%</option>
+          <option value="0.9">90%</option>
+          <option value="1">100%</option>
+          <option value="1.1">110%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="1.75">175%</option>
+          <option value="2">200%</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tool-inject-runat">注入时机</label>
+        <select id="tool-inject-runat">
+          <option value="ready">DOM 就绪后</option>
+          <option value="start">文档创建时</option>
+        </select>
+      </div>
+    </div>
+
+    <details class="adv-box" id="tool-adv">
+      <summary>高级定制：注入 CSS / JS <em id="tool-adv-state">未启用</em></summary>
+      <div class="adv-body">
+        <p class="hint">只作用于本机的这张卡片，重新打开卡片后生效。CSS 用来改外观（例如隐藏广告位），JS 用来补行为。</p>
+        <div class="field">
+          <label for="tool-inject-css">注入 CSS</label>
+          <textarea id="tool-inject-css" rows="4" spellcheck="false" placeholder=".ad-banner { display: none !important; }"></textarea>
+        </div>
+        <div class="field">
+          <label for="tool-inject-js">注入 JS</label>
+          <textarea id="tool-inject-js" rows="4" spellcheck="false" placeholder="document.documentElement.dataset.theme = 'dark';"></textarea>
+        </div>
+      </div>
+    </details>
+
     <div class="modal-error" id="modal-error" hidden></div>
 
     <div class="modal-foot">
@@ -1726,6 +1875,56 @@
       <button class="modal-btn modal-primary" id="modal-save" type="submit">保存</button>
     </div>
   </form>
+</div>
+
+<div class="modal-backdrop" id="look-modal" hidden>
+  <div class="modal look-modal" role="dialog" aria-modal="true" aria-labelledby="look-title">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">APPEARANCE</div>
+        <h2 id="look-title">外观</h2>
+        <p class="modal-sub">只调整这台电脑的界面观感，工具卡片和登录状态都不变。</p>
+      </div>
+      <button class="modal-close" id="look-close-x" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>强调色</label>
+      <div class="accent-row" id="accent-row" role="radiogroup" aria-label="强调色">
+        <button type="button" class="accent-dot is-active" data-accent="#2dd4bf" style="--sw:#2dd4bf" role="radio" aria-checked="true" aria-label="青绿"></button>
+        <button type="button" class="accent-dot" data-accent="#4f9bff" style="--sw:#4f9bff" role="radio" aria-checked="false" aria-label="湖蓝"></button>
+        <button type="button" class="accent-dot" data-accent="#b07cff" style="--sw:#b07cff" role="radio" aria-checked="false" aria-label="雾紫"></button>
+        <button type="button" class="accent-dot" data-accent="#e8a33d" style="--sw:#e8a33d" role="radio" aria-checked="false" aria-label="琥珀"></button>
+        <button type="button" class="accent-dot" data-accent="#e46a6a" style="--sw:#e46a6a" role="radio" aria-checked="false" aria-label="珊瑚"></button>
+        <button type="button" class="accent-dot" data-accent="#67c76a" style="--sw:#67c76a" role="radio" aria-checked="false" aria-label="青柠"></button>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>卡片密度</label>
+        <div class="segmented" id="density-seg" role="radiogroup" aria-label="卡片密度">
+          <button type="button" data-density="cosy" role="radio" aria-checked="true">舒适</button>
+          <button type="button" data-density="compact" role="radio" aria-checked="false">紧凑</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>界面动效</label>
+        <div class="segmented" id="motion-seg" role="radiogroup" aria-label="界面动效">
+          <button type="button" data-motion="on" role="radio" aria-checked="true">正常</button>
+          <button type="button" data-motion="off" role="radio" aria-checked="false">减少</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="spacer"></span>
+      <button class="modal-btn" id="look-reset" type="button">恢复默认</button>
+      <button class="modal-btn modal-primary" id="look-done" type="button">完成</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="sync-modal" hidden>
@@ -2343,10 +2542,84 @@
     }).catch(function (err) { toast('收藏失败：' + err.message); });
   }
 
+  // ── 外观：强调色 / 卡片密度 / 动效，存在本机 localStorage ──
+  var LOOK_KEY = 'tinyshell.look';
+  var LOOK_ACCENTS = {
+    '#2dd4bf': ['#2dd4bf', '#5eead4', 'rgba(45, 212, 191, .12)'],
+    '#4f9bff': ['#4f9bff', '#8cbcff', 'rgba(79, 155, 255, .14)'],
+    '#b07cff': ['#b07cff', '#cba8ff', 'rgba(176, 124, 255, .14)'],
+    '#e8a33d': ['#e8a33d', '#f4c47c', 'rgba(232, 163, 61, .14)'],
+    '#e46a6a': ['#e46a6a', '#f39a9a', 'rgba(228, 106, 106, .14)'],
+    '#67c76a': ['#67c76a', '#95dd97', 'rgba(103, 199, 106, .14)']
+  };
+  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on' };
+
+  function saveLook() {
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) { /* ignore */ }
+  }
+
+  function applyLook() {
+    var triple = LOOK_ACCENTS[look.accent] || LOOK_ACCENTS['#2dd4bf'];
+    var root = document.documentElement;
+    root.style.setProperty('--accent', triple[0]);
+    root.style.setProperty('--accent-bright', triple[1]);
+    root.style.setProperty('--accent-soft', triple[2]);
+    document.body.dataset.density = look.density === 'compact' ? 'compact' : 'cosy';
+    document.body.dataset.motion = look.motion === 'off' ? 'off' : 'on';
+
+    document.querySelectorAll('#accent-row .accent-dot').forEach(function (dot) {
+      var on = String(dot.dataset.accent || '').toLowerCase() === look.accent.toLowerCase();
+      dot.classList.toggle('is-active', on);
+      dot.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#density-seg [data-density]').forEach(function (btn) {
+      var on = btn.dataset.density === look.density;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('#motion-seg [data-motion]').forEach(function (btn) {
+      var on = btn.dataset.motion === look.motion;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  }
+
+  function loadLook() {
+    try {
+      var raw = localStorage.getItem(LOOK_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw) || {};
+        if (parsed.accent && LOOK_ACCENTS[parsed.accent]) look.accent = parsed.accent;
+        if (parsed.density === 'compact' || parsed.density === 'cosy') look.density = parsed.density;
+        if (parsed.motion === 'off' || parsed.motion === 'on') look.motion = parsed.motion;
+      }
+    } catch (e) { /* ignore */ }
+    applyLook();
+  }
+
+  function openLook() {
+    var modal = byId('look-modal');
+    if (!modal) return;
+    applyLook();
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var first = document.querySelector('#accent-row .accent-dot');
+    if (first) setTimeout(function () { first.focus(); }, 30);
+  }
+
+  function closeLook() {
+    var modal = byId('look-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    var open = document.querySelectorAll('.modal-backdrop:not([hidden])');
+    if (!open.length) document.body.classList.remove('modal-open');
+  }
+
   function commandActions() {
     return [
       { type: 'action', title: '添加工具', sub: '新建一张在线或本地工具卡片', icon: 'edit', run: function () { openEditor(null); } },
       { type: 'action', title: '工具商店', sub: '精选网页工具，一键加入工作台', icon: 'open', run: openStore },
+      { type: 'action', title: '外观设置', sub: '强调色、卡片密度、界面动效', icon: 'edit', run: openLook },
       { type: 'action', title: '检查更新', sub: '检查并安装小壳新版本', icon: 'exe', run: checkForUpdate },
       { type: 'action', title: '权限与隐私', sub: '摄像头、麦克风、剪贴板、通知等网页权限', icon: 'edit', run: openPermissions },
       { type: 'action', title: '配置同步', sub: '用 WebDAV 同步工具卡片', icon: 'shortcut', run: openSync },
@@ -2809,6 +3082,27 @@
     byId('tool-description').value = tool ? (tool.description || '') : '';
     byId('tool-icon').value = tool ? (tool.iconRaw || '') : '';
 
+    var zoomSel = byId('tool-zoom');
+    Array.prototype.slice.call(zoomSel.querySelectorAll('option.is-custom')).forEach(function (o) {
+      o.parentNode.removeChild(o);
+    });
+    var zoomValue = tool && tool.zoom ? String(tool.zoom) : '0';
+    var hasZoomOption = Array.prototype.some.call(zoomSel.options, function (o) { return o.value === zoomValue; });
+    if (!hasZoomOption) {
+      var extra = document.createElement('option');
+      extra.className = 'is-custom';
+      extra.value = zoomValue;
+      extra.textContent = Math.round(parseFloat(zoomValue) * 100) + '%';
+      zoomSel.appendChild(extra);
+    }
+    zoomSel.value = zoomValue;
+
+    byId('tool-inject-css').value = tool ? (tool.injectCss || '') : '';
+    byId('tool-inject-js').value = tool ? (tool.injectJs || '') : '';
+    byId('tool-inject-runat').value = tool && tool.injectRunAt === 'start' ? 'start' : 'ready';
+    updateAdvState();
+    byId('tool-adv').open = !!(tool && (tool.inject || tool.zoom));
+
     setToolKind(editor.kind);
     selectColor(editor.color);
 
@@ -2826,6 +3120,18 @@
     setProbeBusy(false);
     setTimeout(function () { byId('tool-name').focus(); }, 30);
     if (editor.autoProbe) setTimeout(probeEditorUrl, 80);
+  }
+
+  function updateAdvState() {
+    var state = byId('tool-adv-state');
+    if (!state) return;
+    var css = byId('tool-inject-css').value.trim();
+    var js = byId('tool-inject-js').value.trim();
+    if (!css && !js) { state.textContent = '未启用'; return; }
+    var bits = [];
+    if (css) bits.push('CSS ' + css.length + ' 字符');
+    if (js) bits.push('JS ' + js.length + ' 字符');
+    state.textContent = bits.join(' · ');
   }
 
   function closeEditor(skipFocus) {
@@ -3364,6 +3670,14 @@
 
     if (input.description.length > 160) return '说明不能超过 160 个字符。';
     if (input.color && !/^#[0-9A-Fa-f]{6}$/.test(input.color)) return '颜色必须是 #RRGGBB 格式。';
+
+    if (input.zoom) {
+      var z = parseFloat(input.zoom);
+      if (!isFinite(z) || z < 0.5 || z > 2) return '页面缩放需要在 50% 到 200% 之间。';
+    }
+    if ((input.injectCss || '').length + (input.injectJs || '').length > 262144) {
+      return '注入内容总计不能超过 256 KB。';
+    }
     return '';
   }
 
@@ -3378,7 +3692,11 @@
       location: byId('tool-location').value.trim(),
       description: byId('tool-description').value.trim(),
       icon: byId('tool-icon').value.trim(),
-      color: editor.color
+      color: editor.color,
+      zoom: byId('tool-zoom').value === '0' ? '' : byId('tool-zoom').value,
+      injectCss: byId('tool-inject-css').value,
+      injectJs: byId('tool-inject-js').value,
+      injectRunAt: byId('tool-inject-runat').value
     };
 
     var problem = validateTool(input);
@@ -3394,7 +3712,9 @@
       var tools = res && res.tools ? res.tools : [];
       render(tools);
       closeEditor(true);
-      toast(res && res.created ? '已添加“' + input.name + '”' : '已保存“' + input.name + '”');
+      var tuned = !!(input.injectCss || input.injectJs || input.zoom);
+      toast((res && res.created ? '已添加“' + input.name + '”' : '已保存“' + input.name + '”')
+        + (tuned ? '，重新打开卡片后按新设置生效' : ''));
 
       var saved = null;
       document.querySelectorAll('.card').forEach(function (card) {
@@ -3520,6 +3840,14 @@
     var name = document.createElement('div');
     name.className = 'name';
     name.textContent = tool.name;
+
+    if (tool.inject || tool.zoom) {
+      var tuned = document.createElement('span');
+      tuned.className = 'card-tuned';
+      tuned.textContent = tool.inject ? '定制' : Math.round(tool.zoom * 100) + '%';
+      tuned.title = tool.inject ? '已注入自定义 CSS / JS' : '页面按 ' + Math.round(tool.zoom * 100) + '% 缩放';
+      name.appendChild(tuned);
+    }
 
     var desc = document.createElement('div');
     desc.className = 'desc';
@@ -4014,6 +4342,8 @@
   byId('new-tool').addEventListener('click', function () { openEditor(null); });
   byId('empty-add').addEventListener('click', function () { openEditor(null); });
   byId('probe-url').addEventListener('click', probeEditorUrl);
+  byId('tool-inject-css').addEventListener('input', updateAdvState);
+  byId('tool-inject-js').addEventListener('input', updateAdvState);
   byId('tool-location').addEventListener('blur', function () {
     if (editor.id || editor.kind !== 'online') return;
     if (byId('tool-name').value.trim()) return;
@@ -4022,6 +4352,37 @@
   byId('empty-reset').addEventListener('click', resetTools);
   byId('check-update').addEventListener('click', checkForUpdate);
   byId('store-open').addEventListener('click', openStore);
+  byId('look-open').addEventListener('click', openLook);
+  byId('look-done').addEventListener('click', closeLook);
+  byId('look-close-x').addEventListener('click', closeLook);
+  byId('look-modal').addEventListener('click', function (e) { if (e.target === this) closeLook(); });
+  byId('look-reset').addEventListener('click', function () {
+    look = { accent: '#2dd4bf', density: 'cosy', motion: 'on' };
+    saveLook();
+    applyLook();
+    toast('已恢复默认外观');
+  });
+  byId('accent-row').addEventListener('click', function (e) {
+    var dot = e.target && e.target.closest ? e.target.closest('.accent-dot') : null;
+    if (!dot) return;
+    look.accent = dot.dataset.accent;
+    saveLook();
+    applyLook();
+  });
+  byId('density-seg').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-density]') : null;
+    if (!btn) return;
+    look.density = btn.dataset.density;
+    saveLook();
+    applyLook();
+  });
+  byId('motion-seg').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-motion]') : null;
+    if (!btn) return;
+    look.motion = btn.dataset.motion;
+    saveLook();
+    applyLook();
+  });
   byId('store-close').addEventListener('click', closeStore);
   byId('store-done').addEventListener('click', closeStore);
   byId('store-modal').addEventListener('click', function (e) {
@@ -4182,6 +4543,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { closeCtx(); closePalette(); }
   });
+
+  loadLook();
 
   if (api) boot();
   else window.addEventListener('tiny-ready', boot);

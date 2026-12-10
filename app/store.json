@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-10",
   "items": [
     {
       "id": "squoosh",
@@ -109,6 +109,114 @@
       "category": "设计",
       "color": "#94A3B8",
       "tags": ["代码截图", "分享", "主题"]
+    },
+    {
+      "id": "photopea",
+      "name": "Photopea",
+      "description": "浏览器里的 Photoshop，直接打开 PSD、XCF、Sketch 文件，适合临时改图。",
+      "url": "https://www.photopea.com/",
+      "category": "图像",
+      "color": "#4F9BFF",
+      "tags": ["PSD", "修图", "无需安装"]
+    },
+    {
+      "id": "tinypng",
+      "name": "TinyPNG",
+      "description": "PNG / JPG / WebP 有损压缩，肉眼几乎看不出差别，一次可拖入多张。",
+      "url": "https://tinypng.com/",
+      "category": "图像",
+      "color": "#2DD4BF",
+      "tags": ["压缩", "批量", "图片"]
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "description": "在线协作设计工具，界面稿、原型和组件库都能在浏览器里改。",
+      "url": "https://www.figma.com/files/",
+      "category": "设计",
+      "color": "#B07CFF",
+      "tags": ["UI", "协作", "原型"]
+    },
+    {
+      "id": "excalidraw",
+      "name": "Excalidraw",
+      "description": "手绘风格白板，画流程和架构图很快，可以导出 PNG 或 SVG。",
+      "url": "https://excalidraw.com/",
+      "category": "设计",
+      "color": "#E8A33D",
+      "tags": ["白板", "流程图", "手绘"]
+    },
+    {
+      "id": "codepen",
+      "name": "CodePen",
+      "description": "前端代码片段试验场，HTML / CSS / JS 实时预览，适合调样式和小 demo。",
+      "url": "https://codepen.io/pen/",
+      "category": "开发",
+      "color": "#9AA3AF",
+      "tags": ["前端", "演示", "片段"]
+    },
+    {
+      "id": "stackblitz",
+      "name": "StackBlitz",
+      "description": "浏览器里的在线 IDE，起一个 Vite / React 项目不用装环境。",
+      "url": "https://stackblitz.com/",
+      "category": "开发",
+      "color": "#4F9BFF",
+      "tags": ["在线 IDE", "Node", "脚手架"]
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "description": "OpenAI 的对话助手，写代码、改文案、整理资料都可以直接问。",
+      "url": "https://chatgpt.com/",
+      "category": "AI",
+      "color": "#3DBE8B",
+      "tags": ["对话", "写作", "代码"]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "description": "Anthropic 的对话助手，长文档阅读和代码解释比较稳。",
+      "url": "https://claude.ai/new",
+      "category": "AI",
+      "color": "#E8A33D",
+      "tags": ["对话", "长文本", "代码"]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "description": "国产大模型对话入口，中文问答和代码补全响应快，免费额度够日常用。",
+      "url": "https://chat.deepseek.com/",
+      "category": "AI",
+      "color": "#4F9BFF",
+      "tags": ["对话", "中文", "免费"]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "description": "笔记、数据库和看板放在一起，适合做项目文档和知识库。",
+      "url": "https://www.notion.so/",
+      "category": "效率",
+      "color": "#9AA3AF",
+      "tags": ["笔记", "数据库", "看板"]
+    },
+    {
+      "id": "feishu",
+      "name": "飞书",
+      "description": "消息、日历、云文档和视频会议一体，团队协作常用。",
+      "url": "https://www.feishu.cn/messenger/",
+      "category": "效率",
+      "color": "#3FB6C8",
+      "tags": ["IM", "文档", "会议"]
+    },
+    {
+      "id": "bilibili",
+      "name": "哔哩哔哩",
+      "description": "网页版 B 站，装成独立卡片后不会和浏览器标签混在一起。",
+      "url": "https://www.bilibili.com/",
+      "category": "影音",
+      "color": "#E46A6A",
+      "tags": ["视频", "番剧", "直播"]
     }
   ]
 }

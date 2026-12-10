@@ -1,5 +1,31 @@
 # 变更记录
 
+## [2.1.0] - 2026-12-10
+
+定制与外观：每张卡片可单独缩放、注入 CSS / JS；新增外观面板与更大的商店目录。
+
+### 新增
+
+- **卡片级缩放**：工具编辑表单新增「页面缩放」（跟随全局 / 70%–200%），保存为 `tools.json` 的 `zoom`。打开卡片时 `WebView2.ZoomFactor` 按卡片值优先、全局值兜底（实测 125% 下页面 `devicePixelRatio` = 1.25）。
+- **卡片级注入**：表单新增「高级定制：注入 CSS / JS」与注入时机（DOM 就绪后 / 文档创建时），保存为 `inject { css, js, runAt }`；沿用 1.x 就有的 `Injection.Build` 通道，单次上限 256 KB，超出时前端与宿主都会拦截。实测注入 `.ad-banner` 样式后页面出现 `style[data-tinyshell=inject]`，注入 JS 能改到 `document.documentElement.dataset.theme`。
+- **定制角标**：首页卡片在名称后显示「定制」或缩放百分比，右键编辑即可回头改。
+- **外观面板**：顶栏「外观」或命令面板「外观设置」打开。6 种强调色（青绿 / 湖蓝 / 雾紫 / 琥珀 / 珊瑚 / 青柠）、舒适 / 紧凑两种卡片密度、正常 / 减少两档动效；选择写入本机 `localStorage`，启动即恢复。
+- **商店扩容**：`app/store.json` 从 12 条扩到 24 条，新增 Photopea、TinyPNG、Figma、Excalidraw、CodePen、StackBlitz、ChatGPT、Claude、DeepSeek、Notion、飞书、哔哩哔哩；分类增加 AI 与影音。
+
+### 验证
+
+- Windows `build.ps1`：`dist/TinyShell.exe` 5,438,976 B（5.19 MB），内置网页包 3778.9 KB，页脚 `v2.1.0`。
+- 缩放与注入：隔离实例中新建卡片设 125% + CSS/JS，`tools.json` 写入 `zoom: 1.25` 与 `inject`；打开后日志出现 `inject ready: tool (css 40 字符, js 48 字符, ready)`，页面读到 `devicePixelRatio 1.25`、`dataset.theme = dark`、注入 style 节点存在。
+- 外观：切到湖蓝后 `--accent` = `#4f9bff`，`body[data-density]` = `compact`、`body[data-motion]` = `off`；恢复默认后回到青绿 / 舒适 / 正常。
+- 截图：`docs/windows-2.1-home.png`、`windows-2.1-appearance.png`、`windows-2.1-appearance-blue.png`、`windows-2.1-compact.png`、`windows-2.1-custom.png`。
+
+### 已知边界
+
+- 注入内容在打开卡片时统一执行，改完需要重新打开该卡片才会生效；保存时会提示。
+- 外观设置存在本机 WebView 配置目录，不参与 WebDAV 同步，也不随工具包导出。
+- Android 1.0.0 与 macOS / Linux 0.7.4 未同步这次的卡片定制与外观面板。
+- 注入只做样式与脚本，不替代真正的广告拦截；复杂站点可能因 CSP 限制注入样式。
+
 ## [2.0.0] - 2026-12-08
 
 工作台扩展：工具商店、场景、站点权限、同步历史、离线副本与手机互传。

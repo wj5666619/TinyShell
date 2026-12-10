@@ -361,7 +361,12 @@ public sealed class ToolCatalog
                 ["iconRaw"] = tool.Icon ?? "",
                 ["location"] = tool.Url ?? tool.Path ?? "",
                 ["pinned"] = tool.Pinned,
-                ["group"] = tool.Group ?? ""
+                ["group"] = tool.Group ?? "",
+                ["zoom"] = tool.Zoom ?? 0,
+                ["inject"] = tool.Inject != null,
+                ["injectCss"] = tool.Inject?.Css ?? "",
+                ["injectJs"] = tool.Inject?.Js ?? "",
+                ["injectRunAt"] = string.IsNullOrWhiteSpace(tool.Inject?.RunAt) ? "ready" : tool.Inject!.RunAt
             });
         }
         return array;

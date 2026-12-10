@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -3267,6 +3268,41 @@ internal sealed class ShellWindow : Form
         if (color.Length > 0 && !Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$"))
             throw new InvalidOperationException("颜色必须是 #RRGGBB 格式");
         tool.Color = color.Length == 0 ? null : color;
+
+        // 卡片级缩放：留空表示跟随全局；范围 0.5–2.0，避免把页面缩成一团。
+        var zoomText = ToolText(input, "zoom");
+        if (zoomText.Length == 0)
+        {
+            tool.Zoom = null;
+        }
+        else
+        {
+            if (!double.TryParse(zoomText, NumberStyles.Float, CultureInfo.InvariantCulture, out var zoom))
+                throw new InvalidOperationException("缩放需要填 0.5 到 2 之间的数字");
+            if (zoom < 0.5 || zoom > 2.0)
+                throw new InvalidOperationException("缩放范围是 0.5 到 2.0");
+            tool.Zoom = Math.Round(zoom, 2);
+        }
+
+        // 卡片级注入：CSS 改外观，JS 补行为；两者都留空即视为不注入。
+        var injectCss = ToolText(input, "injectCss");
+        var injectJs = ToolText(input, "injectJs");
+        if (injectCss.Length == 0 && injectJs.Length == 0)
+        {
+            tool.Inject = null;
+        }
+        else
+        {
+            if (injectCss.Length + injectJs.Length > Injection.MaxLength)
+                throw new InvalidOperationException($"注入内容不能超过 {Injection.MaxLength} 个字符");
+            var runAt = ToolText(input, "injectRunAt");
+            tool.Inject = new ToolInjection
+            {
+                Css = injectCss.Length == 0 ? null : injectCss,
+                Js = injectJs.Length == 0 ? null : injectJs,
+                RunAt = string.Equals(runAt, "start", StringComparison.OrdinalIgnoreCase) ? "start" : "ready"
+            };
+        }
 
         if (kind == "online")
         {

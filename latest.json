@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "2.0.0",
-  "updatedAt": "2026-12-08T03:00:00Z",
-  "notes": "Windows 2.0.0：工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台；Android 1.0.0 支持系统分享与 tinyshell:// 链接建卡。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.0.0.exe",
-  "sha256": "4aad8a8f45a9b7bcf814bca471f199a1f7a723e4d9a810ea916842739c0299e2",
-  "size": 5433344,
+  "version": "2.1.0",
+  "updatedAt": "2026-12-10T09:40:00Z",
+  "notes": "Windows 2.1.0：卡片级缩放与注入 CSS/JS、外观面板（强调色/密度/动效）、商店扩到 24 条；Android 1.0.0 支持系统分享与 tinyshell:// 链接建卡。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.1.0.exe",
+  "sha256": "8ce83bda7c3146e909b2ad2c4c250214fa42e72eef626b5a74ca34cbb51d7193",
+  "size": 5438976,
   "platforms": {
     "android-arm64": {
       "version": "1.0.0",
@@ -13,8 +13,8 @@
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.0.0/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.0.0/TinyShell-1.0.0.apk"
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.1.0/TinyShell-1.0.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.1.0/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
@@ -42,17 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "2.0.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.0.0.exe",
+      "version": "2.1.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.1.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.0.0.exe",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-2.0.0.exe",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.0.0/TinyShell-2.0.0.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.0.0/TinyShell-2.0.0.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.1.0.exe",
+        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-2.1.0.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.1.0/TinyShell-2.1.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.1.0/TinyShell-2.1.0.exe"
       ],
-      "sha256": "4aad8a8f45a9b7bcf814bca471f199a1f7a723e4d9a810ea916842739c0299e2",
-      "size": 5433344,
-      "notes": "Windows 2.0.0：工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台。"
+      "sha256": "8ce83bda7c3146e909b2ad2c4c250214fa42e72eef626b5a74ca34cbb51d7193",
+      "size": 5438976,
+      "notes": "Windows 2.1.0：卡片级缩放与注入 CSS/JS、外观面板、24 条商店目录。"
     }
   }
 }
