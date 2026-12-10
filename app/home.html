@@ -218,6 +218,22 @@
   .nav-item .space-unread[hidden] { display: none; }
   .nav-item.is-active .space-unread { background: var(--accent-bright); }
 
+  .space-launch {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 2px;
+    border-radius: 5px;
+    color: var(--faint);
+    opacity: 0;
+    transition: opacity .14s ease, background .14s ease, color .14s ease;
+  }
+  .space-launch svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-item.is-space:hover .space-launch,
+  .nav-item.is-space:focus-visible .space-launch { opacity: 1; }
+  .space-launch:hover { background: var(--accent-soft); color: var(--accent-bright); }
+
   .rail-note {
     margin-top: auto;
     padding: 14px 13px 13px;
@@ -2906,7 +2922,15 @@
       { type: 'action', title: '剪贴板捕获', sub: '当前：' + (featureState.clipboardCapture ? '开' : '关') + ' · 复制网址时托盘提示', icon: 'edit', run: toggleClipboard },
       { type: 'action', title: '下载中心', sub: '查看下载进度，把文件直接拖出去', icon: 'exe', run: function () { if (api && api.openDownloadCenter) api.openDownloadCenter().catch(function (err) { toast(err.message); }); } },
       { type: 'action', title: '离线收藏当前页', sub: '把在线工具正文存成本地卡片', icon: 'open', run: offlineSave }
-    ].concat(workspaceItems.map(function (item) {
+    ].concat(spaceList.filter(function (space) { return space.count > 0; }).map(function (space) {
+      return {
+        type: 'action',
+        title: '打开这一组：' + space.name,
+        sub: space.count + ' 个工具 · 一次打开（最多 8 个）',
+        icon: 'open',
+        run: function () { openSpaceGroup(space.name); }
+      };
+    })).concat(workspaceItems.map(function (item) {
       return {
         type: 'workspace',
         title: '工作区：' + item.name,
@@ -4349,6 +4373,28 @@
     btn.appendChild(span);
     btn.appendChild(pill);
     btn.appendChild(count);
+
+    // 悬停/聚焦时出现的小箭头：一次打开这一组，不用先进弹窗
+    if (space.count > 0) {
+      var launch = document.createElement('span');
+      launch.className = 'space-launch';
+      launch.setAttribute('role', 'button');
+      launch.setAttribute('tabindex', '-1');
+      launch.title = '打开「' + space.name + '」里的 ' + space.count + ' 个工具';
+      launch.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>';
+      launch.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openSpaceGroup(space.name);
+      });
+      launch.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        e.stopPropagation();
+        openSpaceGroup(space.name);
+      });
+      btn.appendChild(launch);
+    }
 
     btn.addEventListener('click', function () { setFilter('group:' + space.name); });
     btn.addEventListener('contextmenu', function (e) {

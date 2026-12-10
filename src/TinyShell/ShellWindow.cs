@@ -91,6 +91,7 @@ internal sealed class ShellWindow : Form
     private readonly Dictionary<string, Image?> _iconCache = new();
     private static readonly HttpClient HealthClient = CreateHealthClient();
     private string? _readabilityScript;
+    private string? _findBarScript;
 
     private ToolCatalog _catalog;
     private Tab? _active;
@@ -1921,6 +1922,9 @@ internal sealed class ShellWindow : Form
                 case "toggleReader":
                     result = await ToggleReaderAsync(tab);
                     break;
+                case "findInPage":
+                    result = await OpenFindAsync(tab);
+                    break;
                 case "commandPalette":
                 {
                     ShowHome();
@@ -2605,6 +2609,36 @@ internal sealed class ShellWindow : Form
             ["title"] = result["title"]?.ToString() ?? "",
             ["chars"] = result["chars"]?.ToObject<int>() ?? 0
         };
+    }
+
+    // ───────────────────────── 页内查找 ─────────────────────────
+
+    private async Task<Dictionary<string, object?>> OpenFindAsync(Tab tab)
+    {
+        var core = tab.View?.CoreWebView2
+            ?? throw new InvalidOperationException("当前标签还没有准备好");
+
+        if (tab.Kind == TabKind.Home)
+        {
+            await core.ExecuteScriptAsync(
+                "(function(){var q=document.getElementById('q');if(q){q.focus();q.select();}}());")
+                .ConfigureAwait(true);
+            return new Dictionary<string, object?> { ["ok"] = true, ["home"] = true };
+        }
+
+        var raw = await core.ExecuteScriptAsync(LoadFindBarScript()).ConfigureAwait(true);
+        var state = raw == null ? "" : raw.Trim('"');
+        return new Dictionary<string, object?> { ["ok"] = true, ["state"] = state };
+    }
+
+    private string LoadFindBarScript()
+    {
+        if (_findBarScript != null) return _findBarScript;
+        var path = Path.Combine(_webRoot, "assets", "FindBar.js");
+        if (!File.Exists(path))
+            throw new InvalidOperationException("缺少页内查找组件 assets/FindBar.js");
+        _findBarScript = File.ReadAllText(path);
+        return _findBarScript;
     }
 
     private string LoadReadabilityScript()

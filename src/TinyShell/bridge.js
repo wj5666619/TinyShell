@@ -152,6 +152,8 @@
     checkTools: function (ids) { return call('checkTools', [ids || []]); },
     /** 切换当前在线工具的阅读模式；再次调用恢复原页面 */
     toggleReader: function () { return call('toggleReader'); },
+    /** 在当前标签打开页内查找栏（首页则聚焦搜索框） */
+    findInPage: function () { return call('findInPage'); },
     /** 回到首页并打开命令面板 */
     commandPalette: function () { return call('commandPalette'); },
     /** 1.6 实验室：状态、局域网、转写、硬件、HTTP、Syncthing、TTS、Ollama */
@@ -187,6 +189,13 @@
       event.preventDefault();
       event.stopPropagation();
       call('commandPalette');
+      return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      event.stopPropagation();
+      call('findInPage').catch(function () { /* 页面不支持时留给网页自己处理 */ });
       return;
     }
 
