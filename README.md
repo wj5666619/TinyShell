@@ -333,14 +333,16 @@ TinyShell.exe --open notes
 
 `updateUrl` 是主地址；`updateUrls` 可选。1.4.7 起会并行请求数组里的所有清单地址，第一个返回合法清单的源直接采用；1.4.8 起，版本低于当前版本的清单会被忽略，避免 CDN 分支缓存返回旧清单后提前结束检查。全部失败才会报错并列出每个地址的原因。只写 `updateUrl` 且它是 GitHub Pages 地址时，程序会自动补 jsDelivr 和 raw 两个镜像。
 
+下载走清单里的 `downloadUrls`，按顺序回退并逐源校验大小与 SHA-256。2.5.0 起 Windows 的第二跳从 jsDelivr 换成 `raw.githubusercontent.com`，因为 jsDelivr 对 `.exe` 返回 403（`.zip` 与 `.apk` 不受影响）；官方清单因此把 `raw` 排在 CDN 之前。
+
 清单里必须有新版本号和文件地址；自动安装还要求 `sha256` 与 `size` 对得上：
 
 ```json
 {
-  "version": "1.9.0",
-  "url": "https://example.com/tinyshell/TinyShell-1.9.0.exe",
+  "version": "2.6.0",
+  "url": "https://example.com/tinyshell/TinyShell-2.6.0.exe",
   "sha256": "64 位小写十六进制",
-  "size": 5390336,
+  "size": 5458944,
   "notes": "本次更新说明"
 }
 ```
@@ -350,19 +352,19 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "1.9.0",
+  "version": "2.6.0",
   "platforms": {
     "windows-x64": {
-      "version": "1.9.0",
-      "url": "https://example.com/tinyshell/TinyShell-1.9.0.exe",
+      "version": "2.6.0",
+      "url": "https://example.com/tinyshell/TinyShell-2.6.0.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-1.9.0.bin",
-        "https://example.org/tinyshell/TinyShell-1.9.0.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-2.6.0.bin",
+        "https://example.org/tinyshell/TinyShell-2.6.0.exe"
       ],
       "sha256": "64 位小写十六进制",
-      "size": 5390336
+      "size": 5458944
     },
-    "android-arm64": { "version": "0.9.0", "url": "https://…apk", "sha256": "…", "size": 2787760 }
+    "android-arm64": { "version": "1.0.0", "url": "https://…apk", "sha256": "…", "size": 3017744 }
   }
 }
 ```
@@ -484,7 +486,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 - 自动替换要求 exe 所在目录可写；放在 `Program Files` 时会退回“打开下载页”的提示。
 - 同步只覆盖工具卡片，不同步 Cookie、登录态、本地 HTML 文件和窗口位置；本地路径跨机器需要自己拷贝对应文件。
 - 单页 exe 支持在线外壳与本地目录整包；未做图标替换，生成物未签名，SmartScreen 可能拦截。
-- Android 0.7 最多同时开 3 个工具页，固定 3 个进程槽；第 4 个按最久未用替换，APK 需要手动覆盖安装。
+- Android 1.0 最多同时开 3 个工具页，固定 3 个进程槽；第 4 个按最久未用替换，APK 需要手动覆盖安装。iOS 1.0 仍是源码阶段，没有 `.ipa`，只做过模拟器构建。
 - macOS / Linux 0.7.4 是跨平台预览：多窗口共享应用级 WebView 会话，不做每工具独立 Cookie 仓；已有单实例、托盘、全局热键、退出恢复、命令面板、阅读模式和状态点，但没有顶部标签栏和单页 EXE；安装包未在真机验证。
 - 卡片可以在界面里增删改、右键管理并拖拽排序；首页拖放目前只接受网址，文件拖放仍需打开具体工具页。
 - 独立窗口共用工具的 WebView2 profile，因此不会得到第二套登录态；从独立窗口触发的下载暂不进入统一下载中心。
