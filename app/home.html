@@ -1679,6 +1679,129 @@
     .footer .tip { display: none; }
   }
 
+  /* ── 2.6 视觉打磨：层次、吸顶分组、微交互 ── */
+  main::-webkit-scrollbar-thumb { transition: background .16s ease; }
+  main:hover::-webkit-scrollbar-thumb { background: #38434f; }
+
+  .card {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+    transition: background .16s ease, border-color .16s ease,
+      transform .18s cubic-bezier(.2, .7, .2, 1), box-shadow .18s ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 12px 26px -16px rgba(0, 0, 0, .9),
+      0 0 0 1px rgba(45, 212, 191, .08);
+  }
+  .card:active { transform: translateY(0); }
+  body[data-view="list"] .card:hover {
+    transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 4px 14px -10px rgba(0, 0, 0, .8);
+  }
+  .tile { transition: transform .18s ease, background .18s ease, border-color .18s ease; }
+  .tile {
+    background: #0c1014;
+    background: color-mix(in srgb, var(--c) 14%, #0b0f13);
+    border-color: color-mix(in srgb, var(--c) 26%, #2a323c);
+  }
+  .palette-ico {
+    background: #0c1014;
+    background: color-mix(in srgb, var(--c, #2dd4bf) 14%, #0b0f13);
+    border-color: color-mix(in srgb, var(--c, #2dd4bf) 24%, #2a323c);
+  }
+  .card:hover .tile { transform: scale(1.045); border-color: var(--line-strong); background: #0f1419; }
+  body[data-view="list"] .card:hover .tile { transform: none; }
+  .go { opacity: .5; }
+  .card:hover .go, .card:focus-visible .go { opacity: 1; }
+
+  /* 分组标题吸顶，长列表滚动时仍知道自己在哪一段 */
+  .section-head {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    margin: 0 -8px 10px;
+    padding: 8px 8px 9px;
+    background: rgba(10, 12, 15, .88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+    .section-head { background: var(--bg); }
+  }
+  body[data-view="list"] .section-head { margin-bottom: 6px; }
+
+  /* 视图切换时轻微淡入，避免整页瞬间跳变 */
+  main.is-swapping .grid { animation: view-in .2s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes view-in { from { opacity: .35; transform: translateY(3px); } }
+
+  /* 命令面板：稍大的入场位移与左侧强调条 */
+  .palette { animation: palette-in .18s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(.988); } }
+  .palette-item { position: relative; transition: background .12s ease; }
+  .palette-item::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 9px;
+    bottom: 9px;
+    width: 2px;
+    border-radius: 2px;
+    background: transparent;
+    transition: background .12s ease;
+  }
+  .palette-item.is-active::before, .palette-item:hover::before { background: var(--accent); }
+  .palette-item.is-active .palette-ico { border-color: rgba(45, 212, 191, .42); background: var(--accent-soft); }
+
+  /* 侧栏还没有空间时给一句提示，而不是留白 */
+  .space-hint {
+    margin: 2px 2px 0;
+    padding: 8px 10px;
+    border: 1px dashed #242c35;
+    border-radius: 8px;
+    color: #586472;
+    font-size: 10.5px;
+    line-height: 1.55;
+  }
+
+  /* 搜索框聚焦更明确 */
+  .search input:focus { box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, .04); }
+  .search:focus-within > svg { stroke: var(--accent); }
+
+  /* 场景横向滑动：藏掉滚动条，用右侧渐隐提示还有内容 */
+  .scene-row {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  }
+  .scene-row::-webkit-scrollbar { display: none; }
+  .scene-chip { transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+  .scene-chip:hover { transform: translateY(-1px); }
+
+  /* 背景一层极淡的环境光，避免整页纯黑发闷 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(820px 380px at 74% -4%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 74%),
+      radial-gradient(560px 320px at -4% 102%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 72%);
+  }
+  .shell { position: relative; z-index: 1; }
+
+  /* 侧栏焦点环改成内描边，不被圆角裁掉 */
+  .nav-item:focus-visible, .space-add:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--accent); }
+  .nav-item.is-active:focus-visible { box-shadow: inset 0 0 0 1px var(--accent), inset 2px 0 0 var(--accent); }
+
+  /* 空状态图标带一点强调色，不再是灰色方块 */
+  .empty-icon {
+    border-color: var(--line-strong);
+    background: radial-gradient(circle at 50% 0%, rgba(45, 212, 191, .12), transparent 72%), var(--panel);
+    color: var(--accent);
+  }
+
   @media (max-width: 620px) {
     .crumb { display: none; }
     .topbar { gap: 10px; }
@@ -1830,6 +1953,7 @@
         <p id="empty-text">点上方“添加工具”，把自己常用的网页收进来。</p>
         <div class="empty-actions">
           <button class="modal-btn modal-primary" id="empty-add" type="button">+ 添加工具</button>
+          <button class="modal-btn" id="empty-clear" type="button" hidden>查看全部工具</button>
           <button class="modal-btn" id="empty-reset" type="button" hidden>恢复内置列表</button>
         </div>
       </div>
@@ -2818,6 +2942,13 @@
     saveLook();
     applyLook();
     paintViewToggle();
+    var main = document.querySelector('main');
+    if (main) {
+      main.classList.remove('is-swapping');
+      void main.offsetWidth;
+      main.classList.add('is-swapping');
+      setTimeout(function () { main.classList.remove('is-swapping'); }, 240);
+    }
   }
 
   function saveLook() {
@@ -4484,6 +4615,13 @@
     box.innerHTML = '';
     spaceList.forEach(function (space) { box.appendChild(makeSpaceItem(space)); });
 
+    if (!spaceList.length) {
+      var hint = document.createElement('div');
+      hint.className = 'space-hint';
+      hint.textContent = '还没有空间。点上方「+」新建一组，或把卡片拖到侧栏。';
+      box.appendChild(hint);
+    }
+
     if (looseCount > 0 && look.loose !== 'off') {
       var loose = document.createElement('button');
       loose.type = 'button';
@@ -4750,11 +4888,18 @@
     var empty = document.getElementById('empty');
     var emptyAdd = document.getElementById('empty-add');
     var emptyReset = document.getElementById('empty-reset');
+    var emptyClear = document.getElementById('empty-clear');
     var canReset = !!(appConfig && appConfig.canResetTools);
+    var canClear = !!(q || filter !== 'all');
+    if (emptyClear) {
+      emptyClear.hidden = !canClear;
+      emptyClear.textContent = q ? '清空搜索' : '查看全部工具';
+    }
     if (allTools.length === 0) {
       empty.hidden = false;
       emptyAdd.hidden = false;
       emptyReset.hidden = !canReset;
+      if (emptyClear) emptyClear.hidden = true;
       document.getElementById('empty-title').textContent = '还没有工具';
       document.getElementById('empty-text').textContent =
         '点上方“添加工具”，把自己常用的网页收进来；也可以右键卡片随时编辑。';
@@ -4782,6 +4927,7 @@
       empty.hidden = true;
       emptyAdd.hidden = true;
       emptyReset.hidden = true;
+      if (emptyClear) emptyClear.hidden = true;
     }
   }
 
@@ -5033,6 +5179,13 @@
     probeEditorUrl();
   });
   byId('empty-reset').addEventListener('click', resetTools);
+  byId('empty-clear').addEventListener('click', function () {
+    var input = byId('q');
+    if (input) { input.value = ''; }
+    state.query = '';
+    setFilter('all');
+    if (input) input.focus();
+  });
   byId('check-update').addEventListener('click', checkForUpdate);
   byId('store-open').addEventListener('click', openStore);
   byId('look-open').addEventListener('click', openLook);
@@ -5273,6 +5426,7 @@
 </script>
 </body>
 </html>
+
 
 
 

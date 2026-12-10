@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "2.5.0",
-  "updatedAt": "2026-12-10T15:10:00Z",
-  "notes": "Windows 2.5.0：工具页按 Ctrl+F 就地查找，输入即高亮、Enter 前后跳、Esc 关闭；空间项悬停一键打开整组；2.4 的网格 / 列表双视图、2.3 空间管理、2.2 未读角标继续保留。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.5.0.exe",
-  "sha256": "12151b1334d86cc2a251b4cd7739d6a98224f9585eae7ce19a65d9f48b4f228c",
-  "size": 5457408,
+  "version": "2.6.0",
+  "updatedAt": "2026-12-10T16:40:00Z",
+  "notes": "Windows 2.6.0：图标按工具上色、卡片悬停浮起、分组标题吸顶、视图切换过渡；2.5 的 Ctrl+F 页内查找、2.4 双视图、2.3 空间管理继续保留。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
+  "sha256": "c9fd7e5dfcf1567c6cf53140a8e53a369275a096cc60627dc8ccacb205b36ee2",
+  "size": 5458944,
   "platforms": {
     "android-arm64": {
       "version": "1.0.0",
@@ -13,8 +13,8 @@
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-1.0.0.apk"
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-1.0.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
@@ -42,18 +42,19 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "2.5.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.5.0.exe",
+      "version": "2.6.0",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.5.0.exe",
-        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-2.5.0.exe",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-2.5.0.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v2.5.0/TinyShell-2.5.0.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-2.6.0.exe",
+        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-2.6.0.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-2.6.0.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v2.6.0/TinyShell-2.6.0.exe"
       ],
-      "sha256": "12151b1334d86cc2a251b4cd7739d6a98224f9585eae7ce19a65d9f48b4f228c",
-      "size": 5457408,
-      "notes": "Windows 2.5.0：页内查找与空间悬停直开；2.4 双视图、2.3 空间管理、2.2 未读角标保留。"
+      "sha256": "c9fd7e5dfcf1567c6cf53140a8e53a369275a096cc60627dc8ccacb205b36ee2",
+      "size": 5458944,
+      "notes": "Windows 2.6.0：视觉与交互打磨；2.5 页内查找、2.4 双视图、2.3 空间管理保留。"
     }
   }
 }
+
 
