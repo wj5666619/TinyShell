@@ -200,6 +200,11 @@
     background: var(--accent-soft);
     box-shadow: inset 0 0 0 1px var(--accent);
   }
+  .nav-item.is-space.is-space-over {
+    box-shadow: inset 0 2px 0 0 var(--accent);
+    color: var(--text);
+  }
+  .nav-item.is-space.is-space-dragging { opacity: .45; }
   .nav-item .space-unread {
     min-width: 15px;
     height: 15px;
@@ -1806,7 +1811,7 @@
         <span>更多</span>
       </button>
       <button class="version-btn" id="check-update" type="button" title="检查更新">
-        <span id="version">v2.3.0</span>
+        <span id="version">v2.3.1</span>
         <span class="version-sep">·</span>
         <span id="version-source">工具列表</span>
         <span class="version-sep">·</span>
@@ -2044,6 +2049,15 @@
         <button type="button" data-unread="off" role="radio" aria-checked="false">关闭</button>
       </div>
       <p class="hint">从工具页标题里读 (3) / [5] 这类数字，打开卡片后自动清零。</p>
+    </div>
+
+    <div class="field">
+      <label>未分组入口</label>
+      <div class="segmented" id="loose-seg" role="radiogroup" aria-label="未分组入口">
+        <button type="button" data-loose="on" role="radio" aria-checked="true">显示</button>
+        <button type="button" data-loose="off" role="radio" aria-checked="false">隐藏</button>
+      </div>
+      <p class="hint">侧栏「未分组」只影响入口，卡片仍能在「全部工具」里找到。</p>
     </div>
 
     <div class="modal-foot">
@@ -2311,6 +2325,7 @@
   var looseCount = 0;
   var spaceDraft = { oldName: '', color: '' };
   var dragCardId = null;
+  var dragSpaceName = null;
   var editor = { id: '', kind: 'online', color: '', lastFocus: null, autoProbe: false, probeName: '', probeSeq: 0 };
   var intro = { mode: 'daily', muted: true, lastFocus: null };
   var syncing = false;
@@ -2737,7 +2752,7 @@
     '#e46a6a': ['#e46a6a', '#f39a9a', 'rgba(228, 106, 106, .14)'],
     '#67c76a': ['#67c76a', '#95dd97', 'rgba(103, 199, 106, .14)']
   };
-  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on' };
+  var look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on' };
 
   function saveLook() {
     try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) { /* ignore */ }
@@ -2773,10 +2788,16 @@
       btn.classList.toggle('is-active', on);
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    document.querySelectorAll('#loose-seg [data-loose]').forEach(function (btn) {
+      var on = btn.dataset.loose === look.loose;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
     if (look.unread === 'off') {
       unreadById = Object.create(null);
       paintUnread();
     }
+    renderSpaces();
   }
 
   function loadLook() {
@@ -2788,6 +2809,7 @@
         if (parsed.density === 'compact' || parsed.density === 'cosy') look.density = parsed.density;
         if (parsed.motion === 'off' || parsed.motion === 'on') look.motion = parsed.motion;
         if (parsed.unread === 'off' || parsed.unread === 'on') look.unread = parsed.unread;
+        if (parsed.loose === 'off' || parsed.loose === 'on') look.loose = parsed.loose;
       }
     } catch (e) { /* ignore */ }
     applyLook();
@@ -4252,7 +4274,8 @@
     btn.dataset.filter = 'group:' + space.name;
     btn.dataset.space = space.name;
     btn.setAttribute('aria-pressed', 'false');
-    btn.title = space.name + ' · 右键改名或换色，卡片可拖进来';
+    btn.title = space.name + ' · 拖到别的空间上可调顺序，右键改名或换色，卡片可拖进来';
+    btn.draggable = true;
 
     var dot = document.createElement('i');
     dot.className = 'group-dot';
@@ -4282,12 +4305,28 @@
       openSpaceModal(space.name);
     });
     btn.addEventListener('dragover', function (e) {
+      if (dragSpaceName && dragSpaceName !== space.name) {
+        e.preventDefault();
+        btn.classList.add('is-space-over');
+        return;
+      }
       if (!dragCardId) return;
       e.preventDefault();
       btn.classList.add('is-drop');
     });
-    btn.addEventListener('dragleave', function () { btn.classList.remove('is-drop'); });
+    btn.addEventListener('dragleave', function () {
+      btn.classList.remove('is-drop');
+      btn.classList.remove('is-space-over');
+    });
     btn.addEventListener('drop', function (e) {
+      if (dragSpaceName) {
+        e.preventDefault();
+        var from = dragSpaceName;
+        dragSpaceName = null;
+        btn.classList.remove('is-space-over');
+        reorderSpaceTo(from, space.name);
+        return;
+      }
       if (!dragCardId) return;
       e.preventDefault();
       btn.classList.remove('is-drop');
@@ -4295,7 +4334,49 @@
       dragCardId = null;
       if (tool) setToolGroup(tool, space.name);
     });
+    btn.addEventListener('dragstart', function (e) {
+      dragSpaceName = space.name;
+      btn.classList.add('is-space-dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', 'space:' + space.name);
+      }
+    });
+    btn.addEventListener('dragend', function () {
+      dragSpaceName = null;
+      btn.classList.remove('is-space-dragging');
+      document.querySelectorAll('#space-nav .nav-item').forEach(function (el) {
+        el.classList.remove('is-space-over');
+      });
+    });
     return btn;
+  }
+
+  function reorderSpaceTo(fromName, toName) {
+    if (!api || !api.reorderSpaces || !fromName || fromName === toName) return;
+    var names = spaceList.map(function (space) { return space.name; });
+    var from = names.indexOf(fromName);
+    var to = names.indexOf(toName);
+    if (from < 0 || to < 0) return;
+    names.splice(from, 1);
+    names.splice(to, 0, fromName);
+    api.reorderSpaces(names).then(function (res) {
+      var order = (res && res.spaces) || [];
+      if (order.length) {
+        spaceList = order.map(function (space) {
+          return {
+            id: space.id || '',
+            name: space.name || '',
+            color: space.color || '',
+            count: Number(space.count) || 0
+          };
+        });
+      }
+      renderSpaces();
+      toast('空间顺序已更新');
+    }).catch(function (err) {
+      toast('排序失败：' + (err && err.message ? err.message : String(err)));
+    });
   }
 
   function renderSpaces() {
@@ -4304,7 +4385,7 @@
     box.innerHTML = '';
     spaceList.forEach(function (space) { box.appendChild(makeSpaceItem(space)); });
 
-    if (looseCount > 0) {
+    if (looseCount > 0 && look.loose !== 'off') {
       var loose = document.createElement('button');
       loose.type = 'button';
       loose.className = 'nav-item is-space';
@@ -4602,7 +4683,7 @@
         || allTools.some(function (tool) { return (tool.group || '') === groupName; });
       if (!known) state.filter = 'all';
     }
-    if (state.filter === 'loose' && looseCount === 0) state.filter = 'all';
+    if (state.filter === 'loose' && (looseCount === 0 || look.loose === 'off')) state.filter = 'all';
     recentIds = recentIds.filter(function (id) { return !!toolById[id]; });
     renderSpaces();
     updateCounts();
@@ -4827,7 +4908,7 @@
   byId('look-close-x').addEventListener('click', closeLook);
   byId('look-modal').addEventListener('click', function (e) { if (e.target === this) closeLook(); });
   byId('look-reset').addEventListener('click', function () {
-    look = { accent: '#2dd4bf', density: 'cosy', motion: 'on' };
+    look = { accent: '#2dd4bf', density: 'cosy', motion: 'on', unread: 'on', loose: 'on' };
     saveLook();
     applyLook();
     toast('已恢复默认外观');
@@ -4862,6 +4943,13 @@
     if (look.unread === 'on') refreshUnread();
   });
   byId('space-add').addEventListener('click', function () { openSpaceModal(null); });
+  byId('loose-seg').addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-loose]') : null;
+    if (!btn) return;
+    look.loose = btn.dataset.loose;
+    saveLook();
+    applyLook();
+  });
   byId('space-close').addEventListener('click', closeSpaceModal);
   byId('space-cancel').addEventListener('click', closeSpaceModal);
   byId('space-modal').addEventListener('click', function (e) {
