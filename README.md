@@ -1,29 +1,29 @@
 # 小壳工作台 TinyShell
 
-> **项目已封版（2026-12-10）**：3.0.0 是最终版本，不再新增功能或发布新版本。仓库保持公开，欢迎 star、fork、提 Issue；源码、文档与全部历史 Release 长期保留。
+> **项目已封版（2026-12-10）**：3.0.1 是最终版本，不再新增功能或发布新版本。仓库保持公开，欢迎 star、fork、提 Issue；源码、文档与全部历史 Release 长期保留。
 
 [![最新版本](https://img.shields.io/github/v/release/wj5666619/TinyShell?label=release&color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-3.0.0%20final-2dd4bf)](docs/release-3.0.0.md)
+[![Windows](https://img.shields.io/badge/Windows-3.0.1-2dd4bf)](docs/release-3.0.1.md)
 [![Android](https://img.shields.io/badge/Android-1.0.0-2dd4bf)](docs/android-1.0-verification.md)
 [![iOS](https://img.shields.io/badge/iOS-1.0%20source-2dd4bf)](ios/README.md)
 [![下载量](https://img.shields.io/github/downloads/wj5666619/TinyShell/total?color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases)
 [![许可证](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
 [![CI](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml/badge.svg)](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml)
 
-> Windows 3.0.0 是收官版本，四件事一次补齐：**浅色主题**（深色 / 浅色 / 跟随系统三档，浅色下强调色自动换深一档，正文对比度实测 6.3–17.1）、**动效 token**（原先 7 种时长收敛成 140 / 190 / 240ms 三档加一条标准缓动，59 处过渡统一走变量，「减少动效」开关照旧生效）、**快捷键一览**（`?` 随时弹出 9 条常用键位，`Esc` 关闭，命令面板也能搜到）、**从浏览器导入书签**（Chrome / Edge / Firefox 导出的 HTML 或 JSON 直接拖进来，`www.`、`#` 锚点、尾部斜杠归一化后自动去重，非 http(s) 跳过，单次上限 120 张，逐张建卡并显示进度）。2.7 的全字段搜索、2.6 的视觉打磨、2.5 的页内查找与空间悬停直开、2.4 的双视图、2.3 的空间管理都在，**单文件仍是 5.22 MB**。手机上是 2.88 MB 的 Android 1.0.0 应用；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
+> Windows 3.0.1 是收官版本（3.0 的补丁，只修 Bug），四件事一次补齐：**浅色主题**（深色 / 浅色 / 跟随系统三档，浅色下强调色自动换深一档，正文对比度实测 6.3–17.1）、**动效 token**（原先 7 种时长收敛成 140 / 190 / 240ms 三档加一条标准缓动，59 处过渡统一走变量，「减少动效」开关照旧生效）、**快捷键一览**（`?` 随时弹出 9 条常用键位，`Esc` 关闭，命令面板也能搜到）、**从浏览器导入书签**（Chrome / Edge / Firefox 导出的 HTML 或 JSON 直接拖进来，`www.`、`#` 锚点、尾部斜杠归一化后自动去重，非 http(s) 跳过，单次上限 120 张，逐张建卡并显示进度）。2.7 的全字段搜索、2.6 的视觉打磨、2.5 的页内查找与空间悬停直开、2.4 的双视图、2.3 的空间管理都在，**单文件仍是 5.21 MB**。3.0.1 修掉了「缩放被写成 2.1–3.0 的卡片能打开却改不了」的老问题，加载时统一夹回 0.5–2.0。手机上是 2.88 MB 的 Android 1.0.0 应用；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台首页](docs/windows-2.6-home.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 3.0.0（最终版）](https://github.com/wj5666619/TinyShell/releases/tag/v3.0.0) · [3.0.0 发布说明](docs/release-3.0.0.md) · [同类项目对比](docs/comparison.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 3.0.1（最终版）](https://github.com/wj5666619/TinyShell/releases/tag/v3.0.1) · [3.0.1 发布说明](docs/release-3.0.1.md) · [同类项目对比](docs/comparison.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 2.1 补齐了同类项目里常见的「单站点定制」：每张卡片可以单独设缩放（70%–200%），也可以注入自己的 CSS / JS，用来隐藏广告位、切深色或补一段自动化脚本，图形界面改完即写入 `tools.json`；外观面板提供 6 种强调色、舒适 / 紧凑两种卡片密度和「减少动效」开关。商店扩到 24 个条目，覆盖图像、设计、开发、效率、AI 和影音六类。2.0 的权限按站点覆盖、同步冲突与历史回滚、离线副本、扫码互传，1.9 的一键建卡、权限中心和扫码添加，1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心，1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获全部保留。
 
-打包出来是 **5.22 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
+打包出来是 **5.21 MB 的单文件 exe**。工具可以在首页直接添加、编辑、删除，也可以继续用 exe 旁边的 `tools.json` 批量维护；发现新版本后可以一键下载、校验并重启安装。不需要 Node，不需要 Electron，用户也不用额外安装 .NET。
 
 1.4.4 起在进程启动时启用 TLS 1.2，检查更新和下载更新不再依赖系统默认协议；1.4.5 起检查更新在 Pages 不通时自动再试 jsDelivr 与 raw；1.4.6 起下载更新包也按 `downloadUrls` 顺序回退，单个镜像超时后删除半成品再换下一个；1.4.7 起清单源改为并行竞速，并给手动更新加上下载进度窗；1.4.8 起忽略低于当前版本的过期清单，避免 CDN 分支缓存抢先返回旧版本；1.5.0 起加入命令面板、阅读模式与在线工具状态点；1.5.1 修复 WebView 数据目录被占用时启动报 0x800700AA 的问题，自动更新会等旧 WebView2 进程退出后再重启；1.6.0 加入 8 个实验室功能，并把旧工具库自动补齐到 14 张卡片；1.7.0 补齐工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获；1.8.0 增加分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心与文件拖出；1.9.0 增加一键建卡自动识别、权限与隐私中心与手机扫码添加；2.0.0 增加工具商店与场景、按站点权限与审计、扫码互传、同步冲突与历史回滚、离线工作台，并把 Android 升到 1.0.0、补上系统分享与 `tinyshell://` 入口；2.1.0 增加卡片级缩放与 CSS / JS 注入、外观面板与 24 条商店目录；2.2.0 增加标题未读角标与「打开即清零」；2.3.0 把分组升级成可管理的空间（改名、换色、删除、空空间、拖拽归档），2.3.1 补上空间拖动排序与「未分组」入口收起，2.4.0 加网格 / 列表双视图与空间「打开这一组」，2.5.0 加工具页 `Ctrl+F` 页内查找与空间悬停直开，2.6.0 做视觉与交互打磨（图标底色、悬停浮起、吸顶分组、视图过渡），2.7.0 把搜索扩到全字段（域名 / 路径 / id / 空间名）并支持多词与商店搜索。实测见 [Windows 1.4.7 校验](docs/windows-1.4.7-verification.md)、[Windows 1.4.8 校验](docs/windows-1.4.8-verification.md)、[Windows 1.5.0 校验](docs/windows-1.5.0-verification.md)、[Windows 1.5.1 校验](docs/windows-1.5.1-verification.md)、[Windows 1.6.0 校验](docs/windows-1.6.0-verification.md)、[Windows 1.7.0 校验](docs/windows-1.7.0-verification.md) 与 [Windows 1.9.0 校验](docs/windows-1.9.0-verification.md)、[Windows 2.5.0 校验](docs/windows-2.5-verification.md)、[Windows 2.7.0 校验](docs/windows-2.7-verification.md)。
 
 ```
-home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.22 MB) + tools.json + app.json
+home.html + tools.json + app/  →  build.ps1  →  dist/TinyShell.exe (5.21 MB) + tools.json + app.json
 ```
 
 ## 界面
@@ -135,7 +135,7 @@ pwsh -File .\build.ps1
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.88 MB 左右。
 
-- **安装**：从 [3.0.0 发布](https://github.com/wj5666619/TinyShell/releases/download/v3.0.0/TinyShell-1.0.0.apk) 下载 `TinyShell-1.0.0.apk`，或走[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从 [3.0.1 发布](https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk) 下载 `TinyShell-1.0.0.apk`，或走[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **扫码添加**：首页顶部「扫」或命令面板「扫码添加」启动 ZXing 扫码页；读取电脑生成的 `tinyshell.tool` 二维码，地址已存在时更新卡片，否则新建。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
@@ -324,7 +324,7 @@ TinyShell.exe --open notes
 
 1.4.3 在部分 Windows 上仍会因缺少 TLS 1.2 无法检查更新，需要手动下载 1.4.4 覆盖一次；1.4.4 起自动检查与下载恢复正常。1.4.5 起即使主清单地址 DNS 或网络异常，也会继续尝试备用镜像；1.4.6 起下载更新包也会逐个换源；1.4.7 起多个清单源并行请求，不再等第一个源超时 12 秒；1.4.8 起低于当前版本的过期清单会被忽略。
 
-**封版后的更新通道**：`latest.json` 停在 3.0.0，备用镜像也指向同一份清单，因此 3.0.0 点「检查更新」只会提示「已是最新版本」，不会再去服务器上找一个不存在的版本。Page 与 Release 资产长期可下载，源码与历史版本都保留。
+**封版后的更新通道**：`latest.json` 停在 3.0.1，备用镜像也指向同一份清单，因此 3.0.1 点「检查更新」只会提示「已是最新版本」，不会再去服务器上找一个不存在的版本。Page 与 Release 资产长期可下载，源码与历史版本都保留。
 
 在 exe 旁边放一份 `app.json`：
 
@@ -348,8 +348,8 @@ TinyShell.exe --open notes
 
 ```json
 {
-  "version": "3.0.0",
-  "url": "https://example.com/tinyshell/TinyShell-3.0.0.exe",
+  "version": "3.0.1",
+  "url": "https://example.com/tinyshell/TinyShell-3.0.1.exe",
   "sha256": "64 位小写十六进制",
   "size": 5458944,
   "notes": "本次更新说明"
@@ -361,14 +361,14 @@ TinyShell.exe --open notes
 ```json
 {
   "schema": 3,
-  "version": "3.0.0",
+  "version": "3.0.1",
   "platforms": {
     "windows-x64": {
-      "version": "3.0.0",
-      "url": "https://example.com/tinyshell/TinyShell-3.0.0.exe",
+      "version": "3.0.1",
+      "url": "https://example.com/tinyshell/TinyShell-3.0.1.exe",
       "downloadUrls": [
-        "https://cdn.example.com/tinyshell/TinyShell-3.0.0.bin",
-        "https://example.org/tinyshell/TinyShell-3.0.0.exe"
+        "https://cdn.example.com/tinyshell/TinyShell-3.0.1.bin",
+        "https://example.org/tinyshell/TinyShell-3.0.1.exe"
       ],
       "sha256": "64 位小写十六进制",
       "size": 5458944
@@ -504,7 +504,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 
 ## 路线图
 
-3.0.0 封版后路线图冻结，下列未勾选项不再推进，保留作为历史记录。
+3.0.1 封版后路线图冻结，下列未勾选项不再推进，保留作为历史记录。
 
 - [x] 3.0：浅色主题、动效 token、快捷键一览、书签导入（最终版本）
 - [x] 2.7：全字段搜索
@@ -572,8 +572,8 @@ build.ps1               打包脚本
 | 想了解 | 看这里 |
 | --- | --- |
 | 逐条改动与发布日期 | [CHANGELOG.md](CHANGELOG.md) · [跨平台时间线](docs/changelog.md) |
-| 每个版本发了什么 | [docs/release-3.0.0.md](docs/release-3.0.0.md)（3.0 → 1.9 各版同目录） |
-| 本机实测记录 | [docs/windows-3.0-verification.md](docs/windows-3.0-verification.md) 等同目录 `*-verification.md` |
+| 每个版本发了什么 | [docs/release-3.0.1.md](docs/release-3.0.1.md)（3.0 → 1.9 各版同目录） |
+| 本机实测记录 | [docs/windows-3.0.1-verification.md](docs/windows-3.0.1-verification.md) 等同目录 `*-verification.md` |
 | 和同类项目差在哪 | [docs/comparison.md](docs/comparison.md) |
 | 常见问题 | [docs/faq.md](docs/faq.md) |
 | 工具清单格式 | [docs/tools.md](docs/tools.md) · [examples/tool-packs/](examples/tool-packs/) |

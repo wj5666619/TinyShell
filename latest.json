@@ -1,11 +1,11 @@
 {
   "schema": 3,
-  "version": "3.0.0",
-  "updatedAt": "2026-12-10T15:10:00Z",
-  "notes": "Windows 3.0.0（最终版本，项目已归档）：新增浅色主题与跟随系统、动效 token 统一、界面内快捷键一览、从浏览器导入书签；2.7 全字段搜索与 2.6 视觉打磨保留。仓库转只读，不再有新版本。",
-  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.0.exe",
-  "sha256": "523bb1989d476f0b9ece9186475803de30a07f556f903d5722b0f8f376081d80",
-  "size": 5468672,
+  "version": "3.0.1",
+  "updatedAt": "2026-12-12T01:15:00Z",
+  "notes": "Windows 3.0.1：修复卡片缩放越界（2.1–3.0）后无法在界面保存的问题，加载时统一夹到 2.0；文档数字与状态同步纠正。功能冻结，不再加新功能。",
+  "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.1.exe",
+  "sha256": "3388839bc1b248f459328163e4bbd29f401c71aca954792b135a41eb4ee9f253",
+  "size": 5465088,
   "platforms": {
     "android-arm64": {
       "version": "1.0.0",
@@ -13,8 +13,8 @@
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
         "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v3.0.0/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v3.0.0/TinyShell-1.0.0.apk"
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk",
+        "https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
@@ -42,17 +42,17 @@
       "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
-      "version": "3.0.0",
-      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.0.exe",
+      "version": "3.0.1",
+      "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.1.exe",
       "downloadUrls": [
-        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.0.exe",
-        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-3.0.0.exe",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v3.0.0/TinyShell-3.0.0.exe",
-        "https://github.com/wj5666619/TinyShell/releases/download/v3.0.0/TinyShell-3.0.0.exe"
+        "https://wj5666619.github.io/TinyShell/downloads/TinyShell-3.0.1.exe",
+        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-3.0.1.exe",
+        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-3.0.1.exe",
+        "https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-3.0.1.exe"
       ],
-      "sha256": "523bb1989d476f0b9ece9186475803de30a07f556f903d5722b0f8f376081d80",
-      "size": 5468672,
-      "notes": "Windows 3.0.0（最终版本）：浅色主题与跟随系统、动效 token、快捷键一览、书签导入；项目已归档，不再有新版本。"
+      "sha256": "3388839bc1b248f459328163e4bbd29f401c71aca954792b135a41eb4ee9f253",
+      "size": 5465088,
+      "notes": "Windows 3.0.1：缩放越界卡片可正常编辑；浅色主题、动效 token、快捷键一览、书签导入沿用 3.0；项目功能冻结。"
     }
   }
 }
