@@ -45,3 +45,6 @@ tmp-*/
 tmp_*.js
 tmp-*.png
 
+
+# 运行时数据（离线正文缓存、WebView2 用户目录）
+app/offline/

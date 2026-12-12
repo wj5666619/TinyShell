@@ -324,7 +324,7 @@ public sealed class ToolCatalog
                 continue;
             }
 
-            if (tool.Zoom.HasValue) tool.Zoom = Compat.Clamp(tool.Zoom.Value, 0.5, 3.0);
+            if (tool.Zoom.HasValue) tool.Zoom = Compat.Clamp(tool.Zoom.Value, 0.5, 2.0);
             valid.Add(tool);
         }
 
