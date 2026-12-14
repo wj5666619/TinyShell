@@ -151,7 +151,7 @@ pwsh -File .\build.ps1
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.88 MB 左右。
 
-- **安装**：从[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)下载 `TinyShell-1.0.0.apk`（历史 Release v3.0.1 里也有同一份资产）。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)下载 `TinyShell-1.0.0.apk`（Release 资产已按「只留修复类」清理，安装包只在站点这一份）。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **扫码添加**：首页顶部「扫」或命令面板「扫码添加」启动 ZXing 扫码页；读取电脑生成的 `tinyshell.tool` 二维码，地址已存在时更新卡片，否则新建。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
@@ -175,7 +175,7 @@ Android 15（API 35）模拟器的四种遮罩实测：圆形用 Pixel Launcher�
 - **三个独立进程槽**：工具页运行在 `:tool0` / `:tool1` / `:tool2`，每个槽初始化自己的 WebView 数据目录，Cookie、缓存和登录态互不串号。
 - **多工具页**：首页和工具页都有横向标签栏，最多同时开 3 个工具；空槽优先，满 3 个按最久未用替换并 Toast 提示；标签写入 `open-tabs.json`，强停重启后恢复，返回首页不杀进程。
 - **配置同步**：WebDAV 地址、用户名、密码在「同步」弹层配置；密码用 Android Keystore AES/GCM 加密，只存本机。同步协议与 Windows 共用 `schema: 2`、按 id 合并、`updatedAt` 新者胜、墓碑 30 天、ETag/`If-Match` 与 412 重试。
-- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → jsDelivr → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 时按 jsDelivr → Pages → ghfast → GitHub 直链回退，每个源都校验大小与 SHA-256，再交给系统安装器。清单主地址也放在 jsDelivr，旧版 0.6.5 可走同一快源升级。Android 8+ 首次需要在系统里允许「安装未知应用」。
+- **应用内更新**：底部「检查更新」和启动静默检查按 Pages → raw 顺序读取 1.0 清单的 `platforms.android-arm64`，单源失败自动回退，全部失败逐项说明；下载 APK 时按清单里的 `downloadUrls` 逐个校验大小与 SHA-256，再交给系统安装器。
 - **网页行为**：启用 JavaScript、DOM Storage 和第三方 Cookie；`http` 页面允许打开（兼容内网工具），混合内容禁止；下载交给系统浏览器；非 http(s) 链接也会交给外部应用。
 - **本地页面**：内置便签、番茄钟两个页面，地址形如 `file:///android_asset/webapp/tools/notes/index.html`。
 
@@ -192,7 +192,7 @@ cd android
 
 ## macOS / Linux 客户端（0.7.4，桌面预览）
 
-0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.4 源码已补 `Ctrl+K` 命令面板、`Ctrl+Alt+R` 阅读模式和在线工具状态点，并保留单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复与桌面快捷方式；已发布安装包仍是 [`v0.7.2-desktop`](https://github.com/wj5666619/TinyShell/releases/tag/v0.7.2-desktop)，0.7.4 的 NSIS / DMG / deb / AppImage 由 `desktop.yml` 构建。
+0.7 没有重写界面，而是把 0.5 的 `app/home.html` 接到 **Tauri 2 + Rust** 宿主上：同一套卡片、搜索、编辑弹层，换一个跨平台 WebView 外壳。源码在 `desktop/`。0.7.4 源码已补 `Ctrl+K` 命令面板、`Ctrl+Alt+R` 阅读模式和在线工具状态点，并保留单实例、托盘、`Ctrl+Shift+Alt+T` 全局热键、退出恢复与桌面快捷方式；已发布安装包仍是 0.7.x 的历史构建，`v0.7.x-desktop` 标签与资产已随仓库整理移除，需要时用 `desktop.yml` 自行构建 NSIS / DMG / deb / AppImage。
 
 - **工具窗口**：每张卡打开一个独立窗口；在线网页用 `WebviewUrl::External`，本地页用 `WebviewUrl::App`；再次点同一张卡会聚焦原窗口。
 - **工具库**：写入系统应用数据目录的 `tools.json`，临时文件 + `.bak` 后替换；仍兼容 Windows / Android 的 `url`、`path`、`color`、`partition` 字段。

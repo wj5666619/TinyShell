@@ -12,34 +12,11 @@
       "url": "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
       "downloadUrls": [
         "https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk",
-        "https://cdn.jsdelivr.net/gh/wj5666619/TinyShell@main/docs/downloads/TinyShell-1.0.0.apk",
-        "https://ghfast.top/https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk",
-        "https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk"
+        "https://raw.githubusercontent.com/wj5666619/TinyShell/main/docs/downloads/TinyShell-1.0.0.apk"
       ],
       "sha256": "7402bb81d5b41ad8768c6661f0a28e41199f722eec4be544b2abd42630d15c46",
       "size": 3017744,
       "notes": "Android 1.0.0（最终）：系统分享文本或 tinyshell:// 链接可直接建卡；保留三工具标签、命令面板、状态点与阅读模式。"
-    },
-    "macos-x64": {
-      "version": "0.7.2",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-macos-intel.dmg",
-      "sha256": "03057d5416ed26c6aceff70c8f66f2ed0ef9c63fe2289c7f6f0f309e95941606",
-      "size": 8714350,
-      "notes": "macOS Intel 0.7.2：下载校验后打开 DMG。"
-    },
-    "linux-x64": {
-      "version": "0.7.2",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-linux-amd64.AppImage",
-      "sha256": "d4d207aeab123cd70c366759beed379dc5c76069bcdf7eec535a1b7cf2ee2ec0",
-      "size": 83384824,
-      "notes": "Linux x64 0.7.2：下载校验后退出替换并重启。"
-    },
-    "windows-tauri-x64": {
-      "version": "0.7.2",
-      "url": "https://github.com/wj5666619/TinyShell/releases/download/v0.7.2-desktop/TinyShell-0.7.2-windows-portable.exe",
-      "sha256": "d28ba921a4364d29512be252a034e96f02dc99e1939379f96b1288530eab0387",
-      "size": 12769792,
-      "notes": "Windows Tauri 0.7.2：下载校验后退出替换并重启。"
     },
     "windows-x64": {
       "version": "4.0.0",
