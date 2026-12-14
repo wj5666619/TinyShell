@@ -1,20 +1,36 @@
 # 小壳工作台 TinyShell
 
-> **项目已封版（2026-12-10）**：3.0.1 是最终版本，不再新增功能或发布新版本。仓库保持公开，欢迎 star、fork、提 Issue；源码、文档与全部历史 Release 长期保留。
+> **2026-12-14 转向**：主线改成 **AI 无头浏览器**——同一个 exe **不带参数双击就进 AI 模式**，不开界面，起 CDP + 本地 HTTP + MCP，专门给 AI 干活用；要原来的界面加 `--ui`。工作台形态不再加新功能，最后一个版本仍是 3.0.1。
 
 [![最新版本](https://img.shields.io/github/v/release/wj5666619/TinyShell?label=release&color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases/latest)
-[![Windows](https://img.shields.io/badge/Windows-3.0.1-2dd4bf)](docs/release-3.0.1.md)
+[![Windows](https://img.shields.io/badge/Windows-4.0.0-2dd4bf)](docs/release-4.0.0.md)
 [![Android](https://img.shields.io/badge/Android-1.0.0-2dd4bf)](docs/android-1.0-verification.md)
 [![iOS](https://img.shields.io/badge/iOS-1.0%20source-2dd4bf)](ios/README.md)
 [![下载量](https://img.shields.io/github/downloads/wj5666619/TinyShell/total?color=2dd4bf)](https://github.com/wj5666619/TinyShell/releases)
 [![许可证](https://img.shields.io/badge/license-MIT-2dd4bf)](LICENSE)
 [![CI](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml/badge.svg)](https://github.com/wj5666619/TinyShell/actions/workflows/ci.yml)
 
-> Windows 3.0.1 是收官版本（3.0 的补丁，只修 Bug），四件事一次补齐：**浅色主题**（深色 / 浅色 / 跟随系统三档，浅色下强调色自动换深一档，正文对比度实测 6.3–17.1）、**动效 token**（原先 7 种时长收敛成 140 / 190 / 240ms 三档加一条标准缓动，59 处过渡统一走变量，「减少动效」开关照旧生效）、**快捷键一览**（`?` 随时弹出 9 条常用键位，`Esc` 关闭，命令面板也能搜到）、**从浏览器导入书签**（Chrome / Edge / Firefox 导出的 HTML 或 JSON 直接拖进来，`www.`、`#` 锚点、尾部斜杠归一化后自动去重，非 http(s) 跳过，单次上限 120 张，逐张建卡并显示进度）。2.7 的全字段搜索、2.6 的视觉打磨、2.5 的页内查找与空间悬停直开、2.4 的双视图、2.3 的空间管理都在，**单文件仍是 5.21 MB**。3.0.1 修掉了「缩放被写成 2.1–3.0 的卡片能打开却改不了」的老问题，加载时统一夹回 0.5–2.0。手机上是 2.88 MB 的 Android 1.0.0 应用；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
+> Windows 4.0.0 是当前版本：**默认启动就是 AI 无头浏览器**——隐藏窗口、托盘常驻，CDP `127.0.0.1:9222`、本地 HTTP `127.0.0.1:9333`、MCP stdio 三条通道同时开，截图和 PDF 走 DevTools 协议，所以窗口不可见也能出图；`--ui` 打开原来的工作台。工作台形态封版在 3.0.1（3.0 的补丁，只修 Bug）：**浅色主题**、**动效 token**、**快捷键一览**、**从浏览器导入书签**、全字段搜索、视觉打磨、页内查找、空间管理、未读角标、卡片缩放与 CSS / JS 注入全部保留；24 个商店工具、四个场景、按站点权限与 60 条审计、WebDAV 冲突检测与快照回滚、离线正文、扫码互传、双工具分屏、统一下载中心都在，**单文件 5.28 MB**。3.0.1 修掉了「缩放被写成 2.1–3.0 的卡片能打开却改不了」的老问题，加载时统一夹回 0.5–2.0；4.0.0 顺手修掉了「本地版本高于清单时误报所有更新源不可用」。手机上是 2.88 MB 的 Android 1.0.0 应用；macOS / Linux 用 Tauri 2 0.7.4 接入；iOS 1.0 源码用 SwiftUI + WKWebView 接入。
 
 ![小壳工作台首页](docs/windows-2.6-home.png)
 
-[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版](https://github.com/wj5666619/TinyShell/releases/latest) · [Windows 3.0.1（最终版）](https://github.com/wj5666619/TinyShell/releases/tag/v3.0.1) · [3.0.1 发布说明](docs/release-3.0.1.md) · [同类项目对比](docs/comparison.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+[在线主页](https://wj5666619.github.io/TinyShell/) · [下载最新版（4.0.0）](https://github.com/wj5666619/TinyShell/releases/latest) · [4.0.0 发布说明](docs/release-4.0.0.md) · [Windows 3.0.1（工作台终版）](https://github.com/wj5666619/TinyShell/releases/tag/v3.0.1) · [同类项目对比](docs/comparison.md) · [常见问题](docs/faq.md) · [安全说明](SECURITY.md) · [工具包示例](examples/tool-packs/)
+
+## AI 浏览器模式（4.0）
+
+同一个 exe，加 `--ai` 就变成一台给 AI 用的无头浏览器：窗口藏起来、后台常驻，同时开三条通道。
+
+- **CDP** `127.0.0.1:9222`：Playwright 用 `chromium.connectOverCDP('http://127.0.0.1:9222')`、Puppeteer 用 `browserURL` 直连，能力与标准 Chromium 一致。
+- **本地 HTTP** `127.0.0.1:9333`：`/navigate`、`/click`、`/type`、`/press`、`/eval`、`/text`、`/html`、`/screenshot`、`/pdf`、`/wait`、`/viewport`、`/cookies`，一条请求一个动作，截图回 PNG、PDF 回二进制。
+- **MCP** `TinyShell.exe --mcp`：stdio 服务，16 个工具，截图直接回图片内容，配进客户端就能用。
+
+```powershell
+TinyShell.exe --ai
+curl.exe -s -X POST http://127.0.0.1:9333/navigate -H "Content-Type: application/json" -d "{\"url\":\"https://www.baidu.com\"}"
+curl.exe -s http://127.0.0.1:9333/screenshot -o shot.png
+```
+
+只绑 `127.0.0.1`；`--api-token` 可加令牌校验。细节与参数见 [AI 浏览器模式](docs/ai-browser.md)。不带参数启动仍是原来的工具工作台。
 
 小壳工作台是一个极小的跨平台网页工具容器：**首页是工具工作台，点开就是网页**。在线网站（草料二维码、TinyPNG、Excalidraw……）和自己写的本地 HTML 页面可以放在同一份工具列表里。Windows 2.1 补齐了同类项目里常见的「单站点定制」：每张卡片可以单独设缩放（70%–200%），也可以注入自己的 CSS / JS，用来隐藏广告位、切深色或补一段自动化脚本，图形界面改完即写入 `tools.json`；外观面板提供 6 种强调色、舒适 / 紧凑两种卡片密度和「减少动效」开关。商店扩到 24 个条目，覆盖图像、设计、开发、效率、AI 和影音六类。2.0 的权限按站点覆盖、同步冲突与历史回滚、离线副本、扫码互传，1.9 的一键建卡、权限中心和扫码添加，1.8 的分组/收藏/最近使用、双工具并排与独立窗口、统一下载中心，1.7 的工具包、工作区、便携模式、离线收藏、多账号、备份迁移与剪贴板捕获全部保留。
 
@@ -135,7 +151,7 @@ pwsh -File .\build.ps1
 
 Android 版是同一套产品模型的手机实现：**卡片工作台 + WebView 工具页 + WebDAV 配置同步**。它不引入 React Native / Flutter / Compose，直接用 Kotlin + 原生 View，把安装包控制在 2.88 MB 左右。
 
-- **安装**：从 [3.0.1 发布](https://github.com/wj5666619/TinyShell/releases/download/v3.0.1/TinyShell-1.0.0.apk) 下载 `TinyShell-1.0.0.apk`，或走[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)。最低 Android 9（API 28），目标 Android 15（API 35）。
+- **安装**：从[站点下载页](https://wj5666619.github.io/TinyShell/downloads/TinyShell-1.0.0.apk)下载 `TinyShell-1.0.0.apk`（历史 Release v3.0.1 里也有同一份资产）。最低 Android 9（API 28），目标 Android 15（API 35）。
 - **卡片工作台**：首页单列卡片，显示图标、名称、说明和来源；点按打开，长按编辑或删除，右上角「添加工具」新建，底部「同步」配置 WebDAV。
 - **扫码添加**：首页顶部「扫」或命令面板「扫码添加」启动 ZXing 扫码页；读取电脑生成的 `tinyshell.tool` 二维码，地址已存在时更新卡片，否则新建。
 - **启动图标**：0.6.3 起使用 `@mipmap/ic_launcher` 自适应图标，深色圆角底 + 小壳 logo；Android 8 以下回退到 5 个密度的 legacy PNG，圆形图标与自适应图标共用同一套前景。
@@ -324,7 +340,7 @@ TinyShell.exe --open notes
 
 1.4.3 在部分 Windows 上仍会因缺少 TLS 1.2 无法检查更新，需要手动下载 1.4.4 覆盖一次；1.4.4 起自动检查与下载恢复正常。1.4.5 起即使主清单地址 DNS 或网络异常，也会继续尝试备用镜像；1.4.6 起下载更新包也会逐个换源；1.4.7 起多个清单源并行请求，不再等第一个源超时 12 秒；1.4.8 起低于当前版本的过期清单会被忽略。
 
-**封版后的更新通道**：`latest.json` 停在 3.0.1，备用镜像也指向同一份清单，因此 3.0.1 点「检查更新」只会提示「已是最新版本」，不会再去服务器上找一个不存在的版本。Page 与 Release 资产长期可下载，源码与历史版本都保留。
+**更新通道**：`latest.json` 现在指向 4.0.0，3.0.1 及更早版本点「检查更新」会看到 4.0.0。工作台形态停在 3.0.1，装上新版后默认进 AI 模式，要回工作台加 `--ui`。清单只保留「有合法清单且不比本地旧即视为最新」的判定，因此镜像超时不会再把已经是最新的机器报成「更新失败」。Page 与 Release 资产长期可下载，源码与历史版本都保留。
 
 在 exe 旁边放一份 `app.json`：
 
@@ -504,7 +520,7 @@ await window.tiny.openUrl('https://example.com', '示例');
 
 ## 路线图
 
-3.0.1 封版后路线图冻结，下列未勾选项不再推进，保留作为历史记录。
+3.0.1 之后工作台路线图冻结（4.0 转成 AI 无头浏览器方向），下列未勾选项不再推进，保留作为历史记录。
 
 - [x] 3.0：浅色主题、动效 token、快捷键一览、书签导入（最终版本）
 - [x] 2.7：全字段搜索
@@ -572,7 +588,7 @@ build.ps1               打包脚本
 | 想了解 | 看这里 |
 | --- | --- |
 | 逐条改动与发布日期 | [CHANGELOG.md](CHANGELOG.md) · [跨平台时间线](docs/changelog.md) |
-| 每个版本发了什么 | [docs/release-3.0.1.md](docs/release-3.0.1.md)（3.0 → 1.9 各版同目录） |
+| 每个版本发了什么 | [docs/release-4.0.0.md](docs/release-4.0.0.md)、[docs/release-3.0.1.md](docs/release-3.0.1.md)（3.0 → 1.9 各版同目录） |
 | 本机实测记录 | [docs/windows-3.0.1-verification.md](docs/windows-3.0.1-verification.md) 等同目录 `*-verification.md` |
 | 和同类项目差在哪 | [docs/comparison.md](docs/comparison.md) |
 | 常见问题 | [docs/faq.md](docs/faq.md) |

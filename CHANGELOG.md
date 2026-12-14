@@ -1,5 +1,30 @@
 # 变更记录
 
+## [4.0.0] - 2026-12-14（形态转向：AI 无头浏览器）
+
+同一份 exe 换了默认形态，工作台功能不再新增。
+
+### 新增
+
+- **AI 无头浏览器模式**：不带参数启动即进入，隐藏窗口 + 托盘常驻，同时开三条通道。
+  - CDP：默认 `127.0.0.1:9222`，Playwright `connectOverCDP`、Puppeteer `browserURL` 直连。
+  - 本地 HTTP：默认 `127.0.0.1:9333`，`/health`、`/navigate`、`/click`、`/type`、`/press`、`/eval`、`/text`、`/html`、`/screenshot`、`/pdf`、`/wait`、`/viewport`、`/cookies`、`/back`、`/forward`、`/reload`、`/shutdown`；支持 `--api-token` 与 CORS。
+  - MCP：`--mcp` 起 stdio JSON-RPC，16 个工具，截图以图片内容返回。
+- **`--ui`**：保留原工作台，界面与 3.0.1 一致。
+- **托盘图标**：打开工具工作台 / 复制接口地址 / 复制 CDP 地址 / 打开数据目录 / 退出，双击开工作台。
+- **新参数**：`--ai`、`--headless`、`--mcp`、`--ui`、`--ai-visible`、`--cdp-port`、`--api-port`、`--profile`、`--ai-url`、`--api-token`、`--nav-timeout`。
+- **无界面截图 / PDF**：走 DevTools 协议 `Page.captureScreenshot` / `Page.printToPDF`，不依赖窗口可见性。
+
+### 修复
+
+- **误报「所有更新源均不可用」**：远端清单版本低于本地时（本地跑 4.0.0、`latest.json` 还是 3.0.1）会被记成源失败，全部源都旧就抛异常。现在只要有任意一个源拿到合法清单且版本不比本地新，即判定已是最新，其余源超时或被墙不再算失败。
+- **自动检查打扰**：启动时的更新检查失败不再弹托盘气泡，只写日志；手动「检查更新」仍给出明确结果。
+
+### 构建与校验
+
+- exe：5,532,160 B（5.28 MB），FileVersion `4.0.0.0`，SHA-256 `55fb58795af178a955cd14b2de6e49a6242dabfd73bc0327a34d497aa0d77f8b`，本机 `build.ps1 -OutDir dist-ai` 构建并逐项实跑，见 `docs/windows-4.0.0-verification.md`。
+- 一键包：`TinyShell-4.0.0.zip` 5,152,281 B。
+
 ## [3.0.1] - 2026-12-12（补丁：只修 Bug）
 
 封版后的第一个补丁，只修问题，不加功能。

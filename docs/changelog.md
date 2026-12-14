@@ -12,10 +12,19 @@
 
 | 平台 | 版本 | 形态 | 说明 |
 | --- | --- | --- | --- |
-| Windows | **3.0.1（最终）** | `TinyShell.exe` 单文件 5.21 MB / 一键包 zip | .NET Framework 4.8 + WebView2，功能最全；功能封版，仓库保持公开 |
+| Windows | **4.0.0（AI 无头浏览器）** | `TinyShell.exe` 单文件 5.28 MB / 一键包 zip | 默认启动即无界面：CDP 9222 + 本地 HTTP 9333 + MCP；`--ui` 打开工作台（工作台形态冻结在 3.0.1） |
 | Android | **1.0.0** | APK 2.88 MB | Kotlin + 原生 View，最低 Android 9 |
 | iOS | **1.0** | SwiftUI 源码 | 仓库不含 `.ipa`，需用自己的 Team 签名 |
 | macOS / Linux | **0.7.4** | Tauri 2 源码（已发布安装包为 0.7.2） | 跨平台预览，无单页 EXE |
+
+## Windows 4.0.0（形态转向，2026-12-14）
+
+同一个 exe 变成给 AI 用的无头浏览器，工作台不再加新功能：
+
+- 不带参数启动即隐藏窗口、托盘常驻，同时开 CDP（9222）、本地 HTTP（9333）、MCP stdio 三条通道；`--ui` 回工作台。
+- 截图与 PDF 走 DevTools 协议 `Page.captureScreenshot` / `Page.printToPDF`，窗口不可见也能出图；所有 WebView2 调用 `BeginInvoke` 回 UI 线程并串行化。
+- 修复「本地版本高于清单」时误报「所有 N 个更新源均不可用」；启动自动检查失败不再弹托盘气泡。
+- exe 5,532,160 B（5.28 MB）/ SHA-256 `55fb5879…`，一键包 5,152,281 B。构建记录见 `windows-4.0.0-verification.md`，说明见 `release-4.0.0.md`。
 
 ## Windows 3.0.1（补丁，2026-12-12）
 

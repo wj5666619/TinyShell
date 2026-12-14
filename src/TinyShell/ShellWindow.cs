@@ -5187,8 +5187,8 @@ internal sealed class ShellWindow : Form
             }
             else
             {
-                _tray?.ShowBalloonTip(2500, _config.DisplayTitle,
-                    "更新失败：" + message, ToolTipIcon.Warning);
+                // 自动检查失败不打扰用户：网络抖动、镜像不可达都算常态，只写日志。
+                Log.Write("auto update check failed quietly: " + message);
             }
         }
         finally

@@ -52,6 +52,32 @@ internal static class Program
             return 0;
         }
 
+        // MCP 只是个转发进程，不碰 WebView2，也不读 app.json。
+        if (options.Mcp)
+            return McpServer.Run(options);
+
+        // AI 浏览器模式：无界面常驻，起 CDP + 本地 HTTP。
+        if (options.Ai)
+        {
+            Log.UseDirectory(Path.Combine(ShellPaths.DataRoot, "ai", "logs"));
+            Log.Write($"ai mode: cdp={options.CdpPort} api={options.ApiPort} visible={options.AiVisible}");
+
+            try
+            {
+                NativeBootstrap.PrepareWebView2Loader();
+                var runtime = CoreWebView2Environment.GetAvailableBrowserVersionString();
+                Log.Write("webview2 runtime: " + runtime);
+            }
+            catch (Exception ex)
+            {
+                Log.Write("ai mode webview2 missing: " + ex.Message);
+                Console.Error.WriteLine("缺少 WebView2 运行时，AI 浏览器起不来：" + ex.Message);
+                return 2;
+            }
+
+            return AiBrowserHost.Run(options);
+        }
+
         AppConfig config;
         try
         {

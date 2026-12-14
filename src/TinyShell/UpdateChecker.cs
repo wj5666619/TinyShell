@@ -79,6 +79,7 @@ internal static class UpdateChecker
         var local = ParseVersion(localVersion);
         var attempts = new List<string>();
         var pending = new Dictionary<Task<UpdateInfo?>, string>();
+        var stale = false;
         foreach (var raw in urls)
         {
             var url = raw?.Trim() ?? "";
@@ -113,6 +114,7 @@ internal static class UpdateChecker
                     {
                         attempts.Add($"{DisplayUrl(url)}：清单版本 {info.Version} 低于当前 {localVersion}，已忽略");
                         Log.Write($"update check source stale: {url}: {info.Version} < {localVersion}");
+                        stale = true;
                         continue;
                     }
 
@@ -134,6 +136,14 @@ internal static class UpdateChecker
             {
                 _ = task.ContinueWith(t => { var ignored = t.Exception; }, TaskScheduler.Default);
             }
+        }
+
+        // 只要有一个源拿到了合法清单、而且版本不比本地新，就说明已经没有更新。
+        // 其余源被墙/超时不算“更新失败”，更不能因此弹出“所有源均不可用”。
+        if (stale)
+        {
+            Log.Write("update check: local build is up to date, ignore unreachable sources");
+            return new UpdateCheckResult(null, null, attempts);
         }
 
         throw new UpdateCheckException(attempts);
